@@ -51,6 +51,7 @@ function settings_save()
 	
 	// Build hotbars
 	json_save_array_start("hotbars")
+	
 		for (var h = 0; h < ds_list_size(build_hotbars.list.list); h++)
 		{
 			var hotbar = build_hotbars.list.list[|h];
@@ -60,18 +61,21 @@ function settings_save()
 
 			for (var i = 0; i < array_length(hotbar.blocks); i++)
 			{
-				var block, name, state;
+				var block, name, state, vars;
 				block = hotbar.blocks[i]
 				name = ""
 				state = ""
+				
 				if (block[0] != null)
 				{
 					name = block[0].name
-					for (var s = 0; s < array_length(block[1]); s += 2)
+					vars = state_vars_remove_build(block[1])
+					
+					for (var s = 0; s < array_length(vars); s += 2)
 					{
 						if (s > 0)
 							state += ","
-						state += block[1][s] + "=" + block[1][s + 1]
+						state += vars[s] + "=" + vars[s + 1]
 					}
 				}
 
@@ -81,6 +85,7 @@ function settings_save()
 			json_save_array_done()
 			json_save_object_done()
 		}
+		
 	json_save_array_done()
 
 	json_save_object_start("program")

@@ -4,6 +4,14 @@
 function sortlist_update(slist)
 {
 	ds_list_clear(slist.display_list)
+
+	var source = slist.list;
+	if (slist.object_index = obj_picker && slist.build)
+	{
+		slist.build_list_active = slist.search ? "all" : slist.build_list
+		if (slist.build_list_active != "all")
+			source = slist.build_lists[?slist.build_list_active]
+	}
 	
 	if (slist.column_sort != null)
 	{
@@ -11,7 +19,7 @@ function sortlist_update(slist)
 		sortedlist = ds_list_create()
 		valuelist = ds_list_create()
 		
-		ds_list_copy(valuelist, slist.list)
+		ds_list_copy(valuelist, source)
 		
 		naturaldigits = 0
 
@@ -58,7 +66,7 @@ function sortlist_update(slist)
 		ds_list_destroy(valuelist)
 	}
 	else
-		ds_list_copy(slist.display_list, slist.list)
+		ds_list_copy(slist.display_list, source)
 	
 	// Remove non-matched items from list
 	var check = string_lower(slist.search_tbx.text);
@@ -119,4 +127,7 @@ function sortlist_update(slist)
 			}
 		}
 	}
+
+	if (slist.object_index = obj_picker && slist.build)
+		app.build_tool.build_selected = asset_picker_get_build_value(app.build_tool.build_selected)
 }

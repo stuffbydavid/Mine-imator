@@ -37,7 +37,7 @@ function tab_build_tool()
 	dy += 32
 
 	// Block/special block picker
-	var picker, pickerh, settingsy, res, states, asset, script, selected;
+	var picker, pickerh, settingsy, listy, showstates, res, states, asset, script, selected;
 	res = project_pack_res
 	if (structurevalue != null)
 		res = structurevalue.render_res_diffuse
@@ -57,13 +57,16 @@ function tab_build_tool()
 		script = action_bench_block_state
 	}
 	
-	if (selected != null)
+	showstates = (selected != null && picker.build_list_active = "all")
+	if (showstates)
 		state_settings_load(asset, true, states, dw, picker.grid_view)
 	else
 		state_settings_height = 0
-	settingsy = max(dy + 8, optiony + dh - 20 - state_settings_height)
 	
-	pickerh = settingsy - dy - 8
+	listy = optiony + dh - 20 - ui_large_height * 2
+	settingsy = max(dy + 8, listy - max(8, state_settings_height))
+	
+	pickerh = settingsy - dy - (state_settings_height > 0 ? 8 : 0)
 	draw_asset_picker(picker, res, selected, states, dx, dy, dw, pickerh, text_get("bench/block"))
 	
 	dy = settingsy
@@ -73,6 +76,18 @@ function tab_build_tool()
 
 	// State settings
 	content_capwid = 0
-	if (selected != null)
+	if (showstates && picker.build_list_active = "all")
 		dy += draw_state_settings(picker.search_tbx.text, script, dx, dy, dw, res, tab.state_picker)
+
+	// Creative inventory lists
+	dy = max(dy, listy)
+	tab_control_togglebutton(2, 3)
+	for (var i = 0; i < array_length(block_build_lists); i++)
+	{
+		var name = block_build_lists[i];
+		togglebutton_add("build_tool/list/" + name, null, name, picker.build_list_active = name, action_build_list)
+	}
+	togglebutton_add("build_tool/list/all", null, "all", picker.build_list_active = "all", action_build_list)
+	draw_togglebutton("build_tool/list", dx, dy, true, false)
+	dy += ui_large_height * 2
 }

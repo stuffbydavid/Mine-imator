@@ -20,8 +20,11 @@ function sortlist_draw(slist, xx, yy, w, h, select, filter = true, name = "", st
 	sortchanged = false
 
 	// Header
-	if (!draw_list_header(slist, xx, yy, w, h, filter, name))
+	if (!draw_list_header(slist, xx, yy, w, h, filter, name, select, state))
 		return select
+
+	if (ispicker && slist.build)
+		select = asset_picker_get_build_value(select, state)
 
 	searchcleared = slist.search_changed && !slist.search
 	searchfocused = (window_focus = string(slist.search_tbx))
@@ -265,9 +268,9 @@ function sortlist_draw(slist, xx, yy, w, h, select, filter = true, name = "", st
 						asset = slist.asset_picker_model ? mc_assets.model_name_map[?value] : mc_assets.block_name_map[?value]
 
 					search = string_lower(slist.search_tbx.text)
-					vars = asset_picker_get_state(asset, search)
-					if (selected && is_array(state) && search = "")
-						vars = minecraft_asset_get_state(asset, state)
+					vars = (slist.build && slist.build_list_active != "all") ? minecraft_asset_get_state(asset, value[1], true) : asset_picker_get_state(asset, slist.build, search)
+					if (selected && is_array(state) && search = "" && (!slist.build || slist.build_list_active = "all"))
+						vars = minecraft_asset_get_state(asset, state, slist.build)
 				}
 
 				if (selected && window_focus = string(slist.scroll) && slist.script_select_click != null)

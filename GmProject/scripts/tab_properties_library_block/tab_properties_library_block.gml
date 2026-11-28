@@ -6,7 +6,7 @@ function tab_properties_library_block(edittab)
 	{
 		content_text = ""
 		if (!is_undefined(mc_assets.block_name_map[?temp_edit.block_name]))
-			content_text = minecraft_asset_get_name("block", mc_assets.block_name_map[?temp_edit.block_name].name)
+			content_text = minecraft_asset_get_display_name(mc_assets.block_name_map[?temp_edit.block_name], temp_edit.block_state)
 			
 		// Block
 		tab_control(24)

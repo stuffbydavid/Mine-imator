@@ -30,7 +30,7 @@ function action_build_hotbar_select(slot)
 
 		action_build_select(value, block[1])
 		
-		if (ds_list_find_index(picker.display_list, value) < 0)
+		if (ds_list_find_index(picker.display_list, build_tool.build_selected) < 0)
 		{
 			picker.search_tbx.text = ""
 			picker.search = false
@@ -38,7 +38,7 @@ function action_build_hotbar_select(slot)
 			sortlist_update(picker)
 		}
 		
-		asset_picker_view(picker, value)
+		asset_picker_view(picker, build_tool.build_selected)
 		
 		window_focus = string(view_main)
 		

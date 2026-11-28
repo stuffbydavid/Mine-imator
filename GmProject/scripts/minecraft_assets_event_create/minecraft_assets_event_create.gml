@@ -1,6 +1,7 @@
 function minecraft_assets_event_create()
 {
 	version = ""
+	format = e_minecraft_assets.FORMAT_110_PRE_1
 	
 	model_name_map = ds_map_create()
 	entity_model_map = ds_map_create()
@@ -12,6 +13,8 @@ function minecraft_assets_event_create()
 	block_list = ds_list_create()
 	block_name_map = ds_map_create()
 	block_id_map = ds_map_create()
+	block_build_map = ds_map_create()
+	block_build_id_map = ds_map_create()
 	block_liquid_slot_map = ds_map_create()
 	block_tl_type_list = ds_list_create()
 	block_tl_required_map = ds_map_create()
@@ -20,6 +23,7 @@ function minecraft_assets_event_create()
 	block_timeline_enabled_list = ds_list_create()
 	
 	state_picker_list = ds_list_create()
+	build_state_list = ds_list_create()
 	
 	model_texture_list = ds_list_create()
 	

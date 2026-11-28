@@ -25,7 +25,10 @@ function tab_build_hotbars()
 
 	// Selected hotbar name
 	tab_control(24)
+	
+	var placeholder = text_get("build_hotbars/default_name") + " " + string(ds_list_find_index(tab.list.list, build_hotbar_current) + 1);
 	tab.tbx_name.text = build_hotbar_current.name
-	draw_textfield("build_hotbars/name", dx, dy, dw, 24, tab.tbx_name, action_build_hotbar_name, build_hotbar_current.name, "left")
+	draw_textfield("build_hotbars/name", dx, dy, dw, 24, tab.tbx_name, action_build_hotbar_name, placeholder, "left")
+	
 	tab_next()
 }

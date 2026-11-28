@@ -254,7 +254,8 @@ function app_startup_interface_tabs()
 		sortlist_column_add(block_picker, "block_name", 0)
 		
 		for (var b = 0; b < ds_list_size(mc_assets.block_list); b++)
-			if (!mc_assets.block_list[|b].timeline || mc_assets.block_list[|b].tl_model_name = "" || mc_assets.block_list[|b].tl_model_double)
+			if (mc_assets.block_list[|b].has_visible_model &&
+				(!mc_assets.block_list[|b].timeline || mc_assets.block_list[|b].tl_model_name = "" || mc_assets.block_list[|b].tl_model_double))
 				sortlist_add(block_picker, mc_assets.block_list[|b].name)
 		
 		// Special block picker
@@ -492,7 +493,9 @@ function app_startup_interface_tabs()
 	
 	with (build_tool)
 	{
+		build_selected = null
 		build_picker = new_obj(obj_picker)
+		build_picker.build = true
 		build_picker.grid_view = app.setting_build_tool_grid_view
 		build_picker.script = action_build_select
 		build_picker.script_search = sortlist_search_build
@@ -504,6 +507,9 @@ function app_startup_interface_tabs()
 		{
 			var asset, model;
 			asset = mc_assets.block_list[|b]
+			if (!asset.has_visible_model)
+				continue
+
 			model = mc_assets.model_name_map[?asset.name]
 
 			// Keep model-only state options that cannot be represented by block data
@@ -529,9 +535,8 @@ function app_startup_interface_tabs()
 				sortlist_add(build_picker, [ asset, array_copy_1d(asset.default_state) ])
 		}
 		
+		asset_picker_load_build_lists(build_picker)
 		sortlist_update(build_picker)
-		
-		build_selected = null
 		
 		state_picker = new_obj(obj_picker)
 	}
@@ -574,18 +579,18 @@ function app_startup_interface_tabs()
 
 				for (var i = 0; i < array_length(blocks); i++)
 				{
-					var block, asset, states;
-					block = blocks[i]
+					var blockdata, asset, states;
+					blockdata = blocks[i]
 					asset = null
 					states = []
 
 					for (var b = 0; b < ds_list_size(app.build_tool.build_picker.list); b++)
 					{
 						var value = app.build_tool.build_picker.list[|b];
-						if (value[0].name = block[0])
+						if (value[0].name = blockdata[0])
 						{
 							asset = value[0]
-							states = minecraft_asset_get_state(asset, block[1])
+							states = state_vars_remove_build(minecraft_asset_get_state(asset, blockdata[1], true))
 							break
 						}
 					}
@@ -595,7 +600,7 @@ function app_startup_interface_tabs()
 			}
 			else
 			{
-				hotbar.name = text_get("build_hotbars/default_name") + " " + string(h + 1)
+				hotbar.name = ""
 				
 				for (var i = 0; i < 10; i++)
 					array_add(hotbar.blocks, [ null, [] ], false)

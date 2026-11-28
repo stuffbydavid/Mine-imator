@@ -80,6 +80,7 @@ function tl_set_block_build(block, stateid)
 		block_build_state = block_get_state_id_state_vars(block, stateid)
 		
 		tl_update_block_build()
+		tl_update_display_name()
 		
 		update_matrix = true
 	}

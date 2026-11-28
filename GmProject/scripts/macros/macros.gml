@@ -207,6 +207,7 @@ function macros()
 	#macro scenery_timeline_prompt			20
 	#macro scenery_timeline_enabled_max		10
 	#macro scenery_timeline_warning			50
+	#macro block_build_lists				[ "building", "colored", "natural", "functional", "redstone" ]
 	#macro sound_filters					[ "ambient", "block", "damage", "dig", "enchant", "entity", "event", "fire", "fireworks", "item", "liquid", "minecart", "mob", "note", "portal", "random", "step", "tile", "ui", "other" ]
 	#macro music_filters					[ "game", "menu", "records", "other" ]
 	#macro default_sound					"Step / Grass 1"

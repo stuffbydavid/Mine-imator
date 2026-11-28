@@ -274,6 +274,9 @@ function block_load(map, typemap)
 		state_id_random_offset = null
 		state_id_random_offset_xy = null
 		//state_id_subsurface = null
+
+		// Liquids generate geometry and timeline blocks can use separate models
+		has_visible_model = (type = "liquid" || (timeline && tl_model_name != ""))
 		
 		for (var sid = 0; sid < state_id_amount; sid++)
 		{
@@ -343,8 +346,8 @@ function block_load(map, typemap)
 				other.state_id_random_offset_xy[sid] = curoffsetxy
 			}
 
-			// Missing or empty block models require the timeline version
-			if (timeline && !ds_map_exists(mc_assets.block_tl_required_map, tl_type))
+			// Check all states until a visible model is found
+			if (!has_visible_model || (timeline && !ds_map_exists(mc_assets.block_tl_required_map, tl_type)))
 			{
 				var modelvariants, hasmesh;
 				modelvariants = state_id_model_obj[sid]
@@ -366,7 +369,9 @@ function block_load(map, typemap)
 						}
 				}
 
-				if (!hasmesh)
+				if (hasmesh)
+					has_visible_model = true
+				else if (timeline)
 					mc_assets.block_tl_required_map[?tl_type] = true
 			}
 		}

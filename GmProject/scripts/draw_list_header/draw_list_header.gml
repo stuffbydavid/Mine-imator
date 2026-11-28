@@ -6,9 +6,10 @@
 /// @arg height
 /// @arg [filter]
 /// @arg [name]
-/// @arg [value]
+/// @arg [select]
+/// @arg [state]
 
-function draw_list_header(list, xx, yy, wid, hei, filter = true, name = "", value = null)
+function draw_list_header(list, xx, yy, wid, hei, filter = true, name = "", select = null, state = null)
 {
 	list.search_changed = false
 
@@ -50,6 +51,18 @@ function draw_list_header(list, xx, yy, wid, hei, filter = true, name = "", valu
 	// Label and search box, including its clear button
 	if (name != "")
 	{
+		var value = null;
+		if (ispicker && select != null && is_array(state))
+		{
+			var asset;
+			if (is_array(select))
+				asset = select[0]
+			else
+				asset = list.asset_picker_model ? mc_assets.model_name_map[?select] : mc_assets.block_name_map[?select]
+
+			value = minecraft_asset_get_display_name(asset, state)
+		}
+
 		var namex, namewid;
 		namex = xx + (filter ? 32 : 0)
 		namewid = max(0, searchx - namex - 8 - (list.search_tbx.text != "" ? 28 : 0))

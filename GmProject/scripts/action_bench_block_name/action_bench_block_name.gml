@@ -17,7 +17,9 @@ function action_bench_block_name(name, state = null)
 	
 	search = string_lower(picker.search_tbx.text)
 	if (state = null)
-		state = asset_picker_get_state(mc_assets.block_name_map[?name], search)
+		state = asset_picker_get_state(mc_assets.block_name_map[?name], place_build, search)
+	else if (place_build)
+		state = minecraft_asset_get_state(mc_assets.block_name_map[?name], state, true)
 	
 	asset_picker_state_map[?mc_assets.block_name_map[?name]] = array_copy_1d(state)
 	

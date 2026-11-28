@@ -287,7 +287,8 @@ function app_startup_interface_bench()
 		sortlist_column_add(block_picker, "block_name", 0)
 		
 		for (var b = 0; b < ds_list_size(mc_assets.block_list); b++)
-			if (!mc_assets.block_list[|b].timeline || mc_assets.block_list[|b].tl_model_name = "" || mc_assets.block_list[|b].tl_model_double)
+			if (mc_assets.block_list[|b].has_visible_model &&
+				(!mc_assets.block_list[|b].timeline || mc_assets.block_list[|b].tl_model_name = "" || mc_assets.block_list[|b].tl_model_double))
 				sortlist_add(block_picker, mc_assets.block_list[|b].name)
 		
 		// Special block picker

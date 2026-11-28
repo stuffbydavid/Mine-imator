@@ -1002,11 +1002,22 @@ String Accessor::toCpp(ResolveScope* scope)
 					(arrExpr->resolvedType->cppType == DataType::CppType::ArrType ||
 					 arrExpr->resolvedType->cppType == DataType::CppType::VarType))
 				{
-					if (Accessor* refAcc = arrExpr->unwrapTailAccessor(); refAcc != nullptr && refAcc->arrayAccessors.size() > 0)
+					Accessor* refAcc = arrExpr->unwrapTailAccessor();
+					if (refAcc != nullptr && refAcc->arrayAccessors.size() > 0)
 						refAcc->markAsAssign(this);
 					String arrCpp = arrExpr->toCpp(argumentScope);
 					String valCpp = valExpr->toCpp(argumentScope);
-					if (arrExpr->resolvedType->cppType == DataType::CppType::ArrType)
+
+					// Member macros and container elements can emit variants despite an inferred array type
+					DataType::CppType arrCppType = arrExpr->getResolvedCppType();
+					if (refAcc != nullptr)
+					{
+						if (refAcc->arrayAccessors.size() > 0)
+							arrCppType = DataType::CppType::VarType;
+						else if (refAcc->callParameters == nullptr)
+							arrCppType = refAcc->writtenType->cppType;
+					}
+					if (arrCppType == DataType::CppType::ArrType)
 						return arrCpp + ".Append(" + valCpp + ")";
 					return arrCpp + ".Arr().Append(" + valCpp + ")";
 				}

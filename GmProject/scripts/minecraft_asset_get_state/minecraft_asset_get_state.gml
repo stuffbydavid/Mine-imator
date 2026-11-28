@@ -1,9 +1,10 @@
 /// @desc Applies compatible state values and search terms to an asset's default state.
 /// @arg asset
 /// @arg state
+/// @arg [build]
 /// @arg [search]
 
-function minecraft_asset_get_state(asset, state, search = "")
+function minecraft_asset_get_state(asset, state, build = false, search = "")
 {
 	var vars, type, searchvalues;
 	vars = array_copy_1d(asset.default_state)
@@ -19,6 +20,9 @@ function minecraft_asset_get_state(asset, state, search = "")
 		name = vars[i]
 		values = asset.states_map[?name]
 		
+		if (build && ds_list_find_index(mc_assets.build_state_list, name) >= 0)
+			continue
+
 		if (is_undefined(values))
 			continue
 		

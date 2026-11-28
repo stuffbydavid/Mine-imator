@@ -16,12 +16,11 @@ function draw_asset_picker(picker, res, select, state, xx, yy, wid, hei, name = 
 		return sortlist_draw(picker, xx, yy, wid, hei, select, false, name, state)
 
 	// Header
-	var selname = "";
-	if (name != "" && select != null)
-		selname = sortlist_column_get(picker, select, 0)
-	
-	if (!draw_list_header(picker, xx, yy, wid, hei, false, name, selname))
+	if (!draw_list_header(picker, xx, yy, wid, hei, false, name, select, state))
 		return select
+
+	if (picker.build)
+		select = asset_picker_get_build_value(select, state)
 
 	var searchunfocused = (picker.search_focused && window_focus != string(picker.search_tbx));
 	picker.search_focused = (window_focus = string(picker.search_tbx))
@@ -77,12 +76,13 @@ function draw_asset_picker(picker, res, select, state, xx, yy, wid, hei, name = 
 	picker.scroll.value_goal = clamp(picker.scroll.value_goal, 0, maxscroll)
 
 	// Resolve visible states and generate thumbnails
-	var first, last, textures, states, search;
+	var first, last, textures, states, search, fixed;
 	first = clamp(floor(picker.scroll.value / slotsize) * columns, 0, count)
 	last = clamp(ceil((picker.scroll.value + hei - 2) / slotsize) * columns, 0, count)
 	textures = []
 	states = []
 	search = string_lower(picker.search_tbx.text)
+	fixed = (picker.build && picker.build_list_active != "all")
 	res = res_eval(res)
 	
 	for (var i = first; i < last; i++)
@@ -94,9 +94,15 @@ function draw_asset_picker(picker, res, select, state, xx, yy, wid, hei, name = 
 		else
 			asset = picker.asset_picker_model ? mc_assets.model_name_map[?value] : mc_assets.block_name_map[?value]
 		
-		vars = asset_picker_get_state(asset, search)
-		if (select = value && search = "")
-			vars = minecraft_asset_get_state(asset, state)
+		if (fixed)
+			vars = minecraft_asset_get_state(asset, value[1], true)
+		else
+		{
+			vars = asset_picker_get_state(asset, picker.build, search)
+			if (select = value && search = "")
+				vars = minecraft_asset_get_state(asset, state, picker.build)
+		}
+		
 		with (res)
 			texture = res_get_asset_picker_texture(asset, vars)
 		

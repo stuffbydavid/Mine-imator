@@ -229,6 +229,13 @@ function action_build_place_timeline(blockdata = null, target = null, blockpos =
 					
 					if (type = e_tl_type.SPECIAL_BLOCK)
 					{
+						// Apply the selected banner color to its pattern texture
+						if (block.tl_pattern_type = "banner")
+						{
+							pattern_base_color = minecraft_get_color("dye:" + block_get_state_id_value(block, blockdata[1], "color"))
+							array_add(pattern_update, id)
+						}
+
 						// Enable animation for given parts only
 						for (var p = 0; p < ds_list_size(part_list); p++)
 							part_list[|p].animated = array_contains(block.tl_animated_parts, part_list[|p].model_part_name)
@@ -238,6 +245,7 @@ function action_build_place_timeline(blockdata = null, target = null, blockpos =
 				}
 			}
 			
+			tl_update_display_name()
 			tl_value_set_matrix(id, placemat)
 			update_matrix = true
 		}

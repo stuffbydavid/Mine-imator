@@ -18,7 +18,7 @@ function action_build_hotbar_create(duplicate = false)
 		hobj.hotbar_index = build_hotbars.selected + 1
 		hobj.hotbar_selected = build_hotbars.selected
 		hobj.hotbar_slot = build_hotbar_slot
-		hobj.hotbar_name = text_get("build_hotbars/default_name")
+		hobj.hotbar_name = ""
 		hobj.hotbar_blocks = []
 		
 		if (duplicate)

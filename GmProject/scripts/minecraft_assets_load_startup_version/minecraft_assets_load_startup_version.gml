@@ -42,6 +42,8 @@ function minecraft_assets_load_startup_version()
 		return false
 	}
 
+	mc_assets.format = format
+
 	// Collect timeline types before loading assets
 	ds_list_clear(mc_assets.block_tl_type_list)
 	ds_map_clear(mc_assets.block_tl_required_map)

@@ -4,6 +4,9 @@ function action_bench_block_state(value)
 	state = menu_block_state.name
 	settings = place_build ? build_settings : bench_settings
 	
+	if (place_build && ds_list_find_index(mc_assets.build_state_list, state) >= 0)
+		return 0
+	
 	with (settings)
 	{
 		if (state_vars_get_value(block_state, state) = value)

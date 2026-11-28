@@ -15,7 +15,7 @@ function state_settings_load(asset, build, states, wid, grid = true, maxrows = 3
 	picker = null
 	hei = 0
 	capwid = 0
-	states = array_copy_1d(states)
+	states = build ? minecraft_asset_get_state(asset, states, true) : array_copy_1d(states)
 	pickerstate = null
 	usestates = []
 	usetip = "build_tool/use_tip"
@@ -34,6 +34,9 @@ function state_settings_load(asset, build, states, wid, grid = true, maxrows = 3
 			var state = mc_assets.state_picker_list[|i];
 			if (armor && state = "variant")
 				state = "helmet"
+
+			if (build && ds_list_find_index(mc_assets.build_state_list, state) >= 0)
+				continue
 
 			if (ds_map_exists(asset.states_map, state))
 			{
@@ -90,7 +93,7 @@ function state_settings_load(asset, build, states, wid, grid = true, maxrows = 3
 			continue
 
 		// Hide build tool-provided states
-		if (build && (state = "axis" || state = "facing" || state = "half" || state = "part" || state = "shape"))
+		if (build && ds_list_find_index(mc_assets.build_state_list, state) >= 0)
 			continue
 		
 		// Hide armor parts

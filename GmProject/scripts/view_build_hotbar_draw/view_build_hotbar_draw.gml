@@ -1,5 +1,7 @@
 function view_build_hotbar_draw(view)
 {
+	var prevtip = view.hotbar_tip_slot;
+	view.hotbar_tip_slot = -1
 	view.hotbar_x = null
 	view.hotbar_mouseon = false
 	
@@ -29,6 +31,7 @@ function view_build_hotbar_draw(view)
 	hei = slotsize + padding * 2
 	arrowwid = (fullwid > wid ? 24 : 0)
 	gridwid = wid - padding * 2 - 56 - arrowwid * 2
+	
 	if (gridwid <= 0 || content_height < hei + 8)
 		return 0
 
@@ -68,6 +71,7 @@ function view_build_hotbar_draw(view)
 
 		view.hotbar_offset_goal = clamp(view.hotbar_offset_goal, 0, maxscroll)
 	}
+	
 	view.hotbar_scroll_direction = dir
 
 	// Handle slot changes before drawing the updated blocks and selection
@@ -135,6 +139,7 @@ function view_build_hotbar_draw(view)
 	{
 		if (view.hotbar_selected != build_hotbar_current)
 		{
+			prevtip = -1
 			view.hotbar_offset = 0
 			view.hotbar_offset_goal = 0
 		}
@@ -175,6 +180,7 @@ function view_build_hotbar_draw(view)
 		var asset, state, tex;
 		asset = blocks[i][0]
 		state = blocks[i][1]
+		
 		with (res)
 			tex = res_get_asset_picker_texture(asset, state)
 
@@ -262,6 +268,22 @@ function view_build_hotbar_draw(view)
 	}
 
 	content_mouseon = prevmouseon
+
+	// Show occupied slot names above the entire hotbar
+	if (!build_drag_active && hoverslot >= first && hoverslot < last && blocks[hoverslot][0] != null)
+	{
+		if (prevtip != hoverslot)
+			view.hotbar_tip_time = current_time
+		
+		view.hotbar_tip_slot = hoverslot
+
+		if (current_time - view.hotbar_tip_time >= 250)
+		{
+			tip_position = "top"
+			tip_set(minecraft_asset_get_display_name(blocks[hoverslot][0], blocks[hoverslot][1]), gridx + hoverslot * spacing - round(view.hotbar_offset), yy, slotsize, hei, false)
+			tip_position = "bottom"
+		}
+	}
 
 	clip_end()
 

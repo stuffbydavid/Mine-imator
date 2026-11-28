@@ -76,7 +76,7 @@ function settings_load()
 					continue
 
 				var name, blocks;
-				name = value_get_string(entry[?"name"], "Hotbar " + string(h + 1))
+				name = value_get_string(entry[?"name"], "")
 				blocks = []
 				
 				for (var i = 0; i < ds_list_size(blocklist); i++)

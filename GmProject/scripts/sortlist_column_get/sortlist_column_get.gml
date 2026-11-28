@@ -123,6 +123,9 @@ function sortlist_column_get(slist, value, col)
 		
 		case "build_name":
 		{
+			if (array_length(value) > 2)
+				return minecraft_asset_get_display_name(value[0], value[1])
+
 			var asset = value[0];
 			if (asset.object_index = obj_model)
 				return minecraft_asset_get_name("model", asset.name)
@@ -131,8 +134,13 @@ function sortlist_column_get(slist, value, col)
 		}
 		
 		case "hotbar_name":
-			return value.name
-
+		{
+			if (value.name != "")
+				return value.name
+			
+			return text_get("build_hotbars/default_name") + " " + string(ds_list_find_index(slist.list, value) + 1)
+		}
+		
 		case "hotbar_slots":
 			return array_length(value.blocks)
 	}

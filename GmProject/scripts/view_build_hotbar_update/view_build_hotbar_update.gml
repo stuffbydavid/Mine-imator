@@ -23,5 +23,5 @@ function view_build_hotbar_update(value = null)
 
 	var block = build_hotbar_current.blocks[build_hotbar_slot];
 	if (value != null || block[0] = asset)
-		build_hotbar_current.blocks[build_hotbar_slot] = [ asset, array_copy_1d(states) ]
+		build_hotbar_current.blocks[build_hotbar_slot] = [ asset, state_vars_remove_build(states) ]
 }

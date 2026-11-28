@@ -86,7 +86,7 @@ function action_build_pick()
 
 		// Reuse a matching slot, including implicit default state values
 		var states, blocks, pickslot;
-		states = minecraft_asset_get_state(asset, pickstate)
+		states = minecraft_asset_get_state(asset, pickstate, true)
 		blocks = app.build_hotbar_current.blocks
 		pickslot = -1
 		
@@ -96,7 +96,7 @@ function action_build_pick()
 			if (entry[0] != asset)
 				continue
 
-			if (array_equals(states, minecraft_asset_get_state(asset, entry[1])))
+			if (array_equals(states, minecraft_asset_get_state(asset, entry[1], true)))
 			{
 				pickslot = slot
 				break
@@ -109,7 +109,7 @@ function action_build_pick()
 			action_build_select(value, pickstate)
 
 		tab_show(app.build_tool, true)
-		asset_picker_view(app.build_tool.build_picker, value, false)
+		asset_picker_view(app.build_tool.build_picker, app.build_tool.build_selected, false)
 
 		// Focus on the picked block in world space
 		var focuspos = matrix_position(target.matrix);

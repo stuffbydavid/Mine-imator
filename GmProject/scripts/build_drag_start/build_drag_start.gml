@@ -10,18 +10,18 @@ function build_drag_start(value, state = null, source = null, slot = -1)
 		var asset, search;
 		asset = value[0]
 		search = string_lower(build_tool.build_picker.search_tbx.text)
-		state = asset_picker_get_state(asset, search)
+		state = build_tool.build_picker.build_list_active != "all" ? minecraft_asset_get_state(asset, value[1], true) : asset_picker_get_state(asset, true, search)
 
-		if (value = build_tool.build_selected && search = "")
+		if (value = build_tool.build_selected && search = "" && build_tool.build_picker.build_list_active = "all")
 		{
 			if (asset.object_index = obj_model)
-				state = minecraft_asset_get_state(asset, build_settings.model_state)
+				state = minecraft_asset_get_state(asset, build_settings.model_state, true)
 			else
-				state = minecraft_asset_get_state(asset, build_settings.block_state)
+				state = minecraft_asset_get_state(asset, build_settings.block_state, true)
 		}
 	}
 
-	build_drag_block = [ value[0], array_copy_1d(state) ]
+	build_drag_block = [ value[0], state_vars_remove_build(state) ]
 	build_drag_source = source
 	build_drag_source_slot = slot
 	build_drag_target = null

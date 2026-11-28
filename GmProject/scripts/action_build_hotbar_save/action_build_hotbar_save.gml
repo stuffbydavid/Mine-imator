@@ -44,11 +44,11 @@ function action_build_hotbar_save(index = -1)
 	}
 	else
 	{
-		// Fill missing indices with empty numbered hotbars
+		// Fill missing indices with empty hotbars
 		while (ds_list_size(list.list) <= hobj.hotbar_index)
 		{
 			hotbar = new_obj(obj_build_hotbar)
-			hotbar.name = text_get("build_hotbars/default_name") + " " + string(ds_list_size(list.list) + 1)
+			hotbar.name = ""
 			hotbar.blocks = []
 			
 			for (var i = 0; i < 10; i++)

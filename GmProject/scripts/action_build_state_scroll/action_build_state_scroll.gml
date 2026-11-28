@@ -3,7 +3,7 @@
 
 function action_build_state_scroll(direction)
 {
-	if (build_tool.build_selected = null)
+	if (build_tool.build_selected = null || build_tool.build_picker.build_list_active != "all")
 		return 0
 
 	var asset, states, special, state;
@@ -27,6 +27,9 @@ function action_build_state_scroll(direction)
 	for (var i = 0; i < ds_list_size(mc_assets.state_picker_list); i++)
 	{
 		var name = mc_assets.state_picker_list[|i];
+		if (ds_list_find_index(mc_assets.build_state_list, name) >= 0)
+			continue
+
 		if (ds_map_exists(asset.states_map, name) && asset.states_map[?name].value_amount > 1)
 		{
 			state = asset.states_map[?name]
@@ -40,6 +43,9 @@ function action_build_state_scroll(direction)
 		for (var i = 0; i < array_length(asset.default_state); i += 2)
 		{
 			var name = asset.default_state[i];
+			if (ds_list_find_index(mc_assets.build_state_list, name) >= 0)
+				continue
+
 			if (ds_map_exists(asset.states_map, name) && asset.states_map[?name].value_amount > 1)
 			{
 				state = asset.states_map[?name]

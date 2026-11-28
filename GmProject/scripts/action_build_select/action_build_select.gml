@@ -3,11 +3,11 @@ function action_build_select(value, state = null)
 	if (!place_build)
 		return 0
 
-	build_tool.build_selected = value
-	
 	var asset = value[0];
+	if (state = null && build_tool.build_picker.build_list_active != "all")
+		state = value[1]
 	if (state != null)
-		state = minecraft_asset_get_state(asset, state)
+		state = minecraft_asset_get_state(asset, state, true)
 	
 	// Special block
 	if (asset.object_index = obj_model)
@@ -30,6 +30,7 @@ function action_build_select(value, state = null)
 			temp_update_rot_point()
 	}
 
+	build_tool.build_selected = asset_picker_get_build_value(value, state)
 	build_update_timeline()
 	view_build_hotbar_update(value)
 

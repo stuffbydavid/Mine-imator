@@ -76,6 +76,8 @@ function view_event_create()
 	hotbar_selected = null
 	hotbar_slot = -1
 	hotbar_mouseon = false
+	hotbar_tip_slot = -1
+	hotbar_tip_time = 0
 	
 	overlay_mouseon = false
 }

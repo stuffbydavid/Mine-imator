@@ -107,8 +107,8 @@ function tip_set(text, xx, yy, w, h, checkmouse = true)
 				// Offset away from cursor
 				if (tip_arrow_yscale)
 				{
-					tip_y += 8
-					tip_arrow_y += 8
+					tip_y += 8 * tip_arrow_yscale
+					tip_arrow_y += 8 * tip_arrow_yscale
 				}
 				else
 				{

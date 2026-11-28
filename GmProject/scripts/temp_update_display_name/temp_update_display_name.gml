@@ -12,7 +12,9 @@ function temp_update_display_name()
 			case e_temp_type.EQUIPMENT:
 			case e_temp_type.SPECIAL_BLOCK:
 			{
-				if (model_file != null)
+				if (type = e_temp_type.SPECIAL_BLOCK && !is_undefined(mc_assets.model_name_map[?model_name]))
+					display_name = minecraft_asset_get_display_name(mc_assets.model_name_map[?model_name], model_state)
+				else if (model_file != null)
 					display_name = minecraft_asset_get_name("model", model_file.name)
 				break
 			}
@@ -27,7 +29,7 @@ function temp_update_display_name()
 			case e_temp_type.BLOCK:
 			{
 				if (!is_undefined(mc_assets.block_name_map[?block_name]))
-					display_name = minecraft_asset_get_name("block", mc_assets.block_name_map[?block_name].name)
+					display_name = minecraft_asset_get_display_name(mc_assets.block_name_map[?block_name], block_state)
 				break
 			}
 			

@@ -4,6 +4,12 @@
 
 function app_place_start(build, tl = null, spawn = false)
 {
+	if (build && mc_assets.format < e_minecraft_assets.FORMAT_210)
+	{
+		toast_new(e_toast.WARNING, text_get("alert/build_tool_unsupported"))
+		return 0
+	}
+
 	place_busy = build ? "" : "place"
 	
 	window_busy = place_busy
@@ -62,7 +68,7 @@ function app_place_start(build, tl = null, spawn = false)
 			if (type = e_temp_type.BLOCK)
 			{
 				block_name = app.bench_settings.block_name
-				block_state = array_copy_1d(app.bench_settings.block_state)
+				block_state = minecraft_asset_get_state(mc_assets.block_name_map[?block_name], app.bench_settings.block_state, true)
 				block_tex = project_pack_res
 				block_tex_material = project_pack_res
 				block_tex_normal = project_pack_res
@@ -72,7 +78,7 @@ function app_place_start(build, tl = null, spawn = false)
 			else
 			{
 				model_name = app.bench_settings.model_name
-				model_state = array_copy_1d(app.bench_settings.model_state)
+				model_state = minecraft_asset_get_state(mc_assets.model_name_map[?model_name], app.bench_settings.model_state, true)
 				model_tex = project_pack_res
 				model_tex_material = project_pack_res
 				model_tex_normal = project_pack_res
