@@ -51,7 +51,7 @@ function app_update_keyboard_build()
 			}
 		}
 
-		if (mouse_wheel != 0)
+		if (mouse_wheel != 0 && !menu_button_mouseon)
 		{
 			if (keyboard_check(vk_control))
 			{

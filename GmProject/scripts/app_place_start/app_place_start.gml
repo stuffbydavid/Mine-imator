@@ -82,24 +82,10 @@ function app_place_start(build, tl = null, spawn = false)
 			}
 		}
 		
-		build_update_timeline()
-
-		// Find block selection
-		var picker, special, buildname;
-		picker = build_tool.build_picker
-		special = (build_type = e_tl_type.SPECIAL_BLOCK)
-		buildname = special ? build_settings.model_name : build_settings.block_name
-
-		build_tool.build_selected = null
-		for (var b = 0; b < ds_list_size(picker.list); b++)
-		{
-			var value = picker.list[|b];
-			if (value[0] = special && value[1] = buildname)
-			{
-				build_tool.build_selected = value
-				break
-			}
-		}
+		// Restore the current hotbar selection without overwriting its slot
+		var picker = build_tool.build_picker;
+		action_build_hotbar_select(build_hotbar_slot)
+		build_update_timeline(true)
 		
 		if (build_tool.build_selected != null && ds_list_find_index(picker.display_list, build_tool.build_selected) < 0)
 		{
@@ -110,9 +96,6 @@ function app_place_start(build, tl = null, spawn = false)
 		
 		picker.center_on_draw = (build_tool.build_selected != null)
 		
-		if (build_tool.build_selected != null)
-			view_build_hotbar_update(build_tool.build_selected)
-
 		build_hotbar_hide = true
 
 		place_tl_parent = app

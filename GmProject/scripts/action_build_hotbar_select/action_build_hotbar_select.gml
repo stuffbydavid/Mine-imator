@@ -12,7 +12,7 @@ function action_build_hotbar_select(slot)
 	build_hotbar_slot = slot
 	view_main.hotbar_slot = -1
 
-	if (block[1] = "")
+	if (block[0] = null)
 	{
 		build_tool.build_selected = null
 		place_pos = null
@@ -25,10 +25,10 @@ function action_build_hotbar_select(slot)
 	for (var b = 0; b < ds_list_size(picker.list); b++)
 	{
 		var value = picker.list[|b];
-		if (value[0] != block[0] || value[1] != block[1])
+		if (value[0] != block[0])
 			continue
 
-		action_build_select(value, block[2])
+		action_build_select(value, block[1])
 		
 		if (ds_list_find_index(picker.display_list, value) < 0)
 		{

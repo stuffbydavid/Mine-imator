@@ -136,8 +136,16 @@ function action_build_place_timeline(blockdata = null, target = null, blockpos =
 				if (block.tl_model_name != "")
 				{
 					tltype = e_tl_type.SPECIAL_BLOCK
+
+					// Keep model-only options while applying the resolved block state
+					var states = block_get_timeline_model_state(block, blockdata[1]);
+					if (source.type = e_temp_type.SPECIAL_BLOCK && source.model_name = block.tl_model_name)
+						state_vars_add(source.model_state, states)
+					else
+						source.model_state = states
+
 					source.model_name = block.tl_model_name
-					source.model_state = block_get_timeline_model_state(block, blockdata[1])
+					source.model_state = minecraft_asset_get_state(mc_assets.model_name_map[?source.model_name], source.model_state)
 				}
 				
 				var viewdir = vec3_mul_matrix(place_view_direction, matrix_inverse_ext(transform));
@@ -287,6 +295,9 @@ function action_build_place_timeline(blockdata = null, target = null, blockpos =
 	build_box_render = null
 	
 	view_changed()
+
+	if (!history_undo && !history_redo)
+		build_update_timeline(true)
 
 	return true
 }

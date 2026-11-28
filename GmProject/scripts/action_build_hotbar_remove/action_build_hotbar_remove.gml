@@ -26,7 +26,7 @@ function action_build_hotbar_remove()
 		for (var i = 0; i < array_length(hobj.hotbar_blocks); i++)
 		{
 			var block = hobj.hotbar_blocks[i];
-			array_add(hotbar.blocks, [ block[0], block[1], array_copy_1d(block[2]) ], false)
+			array_add(hotbar.blocks, [ block[0], array_copy_1d(block[1]) ], false)
 		}
 		
 		sortlist_add(list, hotbar, hobj.hotbar_index)

@@ -51,6 +51,9 @@ function action_build_hotbar_save(index = -1)
 			hotbar.name = text_get("build_hotbars/default_name") + " " + string(ds_list_size(list.list) + 1)
 			hotbar.blocks = []
 			
+			for (var i = 0; i < 10; i++)
+				array_add(hotbar.blocks, [ null, [] ], false)
+			
 			sortlist_add(list, hotbar)
 		}
 		
@@ -66,7 +69,7 @@ function action_build_hotbar_save(index = -1)
 		for (var i = 0; i < array_length(blocks); i++)
 		{
 			var block = blocks[i];
-			array_add(hotbar.blocks, [ block[0], block[1], array_copy_1d(block[2]) ], false)
+			array_add(hotbar.blocks, [ block[0], array_copy_1d(block[1]) ], false)
 		}
 	}
 

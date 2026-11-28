@@ -22,7 +22,7 @@ function action_build_hotbar_slots(add = true)
 
 		if (add)
 		{
-			array_add(hobj.hotbar_new_blocks, [ false, "", [] ], false)
+			array_add(hobj.hotbar_new_blocks, [ null, [] ], false)
 			hobj.hotbar_new_slot = array_length(hobj.hotbar_new_blocks) - 1
 		}
 		else
@@ -46,7 +46,7 @@ function action_build_hotbar_slots(add = true)
 	for (var i = 0; i < array_length(blocks); i++)
 	{
 		var block = blocks[i];
-		array_add(hotbar.blocks, [ block[0], block[1], array_copy_1d(block[2]) ], false)
+		array_add(hotbar.blocks, [ block[0], array_copy_1d(block[1]) ], false)
 	}
 
 	sortlist_update(build_hotbars.list)

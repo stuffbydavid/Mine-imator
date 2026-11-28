@@ -50,7 +50,7 @@ function build_drag_update()
 			// Moving a hotbar block leaves its cell empty
 			if (build_drag_source != null && !build_drag_copy)
 			{
-				build_drag_source.blocks[build_drag_source_slot] = [ false, "", [] ]
+				build_drag_source.blocks[build_drag_source_slot] = [ null, [] ]
 				if (build_drag_source = build_hotbar_current && build_drag_source_slot = build_hotbar_slot)
 					build_tool.build_selected = null
 			}

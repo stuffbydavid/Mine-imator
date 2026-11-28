@@ -10,7 +10,7 @@ function action_build_hotbar_add(block = null)
 		var slot = -1;
 		for (var i = 0; i < array_length(build_hotbar_current.blocks); i++)
 		{
-			if (build_hotbar_current.blocks[i][1] = "")
+			if (build_hotbar_current.blocks[i][0] = null)
 			{
 				slot = i
 				break
@@ -23,15 +23,15 @@ function action_build_hotbar_add(block = null)
 		hobj = history_set(action_build_hotbar_add)
 		hobj.hotbar_index = build_hotbars.selected
 		hobj.hotbar_slot = slot
-		hobj.hotbar_block = [ block[0], block[1], array_copy_1d(block[2]) ]
+		hobj.hotbar_block = [ block[0], array_copy_1d(block[1]) ]
 	}
 
 	block = hobj.hotbar_block
 	if (history_undo)
-		block = [ false, "", [] ]
+		block = [ null, [] ]
 
 	var hotbar = build_hotbars.list.list[|hobj.hotbar_index];
-	hotbar.blocks[hobj.hotbar_slot] = [ block[0], block[1], array_copy_1d(block[2]) ]
+	hotbar.blocks[hobj.hotbar_slot] = [ block[0], array_copy_1d(block[1]) ]
 
 	if (place_build && build_hotbars.selected = hobj.hotbar_index && build_hotbar_slot = hobj.hotbar_slot)
 		action_build_hotbar_select(build_hotbar_slot)

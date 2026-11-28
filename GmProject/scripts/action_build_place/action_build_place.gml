@@ -245,5 +245,8 @@ function action_build_place(airblock = false)
 
 	render_world_changed()
 
+	if (!history_undo && !history_redo && !airblock)
+		build_update_timeline(true)
+
 	return true
 }

@@ -26,10 +26,9 @@ function action_build_hotbar_create(duplicate = false)
 			hobj.hotbar_name = build_hotbar_current.name
 			hobj.hotbar_blocks = array_copy_1d(build_hotbar_current.blocks)
 		}
-		else if (build_settings.type = e_temp_type.SPECIAL_BLOCK)
-			hobj.hotbar_blocks = [ [ true, build_settings.model_name, array_copy_1d(build_settings.model_state) ] ]
 		else
-			hobj.hotbar_blocks = [ [ false, build_settings.block_name, array_copy_1d(build_settings.block_state) ] ]
+			for (var i = 0; i < 10; i++)
+				array_add(hobj.hotbar_blocks, [ null, [] ], false)
 	}
 
 	if (history_undo)
@@ -58,7 +57,7 @@ function action_build_hotbar_create(duplicate = false)
 		for (var i = 0; i < array_length(hobj.hotbar_blocks); i++)
 		{
 			var block = hobj.hotbar_blocks[i];
-			array_add(hotbar.blocks, [ block[0], block[1], array_copy_1d(block[2]) ], false)
+			array_add(hotbar.blocks, [ block[0], array_copy_1d(block[1]) ], false)
 		}
 		
 		sortlist_add(list, hotbar, hobj.hotbar_index)

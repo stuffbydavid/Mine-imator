@@ -3,11 +3,10 @@ function action_build_pick()
 	if (!app.place_build || app.place_target_tl = null || !instance_exists(app.place_target_tl))
 		return false
 
-	var target, pickname, pickstate, pickspblock;
+	var target, asset, pickstate;
 	target = app.place_target_tl
-	pickname = ""
+	asset = null
 	pickstate = []
-	pickspblock = false
 
 	// Pick the special block owning the rendered part
 	if (target.type = e_tl_type.MODEL_PART && target.part_of != null)
@@ -36,43 +35,26 @@ function action_build_pick()
 		if (block.tl_mesh)
 			stateid = block_set_state_id_value(block, stateid, "visible", "true")
 
-		pickname = block.name
+		asset = block
 		pickstate = block_get_state_id_state_vars(block, stateid)
-
-		// Match the build list's special block entry
-		if (block.timeline && block.tl_model_name != "" && !block.tl_model_double)
+	}
+	else if (target.type = e_tl_type.BLOCK || target.type = e_tl_type.SPECIAL_BLOCK)
+	{
+		// Resolve the current timeline state, retaining source placement data when valid
+		var data;
+		with (target)
+			data = tl_get_block_build()
+		
+		if (data != null)
 		{
-			pickname = block.tl_model_name
-			pickspblock = true
-			
-			if (block.tl_has_model_state)
-			{
-				pickstate = []
-				if (block.tl_model_state_amount = 0)
-					pickstate = array_copy_1d(block.tl_model_state)
-
-				for (var i = 0; i < block.tl_model_state_amount; i++)
-				{
-					var state = block.tl_model_state[i];
-					if (array_contains(state.state_id, stateid))
-					{
-						pickstate = array_copy_1d(state.value)
-						break
-					}
-				}
-			}
+			asset = block_objs[data[0]]
+			pickstate = block_get_state_id_state_vars(asset, data[1])
 		}
-	}
-	else if (target.type = e_tl_type.BLOCK)
-	{
-		pickname = target.temp.block_name
-		pickstate = array_copy_1d(target.temp.block_state)
-	}
-	else if (target.type = e_tl_type.SPECIAL_BLOCK)
-	{
-		pickname = target.temp.model_name
-		pickstate = array_copy_1d(target.temp.model_state)
-		pickspblock = true
+		else if (target.type = e_tl_type.SPECIAL_BLOCK)
+		{
+			asset = mc_assets.model_name_map[?target.temp.model_name]
+			pickstate = array_copy_1d(target.temp.model_state)
+		}
 	}
 	else
 		return false
@@ -82,8 +64,18 @@ function action_build_pick()
 	for (var i = 0; i < ds_list_size(picker.list); i++)
 	{
 		var value = picker.list[|i];
-		if (value[0] != pickspblock || value[1] != pickname)
-			continue
+		if (value[0] != asset)
+		{
+			if (asset = null || asset.object_index != obj_block || !asset.timeline ||
+				value[0].object_index != obj_model || value[0].name != asset.tl_model_name)
+				continue
+
+			if (target.type = e_tl_type.SPECIAL_BLOCK && target.temp.model_name = value[0].name)
+				pickstate = array_copy_1d(target.temp.model_state)
+			else
+				pickstate = block_get_timeline_model_state(asset, block_get_state_id(asset, pickstate))
+			asset = value[0]
+		}
 
 		if (picker.search_tbx.text != "")
 		{
@@ -93,11 +85,7 @@ function action_build_pick()
 		}
 
 		// Reuse a matching slot, including implicit default state values
-		var asset, states, blocks, pickslot;
-		if (pickspblock)
-			asset = mc_assets.model_name_map[?pickname]
-		else
-			asset = mc_assets.block_name_map[?pickname]
+		var states, blocks, pickslot;
 		states = minecraft_asset_get_state(asset, pickstate)
 		blocks = app.build_hotbar_current.blocks
 		pickslot = -1
@@ -105,10 +93,10 @@ function action_build_pick()
 		for (var slot = 0; slot < array_length(blocks); slot++)
 		{
 			var entry = blocks[slot];
-			if (entry[0] != pickspblock || entry[1] != pickname)
+			if (entry[0] != asset)
 				continue
 
-			if (array_equals(states, minecraft_asset_get_state(asset, entry[2])))
+			if (array_equals(states, minecraft_asset_get_state(asset, entry[1])))
 			{
 				pickslot = slot
 				break

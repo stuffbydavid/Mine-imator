@@ -1,6 +1,6 @@
 /// @desc Updates timeline placement options for the selected build block.
 
-function build_update_timeline(reset = true)
+function build_update_timeline(reset = false)
 {
 	var block = null;
 	if (build_settings.type = e_temp_type.BLOCK)
@@ -12,7 +12,14 @@ function build_update_timeline(reset = true)
 			block = block_objs[data[0]]
 	}
 
-	build_timeline_required = (block = null || (block.timeline && ds_map_exists(mc_assets.block_tl_required_map, block.tl_type)))
-	if (reset)
-		build_timeline = (build_timeline_required || (block.timeline && ds_list_find_index(mc_assets.block_timeline_enabled_list, block.tl_type) >= 0))
+	var required, enabled;
+	required = (block = null || (block.timeline && ds_map_exists(mc_assets.block_tl_required_map, block.tl_type)))
+	enabled = (required || (block.timeline && ds_list_find_index(mc_assets.block_timeline_enabled_list, block.tl_type) >= 0))
+
+	// Keep the manual toggle while the timeline requirements and defaults match
+	if (reset || required != build_timeline_required || enabled != build_timeline_default)
+		build_timeline = enabled
+
+	build_timeline_required = required
+	build_timeline_default = enabled
 }

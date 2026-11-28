@@ -2036,7 +2036,7 @@
 				"minecraft:water": ""
 			},
 			"build": {
-				"use": [
+				"use_shift": [
 					"level=0",
 					"level=1",
 					"level=2",
@@ -2065,7 +2065,7 @@
 				"minecraft:lava": ""
 			},
 			"build": {
-				"use": [
+				"use_shift": [
 					"level=0",
 					"level=1",
 					"level=2",

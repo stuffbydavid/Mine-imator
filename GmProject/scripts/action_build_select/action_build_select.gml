@@ -5,19 +5,26 @@ function action_build_select(value, state = null)
 
 	build_tool.build_selected = value
 	
-	if (value[0]) // Special block
+	var asset = value[0];
+	if (state != null)
+		state = minecraft_asset_get_state(asset, state)
+	
+	// Special block
+	if (asset.object_index = obj_model)
 	{
 		build_type = e_tl_type.SPECIAL_BLOCK
 		build_settings.type = e_temp_type.SPECIAL_BLOCK
 		
-		action_bench_model_name(value[1], state)
+		action_bench_model_name(asset.name, state)
 	}
-	else // Block
+	
+	// Block
+	else
 	{
 		build_type = e_tl_type.BLOCK
 		build_settings.type = e_temp_type.BLOCK
 		
-		action_bench_block_name(value[1], state)
+		action_bench_block_name(asset.name, state)
 		
 		with (build_settings)
 			temp_update_rot_point()

@@ -8,7 +8,7 @@
 
 function state_settings_load(asset, build, states, wid, grid = true, maxrows = 3)
 {
-	var elements, menus, checkboxes, picker, hei, capwid, pickerstate, usestates, armor, kind, oldfont;
+	var elements, menus, checkboxes, picker, hei, capwid, pickerstate, usestates, usetip, armor, kind, oldfont;
 	elements = []
 	menus = []
 	checkboxes = []
@@ -18,6 +18,7 @@ function state_settings_load(asset, build, states, wid, grid = true, maxrows = 3
 	states = array_copy_1d(states)
 	pickerstate = null
 	usestates = []
+	usetip = "build_tool/use_tip"
 	armor = (asset.name = "armor")
 	
 	if (asset.object_index = obj_block)
@@ -53,6 +54,11 @@ function state_settings_load(asset, build, states, wid, grid = true, maxrows = 3
 		if (!is_undefined(block) && block.build_map != null)
 		{
 			var use = block.build_map[?"use"];
+			if (!is_undefined(block.build_map[?"use_shift"]))
+			{
+				use = block.build_map[?"use_shift"]
+				usetip = "build_tool/use_shift_tip"
+			}
 			
 			if (is_string(use))
 				array_add(usestates, use)
@@ -93,7 +99,7 @@ function state_settings_load(asset, build, states, wid, grid = true, maxrows = 3
 
 		combined = (armor && state = "helmet")
 		ispicker = (pickerstate != null && state = pickerstate.name)
-		tip = array_contains(usestates, state) ? "build_tool/use_tip" : ""
+		tip = array_contains(usestates, state) ? usetip : ""
 		
 		if (combined)
 		{

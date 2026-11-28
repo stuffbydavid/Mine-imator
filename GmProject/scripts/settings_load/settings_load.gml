@@ -59,6 +59,51 @@ function settings_load()
 			}
 		}
 		
+		// Build hotbars
+		var hotbarslist = map[?"hotbars"];
+		if (ds_list_valid(hotbarslist))
+		{
+			setting_build_hotbars = []
+			
+			for (var h = 0; h < ds_list_size(hotbarslist); h++)
+			{
+				var entry = hotbarslist[|h];
+				if (!ds_map_valid(entry))
+					continue
+
+				var blocklist = entry[?"blocks"];
+				if (!ds_list_valid(blocklist))
+					continue
+
+				var name, blocks;
+				name = value_get_string(entry[?"name"], "Hotbar " + string(h + 1))
+				blocks = []
+				
+				for (var i = 0; i < ds_list_size(blocklist); i++)
+				{
+					var block, assetname, states;
+					block = blocklist[|i]
+					assetname = ""
+					states = []
+					
+					if (ds_list_valid(block) && ds_list_size(block) >= 2)
+					{
+						assetname = value_get_string(block[|0])
+						states = string_get_state_vars(value_get_string(block[|1]))
+						if (!is_array(states))
+							states = []
+					}
+
+					array_add(blocks, [ assetname, states ], false)
+				}
+
+				if (array_length(blocks) = 0)
+					array_add(blocks, [ "", [] ], false)
+				
+				array_add(setting_build_hotbars, [ name, blocks ], false)
+			}
+		}
+
 		// Closed alerts
 		var toastslist = map[?"closed_toasts"];
 		if (ds_list_valid(toastslist))

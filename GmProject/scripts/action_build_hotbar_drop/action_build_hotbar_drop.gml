@@ -17,18 +17,18 @@ function action_build_hotbar_drop()
 		if (!build_drag_insert && source >= 0 && source = target && build_drag_source_slot = build_drag_target_slot)
 		{
 			build_drag_source.blocks[build_drag_source_slot] = [
-				build_drag_block[0], build_drag_block[1], array_copy_1d(build_drag_block[2])
+				build_drag_block[0], array_copy_1d(build_drag_block[1])
 			]
 			action_build_hotbar_select(build_drag_target_slot)
 			return 0
 		}
 
-		block = [ false, "", [] ]
+		block = [ null, [] ]
 		if (target >= 0 && !build_drag_insert)
 			block = build_drag_target.blocks[build_drag_target_slot]
 
 		edits = []
-		if (source >= 0 && (!build_drag_copy || block[1] != ""))
+		if (source >= 0 && (!build_drag_copy || block[0] != null))
 			array_add(edits, [ source, build_drag_source_slot, build_drag_block, block ], false)
 
 		if (target >= 0 && !build_drag_insert)
@@ -72,7 +72,7 @@ function action_build_hotbar_drop()
 		else
 			block = edit[3]
 
-		hotbar.blocks[edit[1]] = [ block[0], block[1], array_copy_1d(block[2]) ]
+		hotbar.blocks[edit[1]] = [ block[0], array_copy_1d(block[1]) ]
 	}
 
 	// Insert after source edits so their indices stay unchanged
@@ -82,7 +82,7 @@ function action_build_hotbar_drop()
 		block = insertion[2]
 		blocks = []
 		array_copy(blocks, 0, hotbar.blocks, 0, insertion[1])
-		array_add(blocks, [ block[0], block[1], array_copy_1d(block[2]) ], false)
+		array_add(blocks, [ block[0], array_copy_1d(block[1]) ], false)
 		array_copy(blocks, insertion[1] + 1, hotbar.blocks, insertion[1], array_length(hotbar.blocks) - insertion[1])
 		hotbar.blocks = blocks
 	}

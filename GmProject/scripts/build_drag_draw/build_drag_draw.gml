@@ -13,10 +13,10 @@ function build_drag_draw()
 
 	var block, asset, res, tex;
 	block = build_drag_block
-	asset = block[0] ? mc_assets.model_name_map[?block[1]] : mc_assets.block_name_map[?block[1]]
+	asset = block[0]
 	res = res_eval(build_drag_res)
 	with (res)
-		tex = res_get_asset_picker_texture(asset, block[2])
+		tex = res_get_asset_picker_texture(asset, block[1])
 
 	mouse_cursor = cr_drag
 	window_set_cursor(cr_drag)

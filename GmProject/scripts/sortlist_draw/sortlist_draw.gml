@@ -260,7 +260,7 @@ function sortlist_draw(slist, xx, yy, w, h, select, filter = true, name = "", st
 				{
 					var asset, search;
 					if (is_array(value))
-						asset = value[0] ? mc_assets.model_name_map[?value[1]] : mc_assets.block_name_map[?value[1]]
+						asset = value[0]
 					else
 						asset = slist.asset_picker_model ? mc_assets.model_name_map[?value] : mc_assets.block_name_map[?value]
 

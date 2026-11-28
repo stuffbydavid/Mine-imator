@@ -103,7 +103,7 @@ function view_build_hotbar_draw(view)
 	else if (hoverslot >= 0)
 	{
 		if (mouse_left_pressed && !keyboard_check(vk_shift))
-			build_drag_start(blocks[hoverslot], blocks[hoverslot][2], build_hotbar_current, hoverslot)
+			build_drag_start(blocks[hoverslot], blocks[hoverslot][1], build_hotbar_current, hoverslot)
 
 		if (mouse_left_released)
 		{
@@ -169,12 +169,12 @@ function view_build_hotbar_draw(view)
 	for (var i = first; i < last; i++)
 	{
 		textures[i - first] = null
-		if (blocks[i][1] = "")
+		if (blocks[i][0] = null)
 			continue
 
 		var asset, state, tex;
-		asset = blocks[i][0] ? mc_assets.model_name_map[?blocks[i][1]] : mc_assets.block_name_map[?blocks[i][1]]
-		state = blocks[i][2]
+		asset = blocks[i][0]
+		state = blocks[i][1]
 		with (res)
 			tex = res_get_asset_picker_texture(asset, state)
 

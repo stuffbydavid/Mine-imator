@@ -49,6 +49,40 @@ function settings_save()
 	
 	json_save_array_done()
 	
+	// Build hotbars
+	json_save_array_start("hotbars")
+		for (var h = 0; h < ds_list_size(build_hotbars.list.list); h++)
+		{
+			var hotbar = build_hotbars.list.list[|h];
+			json_save_object_start()
+			json_save_var("name", json_string_encode(hotbar.name))
+			json_save_array_start("blocks")
+
+			for (var i = 0; i < array_length(hotbar.blocks); i++)
+			{
+				var block, name, state;
+				block = hotbar.blocks[i]
+				name = ""
+				state = ""
+				if (block[0] != null)
+				{
+					name = block[0].name
+					for (var s = 0; s < array_length(block[1]); s += 2)
+					{
+						if (s > 0)
+							state += ","
+						state += block[1][s] + "=" + block[1][s + 1]
+					}
+				}
+
+				json_save_array_value([ json_string_encode(name), json_string_encode(state) ])
+			}
+
+			json_save_array_done()
+			json_save_object_done()
+		}
+	json_save_array_done()
+
 	json_save_object_start("program")
 		
 		if (setting_advanced_mode)

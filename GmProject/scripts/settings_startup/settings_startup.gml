@@ -72,7 +72,9 @@ function settings_startup()
 	setting_object_editor_special_block_grid_view = true
 	setting_object_editor_equipment_grid_view = true
 	setting_object_editor_model_part_grid_view = true
+	
 	setting_build_tool_grid_view = true
+	setting_build_hotbars = []
 	
 	setting_panel_left_bottom_size = panel_width
 	setting_panel_right_bottom_size = panel_width

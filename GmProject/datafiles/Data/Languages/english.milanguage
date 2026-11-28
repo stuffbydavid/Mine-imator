@@ -4061,7 +4061,8 @@
 		"selected": "Selected",
 		"structure": "Structure",
 		"create_new": "Create new",
-		"use_tip": "Set by right clicking the block without Shift."
+		"use_tip": "Set by right clicking the block without Shift.",
+		"use_shift_tip": "Set by right clicking the block with Shift pressed."
 	},
 	"build_hotbars": "Hotbars",
 	"build_hotbars/": {

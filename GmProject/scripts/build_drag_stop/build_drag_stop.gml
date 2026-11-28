@@ -12,7 +12,7 @@ function build_drag_stop(cancel = false)
 			if (build_drag_source != null && !build_drag_copy && instance_exists(build_drag_source))
 			{
 				build_drag_source.blocks[build_drag_source_slot] = [
-					build_drag_block[0], build_drag_block[1], array_copy_1d(build_drag_block[2])
+					build_drag_block[0], array_copy_1d(build_drag_block[1])
 				]
 				action_build_hotbar_select(build_hotbar_slot)
 			}

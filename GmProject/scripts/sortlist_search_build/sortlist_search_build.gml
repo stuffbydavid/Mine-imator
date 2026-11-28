@@ -4,5 +4,6 @@
 
 function sortlist_search_build(slist, value, search)
 {
-	return sortlist_search_minecraft(value[1], search, value[0])
+	var asset = value[0];
+	return sortlist_search_minecraft(asset.name, search, asset.object_index = obj_model)
 }

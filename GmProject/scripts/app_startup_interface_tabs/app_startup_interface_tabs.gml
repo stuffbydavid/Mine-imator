@@ -501,11 +501,33 @@ function app_startup_interface_tabs()
 		sortlist_column_add(build_picker, "build_name", 0)
 		
 		for (var b = 0; b < ds_list_size(mc_assets.block_list); b++)
-			if (!mc_assets.block_list[|b].timeline || mc_assets.block_list[|b].tl_model_name = "" || mc_assets.block_list[|b].tl_model_double)
-				sortlist_add(build_picker, [ false, mc_assets.block_list[|b].name ])
+		{
+			var asset, model;
+			asset = mc_assets.block_list[|b]
+			model = mc_assets.model_name_map[?asset.name]
+
+			// Keep model-only state options that cannot be represented by block data
+			if (asset.timeline && asset.tl_model_name = asset.name && !is_undefined(model) && !asset.tl_has_model_state)
+			{
+				for (var s = 0; s < array_length(model.default_state); s += 2)
+				{
+					if (asset.states_map = null || !ds_map_exists(asset.states_map, model.default_state[s]))
+					{
+						asset = model
+						break
+					}
+				}
+			}
+
+			sortlist_add(build_picker, [ asset, array_copy_1d(asset.default_state) ])
+		}
 
 		for (var b = 0; b < ds_list_size(mc_assets.special_block_list); b++)
-			sortlist_add(build_picker, [ true, mc_assets.special_block_list[|b].name ])
+		{
+			var asset = mc_assets.special_block_list[|b];
+			if (!ds_map_exists(mc_assets.block_name_map, asset.name))
+				sortlist_add(build_picker, [ asset, array_copy_1d(asset.default_state) ])
+		}
 		
 		sortlist_update(build_picker)
 		
@@ -517,6 +539,7 @@ function app_startup_interface_tabs()
 	// Build hotbar settings
 	build_hotbars = new_tab(setting_build_hotbars_location, false)
 	build_hotbars.script = tab_build_hotbars
+	var hotbars = setting_build_hotbars;
 
 	with (build_hotbars)
 	{
@@ -532,20 +555,50 @@ function app_startup_interface_tabs()
 
 		tbx_name = new_textbox(1, 0, "")
 
-		// Initial hotbars
-		for (var h = 0; h < 8; h++)
+		// Resolve saved hotbars or create the initial empty hotbars
+		var count = array_length(hotbars);
+		if (count = 0)
+			count = 8
+
+		for (var h = 0; h < count; h++)
 		{
 			var hotbar = new_obj(obj_build_hotbar);
-			hotbar.name = "Hotbar " + string(h + 1)
 			hotbar.blocks = []
 
-			for (var i = 0; i < ds_list_size(mc_assets.block_list) && array_length(hotbar.blocks) < 10; i++)
+			if (array_length(hotbars) > 0)
 			{
-				var hotbarblock = mc_assets.block_list[|i];
-				if (hotbarblock.timeline && hotbarblock.tl_model_name != "" && !hotbarblock.tl_model_double)
-					continue
+				var saved, blocks;
+				saved = hotbars[h]
+				hotbar.name = saved[0]
+				blocks = saved[1]
 
-				array_add(hotbar.blocks, [ false, hotbarblock.name, array_copy_1d(hotbarblock.default_state) ], false)
+				for (var i = 0; i < array_length(blocks); i++)
+				{
+					var block, asset, states;
+					block = blocks[i]
+					asset = null
+					states = []
+
+					for (var b = 0; b < ds_list_size(app.build_tool.build_picker.list); b++)
+					{
+						var value = app.build_tool.build_picker.list[|b];
+						if (value[0].name = block[0])
+						{
+							asset = value[0]
+							states = minecraft_asset_get_state(asset, block[1])
+							break
+						}
+					}
+
+					array_add(hotbar.blocks, [ asset, states ], false)
+				}
+			}
+			else
+			{
+				hotbar.name = text_get("build_hotbars/default_name") + " " + string(h + 1)
+				
+				for (var i = 0; i < 10; i++)
+					array_add(hotbar.blocks, [ null, [] ], false)
 			}
 
 			sortlist_add(list, hotbar)
@@ -553,6 +606,7 @@ function app_startup_interface_tabs()
 		sortlist_update(list)
 	}
 	
+	setting_build_hotbars = []
 	action_build_hotbars_list(build_hotbars.list.list[|0])
 
 	// Timeline

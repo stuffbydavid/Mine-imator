@@ -148,7 +148,7 @@ function draw_state_settings_picker(picker, element, script, xx, yy, wid, res)
 		mouse_cursor = cr_handpoint
 
 		if (place_build && picker = build_tool.state_picker && mouse_left_pressed)
-			build_drag_start([ asset.object_index != obj_block, asset.name ], states[i - first])
+			build_drag_start([ asset, states[i - first] ], states[i - first])
 		
 		if (previoustip != i)
 			picker.tip_time = current_time

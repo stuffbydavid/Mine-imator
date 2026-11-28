@@ -1,8 +1,8 @@
 /// @desc Uses the clicked block, returning null when ordinary placement should continue.
 /// @arg [selected]
-/// @arg [placeonly]
+/// @arg [shift]
 
-function action_build_use(selected = null, placeonly = false)
+function action_build_use(selected = null, shift = false)
 {
 	var hobj, target, focuspos;
 	hobj = null
@@ -128,7 +128,7 @@ function action_build_use(selected = null, placeonly = false)
 
 		var block, stateid, interaction, result;
 		block = block_objs[data[0]]
-		interaction = block_build_use(block, data[1], target, blockpos, selected, placeonly)
+		interaction = block_build_use(block, data[1], target, blockpos, selected, shift)
 		if (interaction = null)
 			return null
 

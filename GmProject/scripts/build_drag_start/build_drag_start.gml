@@ -2,26 +2,26 @@
 
 function build_drag_start(value, state = null, source = null, slot = -1)
 {
-	if (!place_build || build_first_person || build_drag_block != null || value[1] = "")
+	if (!place_build || build_first_person || build_drag_block != null || value[0] = null)
 		return 0
 
 	if (state = null)
 	{
 		var asset, search;
-		asset = value[0] ? mc_assets.model_name_map[?value[1]] : mc_assets.block_name_map[?value[1]]
+		asset = value[0]
 		search = string_lower(build_tool.build_picker.search_tbx.text)
 		state = asset_picker_get_state(asset, search)
 
 		if (value = build_tool.build_selected && search = "")
 		{
-			if (value[0])
+			if (asset.object_index = obj_model)
 				state = minecraft_asset_get_state(asset, build_settings.model_state)
 			else
 				state = minecraft_asset_get_state(asset, build_settings.block_state)
 		}
 	}
 
-	build_drag_block = [ value[0], value[1], array_copy_1d(state) ]
+	build_drag_block = [ value[0], array_copy_1d(state) ]
 	build_drag_source = source
 	build_drag_source_slot = slot
 	build_drag_target = null

@@ -90,7 +90,7 @@ function draw_asset_picker(picker, res, select, state, xx, yy, wid, hei, name = 
 		var value, asset, vars, texture;
 		value = picker.display_list[|i]
 		if (is_array(value))
-			asset = value[0] ? mc_assets.model_name_map[?value[1]] : mc_assets.block_name_map[?value[1]]
+			asset = value[0]
 		else
 			asset = picker.asset_picker_model ? mc_assets.model_name_map[?value] : mc_assets.block_name_map[?value]
 		

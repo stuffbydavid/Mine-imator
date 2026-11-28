@@ -17,6 +17,7 @@ function app_startup_interface_build()
 	
 	build_timeline = false
 	build_timeline_required = false
+	build_timeline_default = false
 
 	// Build settings
 	build_settings = new_obj(obj_build_settings)

@@ -5,13 +5,18 @@
 /// @arg target
 /// @arg position
 /// @arg [selected]
-/// @arg [placeonly]
+/// @arg [shift]
 
-function block_build_use(block, stateid, target, blockpos, selected = null, placeonly = false)
+function block_build_use(block, stateid, target, blockpos, selected = null, shift = false)
 {
 	// Block needs a build JSON object
 	if (block.build_map = null)
 		return null
+
+	// Shift bypasses ordinary use actions and enables use_shift actions
+	var useshift, useenabled;
+	useshift = !is_undefined(block.build_map[?"use_shift"])
+	useenabled = (shift = useshift)
 
 	// Select root block position for tall blocks
 	if (blockpos != null && block_get_state_id_value(block, stateid, "half") = "upper")
@@ -28,7 +33,7 @@ function block_build_use(block, stateid, target, blockpos, selected = null, plac
 	}
 
 	// Resolve legacy door state from combined data of two halves
-	if (blockpos != null && !placeonly && block.type = "door")
+	if (blockpos != null && useenabled && block.type = "door")
 	{
 		with (target)
 		{
@@ -59,7 +64,7 @@ function block_build_use(block, stateid, target, blockpos, selected = null, plac
 		}
 	}
 
-	if (placeonly)
+	if (!useenabled)
 		return null
 
 	// Specific block needed for use
@@ -97,6 +102,8 @@ function block_build_use(block, stateid, target, blockpos, selected = null, plac
 	}
 
 	var use = block.build_map[?"use"];
+	if (useshift)
+		use = block.build_map[?"use_shift"]
 	
 	// Toggle book slot
 	if (value_get_real(block.build_map[?"use_book_slot"], false))

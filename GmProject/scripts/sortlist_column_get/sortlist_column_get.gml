@@ -123,10 +123,11 @@ function sortlist_column_get(slist, value, col)
 		
 		case "build_name":
 		{
-			if (value[0])
-				return minecraft_asset_get_name("model", value[1])
+			var asset = value[0];
+			if (asset.object_index = obj_model)
+				return minecraft_asset_get_name("model", asset.name)
 			
-			return minecraft_asset_get_name("block", value[1])
+			return minecraft_asset_get_name("block", asset.name)
 		}
 		
 		case "hotbar_name":
