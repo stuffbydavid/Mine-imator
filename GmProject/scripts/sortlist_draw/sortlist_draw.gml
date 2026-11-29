@@ -268,7 +268,12 @@ function sortlist_draw(slist, xx, yy, w, h, select, filter = true, name = "", st
 						asset = slist.asset_picker_model ? mc_assets.model_name_map[?value] : mc_assets.block_name_map[?value]
 
 					search = string_lower(slist.search_tbx.text)
-					vars = (slist.build && slist.build_list_active != "all") ? minecraft_asset_get_state(asset, value[1], true) : asset_picker_get_state(asset, slist.build, search)
+					
+					if (slist.build && slist.build_list_active != "all")
+						vars = asset_picker_get_state(asset, true, "", value[1])
+					else
+						vars = asset_picker_get_state(asset, slist.build, search)
+					
 					if (selected && is_array(state) && search = "" && (!slist.build || slist.build_list_active = "all"))
 						vars = minecraft_asset_get_state(asset, state, slist.build)
 				}
@@ -277,7 +282,9 @@ function sortlist_draw(slist, xx, yy, w, h, select, filter = true, name = "", st
 				{
 					if (ispicker)
 						script_execute(slist.script, value, vars)
+					
 					script_execute(slist.script_select_click)
+					
 					if (slist.script_select_click = action_bench_create)
 						bench_show_ani_type = "hide"
 				}
@@ -294,6 +301,7 @@ function sortlist_draw(slist, xx, yy, w, h, select, filter = true, name = "", st
 				}
 				else
 					script_execute(slist.script, value)
+				
 				app_mouse_clear()
 				
 				window_focus = string(slist.scroll)
@@ -311,5 +319,6 @@ function sortlist_draw(slist, xx, yy, w, h, select, filter = true, name = "", st
 	slist.scroll.snap_value = 0
 	slist.scroll.wheel_speed = itemh * 4
 	scrollbar_draw(slist.scroll, e_scroll.VERTICAL, xx + w - 12, listy, listhei, ds_list_size(slist.display_list) * itemh + 8)
+	
 	return select
 }

@@ -168,6 +168,7 @@ function block_load(map, typemap)
 
 		// Has timeline
 		timeline = false
+		tl_has_text = false
 		tl_model_double = false
 		tl_hide_model = ""
 		tl_position = vec3(block_half_size, block_half_size, 0)

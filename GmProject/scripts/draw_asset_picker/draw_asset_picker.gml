@@ -76,13 +76,13 @@ function draw_asset_picker(picker, res, select, state, xx, yy, wid, hei, name = 
 	picker.scroll.value_goal = clamp(picker.scroll.value_goal, 0, maxscroll)
 
 	// Resolve visible states and generate thumbnails
-	var first, last, textures, states, search, fixed;
+	var first, last, textures, states, search, category;
 	first = clamp(floor(picker.scroll.value / slotsize) * columns, 0, count)
 	last = clamp(ceil((picker.scroll.value + hei - 2) / slotsize) * columns, 0, count)
 	textures = []
 	states = []
 	search = string_lower(picker.search_tbx.text)
-	fixed = (picker.build && picker.build_list_active != "all")
+	category = (picker.build && picker.build_list_active != "all")
 	res = res_eval(res)
 	
 	for (var i = first; i < last; i++)
@@ -94,8 +94,8 @@ function draw_asset_picker(picker, res, select, state, xx, yy, wid, hei, name = 
 		else
 			asset = picker.asset_picker_model ? mc_assets.model_name_map[?value] : mc_assets.block_name_map[?value]
 		
-		if (fixed)
-			vars = minecraft_asset_get_state(asset, value[1], true)
+		if (category)
+			vars = asset_picker_get_state(asset, true, "", value[1])
 		else
 		{
 			vars = asset_picker_get_state(asset, picker.build, search)

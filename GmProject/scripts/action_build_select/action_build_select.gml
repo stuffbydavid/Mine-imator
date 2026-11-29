@@ -4,9 +4,9 @@ function action_build_select(value, state = null)
 		return 0
 
 	var asset = value[0];
-	if (state = null && build_tool.build_picker.build_list_active != "all")
-		state = value[1]
-	if (state != null)
+	if (state = null && array_length(value) > 2)
+		state = asset_picker_get_state(asset, true, "", value[1])
+	else if (state != null)
 		state = minecraft_asset_get_state(asset, state, true)
 	
 	// Special block

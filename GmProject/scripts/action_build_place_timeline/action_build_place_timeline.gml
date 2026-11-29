@@ -241,6 +241,22 @@ function action_build_place_timeline(blockdata = null, target = null, blockpos =
 							part_list[|p].animated = array_contains(block.tl_animated_parts, part_list[|p].model_part_name)
 						
 						tl_scenery_apply_block_parts(block, blockdata[1])
+
+						// Add text to the placed sign using the resolved block's transforms
+						if (block.tl_has_text)
+						{
+							var textparent = tl_part_find("sign");
+							if (textparent = null)
+								textparent = id
+
+							if (app.build_settings.sign_front_text)
+								block_animate_text("Front text", block.tl_text_front_position,
+									block.tl_text_front_rotation, block.tl_text_front_scale, c_black, c_black, 0, textparent)
+
+							if (app.build_settings.sign_back_text)
+								block_animate_text("Back text", block.tl_text_back_position,
+									block.tl_text_back_rotation, block.tl_text_back_scale, c_black, c_black, 0, textparent)
+						}
 					}
 				}
 			}

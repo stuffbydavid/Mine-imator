@@ -14,7 +14,9 @@ function build_update_timeline(reset = false)
 
 	var required, enabled;
 	required = (block = null || (block.timeline && ds_map_exists(mc_assets.block_tl_required_map, block.tl_type)))
-	enabled = (required || (block.timeline && ds_list_find_index(mc_assets.block_timeline_enabled_list, block.tl_type) >= 0))
+	enabled = required
+	if (!required && block.timeline && ds_list_find_index(mc_assets.block_timeline_enabled_list, block.tl_type) >= 0)
+		enabled = (!block.tl_has_text || build_settings.sign_front_text || build_settings.sign_back_text)
 
 	// Keep the manual toggle while the timeline requirements and defaults match
 	if (reset || required != build_timeline_required || enabled != build_timeline_default)

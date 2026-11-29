@@ -10,7 +10,10 @@ function build_drag_start(value, state = null, source = null, slot = -1)
 		var asset, search;
 		asset = value[0]
 		search = string_lower(build_tool.build_picker.search_tbx.text)
-		state = build_tool.build_picker.build_list_active != "all" ? minecraft_asset_get_state(asset, value[1], true) : asset_picker_get_state(asset, true, search)
+		if (array_length(value) > 2)
+			state = asset_picker_get_state(asset, true, "", value[1])
+		else
+			state = asset_picker_get_state(asset, true, search)
 
 		if (value = build_tool.build_selected && search = "" && build_tool.build_picker.build_list_active = "all")
 		{

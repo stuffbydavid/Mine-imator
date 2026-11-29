@@ -27,7 +27,7 @@ function asset_picker_load_build_lists(picker)
 			}
 			ids[?key] = null
 
-			var asset, vars, valid, idvars;
+			var asset, vars, valid, idvars, selectors;
 			asset = assets[?block.name]
 			if (is_undefined(asset))
 				continue
@@ -58,6 +58,8 @@ function asset_picker_load_build_lists(picker)
 			if (!valid)
 				continue
 
+			selectors = state_vars_remove_build(idvars)
+
 			// Model-only picker assets must also have a timeline mapping
 			if (asset.object_index = obj_model && block.tl_has_model_state)
 			{
@@ -80,7 +82,8 @@ function asset_picker_load_build_lists(picker)
 							valid = false
 						
 						mapped = candidate
-					
+						if (array_length(idvars) > 0)
+							selectors = state_vars_remove_build(rule.value)
 					}
 					if (mapped = null || !valid)
 						continue
@@ -90,7 +93,7 @@ function asset_picker_load_build_lists(picker)
 			}
 
 			vars = minecraft_asset_get_state(asset, vars, true)
-			if (asset.object_index = obj_block && !state_vars_match_state_id(state_vars_remove_build(idvars), block, block_get_state_id(block, vars)))
+			if (asset.object_index = obj_block && !state_vars_match_state_id(selectors, block, block_get_state_id(block, vars)))
 				continue
 			
 			if (asset.object_index = obj_model && !block.tl_has_model_state)
@@ -103,7 +106,8 @@ function asset_picker_load_build_lists(picker)
 			if (!valid)
 				continue
 			
-			ids[?key] = [ asset, vars, key ]
+			// Keep the ID selectors separate from editable picker states
+			ids[?key] = [ asset, selectors, key ]
 		}
 	}
 
@@ -136,7 +140,7 @@ function asset_picker_load_build_lists(picker)
 					valid = false
 
 			if (valid && assets[?asset.name] = asset)
-				ids[?key] = [ asset, vars, key ]
+				ids[?key] = [ asset, state_vars_remove_build(selectors), key ]
 		}
 	}
 

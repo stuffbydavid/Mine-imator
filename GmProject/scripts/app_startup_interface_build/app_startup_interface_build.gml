@@ -28,6 +28,8 @@ function app_startup_interface_build()
 		temp = id
 		type = e_temp_type.BLOCK
 		block_state = array_copy_1d(mc_assets.block_name_map[?block_name].default_state)
+		sign_front_text = true
+		sign_back_text = false
 		
 		temp_update_rot_point()
 		preview = null

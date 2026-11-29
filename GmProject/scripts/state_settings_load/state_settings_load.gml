@@ -6,7 +6,7 @@
 /// @arg [grid]
 /// @arg [maxrows]
 
-function state_settings_load(asset, build, states, wid, grid = true, maxrows = 3)
+function state_settings_load(asset, build, states, wid, grid = true, maxrows = 3, selectors = [])
 {
 	var elements, menus, checkboxes, picker, hei, capwid, pickerstate, usestates, usetip, armor, chest, kind, oldfont;
 	elements = []
@@ -36,7 +36,7 @@ function state_settings_load(asset, build, states, wid, grid = true, maxrows = 3
 			if (armor && state = "variant")
 				state = "helmet"
 
-			if (chest && state = "type")
+			if ((chest && state = "type") || state_vars_get_value(selectors, state) != null)
 				continue
 
 			if (build && ds_list_find_index(mc_assets.build_state_list, state) >= 0)
@@ -94,6 +94,10 @@ function state_settings_load(asset, build, states, wid, grid = true, maxrows = 3
 		state = states[i]
 		value = states[i + 1]
 		if (asset.states_map = null || !ds_map_exists(asset.states_map, state))
+			continue
+
+		// Minecraft ID selectors are fixed for the selected entry
+		if (state_vars_get_value(selectors, state) != null)
 			continue
 
 		// Chest type describes the placed half

@@ -37,7 +37,7 @@ function tab_build_tool()
 	dy += 32
 
 	// Block/special block picker
-	var picker, pickerh, settingsy, listy, showstates, res, states, asset, script, selected;
+	var picker, pickerh, settingsy, settingsh, listy, all, showstates, signtext, selectors, res, states, asset, script, selected;
 	res = project_pack_res
 	if (structurevalue != null)
 		res = structurevalue.render_res_diffuse
@@ -57,16 +57,25 @@ function tab_build_tool()
 		script = action_bench_block_state
 	}
 	
-	showstates = (selected != null && picker.build_list_active = "all")
+	all = (picker.build_list_active = "all")
+	showstates = (selected != null && (all || ds_list_find_index(picker.display_list, selected) >= 0))
+	signtext = (showstates && asset.object_index = obj_block && asset.tl_has_text)
 	if (showstates)
-		state_settings_load(asset, true, states, dw, picker.grid_view)
+	{
+		selectors = []
+		if (!all)
+			selectors = selected[1]
+
+		state_settings_load(asset, true, states, dw, all && picker.grid_view, 3, selectors)
+	}
 	else
 		state_settings_height = 0
 	
+	settingsh = state_settings_height + (ui_small_height + 8) * signtext
 	listy = optiony + dh - 20 - ui_large_height * 2
-	settingsy = max(dy + 8, listy - max(8, state_settings_height))
+	settingsy = max(dy + 8, listy - max(8, settingsh))
 	
-	pickerh = settingsy - dy - (state_settings_height > 0 ? 8 : 0)
+	pickerh = settingsy - dy - (settingsh > 0 ? 8 : 0)
 	draw_asset_picker(picker, res, selected, states, dx, dy, dw, pickerh, text_get("bench/block"))
 	
 	dy = settingsy
@@ -76,8 +85,34 @@ function tab_build_tool()
 
 	// State settings
 	content_capwid = 0
-	if (showstates && picker.build_list_active = "all")
-		dy += draw_state_settings(picker.search_tbx.text, script, dx, dy, dw, res, tab.state_picker)
+	if (showstates && all = (picker.build_list_active = "all"))
+	{
+		if (state_settings_height > 0)
+			dy += draw_state_settings(picker.search_tbx.text, script, dx, dy, dw, res, tab.state_picker)
+
+		if (signtext)
+		{
+			tab_set_columns(true, 2)
+
+			tab_control(ui_small_height)
+			if (draw_checkbox("block/state/front_text", dx, dy, build_settings.sign_front_text, null))
+			{
+				build_settings.sign_front_text = !build_settings.sign_front_text
+				build_update_timeline()
+			}
+			tab_next()
+
+			tab_control(ui_small_height)
+			if (draw_checkbox("block/state/back_text", dx, dy, build_settings.sign_back_text, null))
+			{
+				build_settings.sign_back_text = !build_settings.sign_back_text
+				build_update_timeline()
+			}
+			tab_next()
+
+			tab_set_columns(false)
+		}
+	}
 
 	// Creative inventory lists
 	dy = max(dy, listy)

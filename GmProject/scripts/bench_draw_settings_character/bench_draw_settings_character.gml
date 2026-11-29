@@ -104,7 +104,7 @@ function bench_draw_settings_character()
 		tab_set_columns(true, 2)
 
 		tab_control(ui_small_height)
-		if (draw_checkbox("bench/front_text", dx, dy, bench_settings.sign_front_text, null))
+		if (draw_checkbox("block/state/front_text", dx, dy, bench_settings.sign_front_text, null))
 		{
 			bench_settings.sign_front_text = !bench_settings.sign_front_text
 			bench_settings.preview.update = true
@@ -112,7 +112,7 @@ function bench_draw_settings_character()
 		tab_next()
 
 		tab_control(ui_small_height)
-		if (draw_checkbox("bench/back_text", dx, dy, bench_settings.sign_back_text, null))
+		if (draw_checkbox("block/state/back_text", dx, dy, bench_settings.sign_back_text, null))
 		{
 			bench_settings.sign_back_text = !bench_settings.sign_back_text
 			bench_settings.preview.update = true

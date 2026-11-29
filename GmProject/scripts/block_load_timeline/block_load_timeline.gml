@@ -89,7 +89,6 @@ function block_load_timeline(map, typemap)
 	tl_animated_parts = value_get_array(map[?"animated_parts"], [])
 		
 	// Text
-	tl_has_text = false
 	tl_text_front_position = []
 	tl_text_front_rotation = []
 	tl_text_front_scale = 1
