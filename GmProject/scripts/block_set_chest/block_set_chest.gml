@@ -19,8 +19,8 @@ function block_set_chest()
 	if (build_edit && builder_scenery_legacy && block_tl_map != null)
 		legacy = (block_tl_map[?build_pos_index] = block_current.block_id)
 
-	if (legacy)
-		type = "legacy"
+	// Explicit halves and singles placed by the build tool keep their states
+	legacy = (legacy && type = "legacy")
 	
 	switch (type)
 	{
@@ -40,11 +40,6 @@ function block_set_chest()
 			if (block_current.name = "ender_chest")
 				break
 				
-			// Determine type from adjacent chest
-			var connectblock, discardblock;
-			connectblock = null
-			discardblock = null
-			
 			// Patch legacy orientation
 			if (legacy)
 			{
@@ -59,7 +54,11 @@ function block_set_chest()
 				// Resolve both halves from the same chest, regardless of their stored facing
 				for (var d = XP; d <= YN; d++)
 				{
-					if (!build_edge[d] && builder_get_block(build_pos[X] + offsets[d][X], build_pos[Y] + offsets[d][Y], build_pos[Z]) = block_current)
+					var xx, yy;
+					xx = build_pos[X] + offsets[d][X]
+					yy = build_pos[Y] + offsets[d][Y]
+					if (!build_edge[d] && builder_get_block(xx, yy, build_pos[Z]) = block_current &&
+						block_get_state_id_value(block_current, builder_get_state_id(xx, yy, build_pos[Z]), "type") = "legacy")
 					{
 						pair = d
 						neighbors++
@@ -127,44 +126,34 @@ function block_set_chest()
 				block_state_id_current = block_set_state_id_value(block_current, block_state_id_current, "facing", facing)
 			}
 			
-			var connected = block_get_connect(block_current, block_set_state_id_value(block_current, block_state_id_current, "type", "right"));
+			// Prefer the left half when both sides match
+			var rightstate, connected;
+			type = "single"
+			rightstate = block_set_state_id_value(block_current, block_state_id_current, "type", "right")
+			connected = block_get_connect(block_current, rightstate)
+			
 			if (connected != null)
 			{
-				var offset, dir, pos;
-				offset = connected[0]
-				dir = vec3_get_dir(offset)
-				
-				if (!build_edge[dir])
+				for (var side = -1; side <= 1; side += 2)
 				{
-					pos = vec3_add(build_pos, offset)
-					connectblock = builder_get_block(pos[X], pos[Y], pos[Z])
-				}
+					var offset = vec3_mul(connected[0], side);
+					if (build_edge[vec3_get_dir(offset)])
+						continue
 
-				if (!build_edge[dir ^ 1])
-				{
-					pos = vec3_sub(build_pos, offset)
-					discardblock = builder_get_block(pos[X], pos[Y], pos[Z])
+					var pos = vec3_add(build_pos, offset);
+					if (builder_get_block(pos[X], pos[Y], pos[Z]) != block_current ||
+						block_get_state_id_value(block_current, builder_get_state_id(pos[X], pos[Y], pos[Z]), "type") != "legacy")
+						continue
+
+					type = (side < 0 ? "left" : "right")
+					double = "true"
+					
+					break
 				}
 			}
 			
-			if (discardblock = block_current)
-			{
-				if (!staticmodel)
-					return null
-
-				type = "left"
-				double = "true"
-			}
-			else if (connectblock = block_current)
-			{
-				type = "right"
-				double = "true"
-			}
-			else
-			{
-				type = "single"
-				double = "false"
-			}
+			if (type = "left" && !staticmodel)
+				return null
 
 			if (staticmodel)
 				block_state_id_current = block_set_state_id_value(block_current, block_state_id_current, "type", type)

@@ -1640,6 +1640,8 @@
     {"id":{"name":"block_animate","path":"scripts/block_animate/block_animate.yy",},},
     {"id":{"name":"block_build_get_block","path":"scripts/block_build_get_block/block_build_get_block.yy",},},
     {"id":{"name":"block_build_get_connect","path":"scripts/block_build_get_connect/block_build_get_connect.yy",},},
+    {"id":{"name":"block_build_get_timeline","path":"scripts/block_build_get_timeline/block_build_get_timeline.yy",},},
+    {"id":{"name":"block_build_place_chest","path":"scripts/block_build_place_chest/block_build_place_chest.yy",},},
     {"id":{"name":"block_build_place","path":"scripts/block_build_place/block_build_place.yy",},},
     {"id":{"name":"block_build_supported","path":"scripts/block_build_supported/block_build_supported.yy",},},
     {"id":{"name":"block_build_use","path":"scripts/block_build_use/block_build_use.yy",},},

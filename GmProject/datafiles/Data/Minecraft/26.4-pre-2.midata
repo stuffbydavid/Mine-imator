@@ -3452,7 +3452,7 @@
 				"double": [ "false", "true" ],
 				"variant": [ "normal", "christmas" ]
 			},
-			"default_state": "facing=west,type=legacy",
+			"default_state": "facing=west,type=legacy,double=false,variant=normal",
 			"timeline": {
 				"type": "chest",
 				"model": "chest",
@@ -3477,7 +3477,7 @@
 			"id": "minecraft:chest",
 			"build": {
 				"facing": "view_inverted",
-				"set": "type=single,double=false",
+				"set": "type=single",
 				"double": "facing"
 			}
 		},
@@ -5669,7 +5669,7 @@
 				"facing": [ "north", "south", "east", "west" ],
 				"double": [ "false", "true" ]
 			},
-			"default_state": "facing=west,type=legacy",
+			"default_state": "facing=west,type=legacy,double=false",
 			"timeline": {
 				"type": "chest",
 				"model": "chest",
@@ -5692,7 +5692,7 @@
 			"id": "minecraft:trapped_chest",
 			"build": {
 				"facing": "view_inverted",
-				"set": "type=single,double=false",
+				"set": "type=single",
 				"double": "facing"
 			}
 		},
@@ -7907,7 +7907,7 @@
 				"facing": [ "north", "south", "east", "west" ],
 				"double": [ "false", "true" ]
 			},
-			"default_state": "variant=copper,type=single,facing=west",
+			"default_state": "variant=copper,type=single,facing=west,double=false",
 			"timeline": {
 				"type": "chest",
 				"model": "chest",
@@ -7953,7 +7953,7 @@
 			},
 			"build": {
 				"facing": "view_inverted",
-				"set": "type=single,double=false",
+				"set": "type=single",
 				"double": "facing"
 			}
 		},

@@ -35,6 +35,17 @@ function action_build_pick()
 		if (block.tl_mesh)
 			stateid = block_set_state_id_value(block, stateid, "visible", "true")
 
+		// Imported chests store their size as a half instead of the picker state
+		if (block.type = "chest" && block.has_connect)
+		{
+			if (block_get_state_id_value(block, stateid, "type") = "legacy")
+				with (target)
+					stateid = block_meshes_get_block(app.place_block_pos[X], app.place_block_pos[Y], app.place_block_pos[Z], false, true)[1]
+			
+			if (block_get_connect(block, stateid) != null)
+				stateid = block_set_state_id_value(block, stateid, "double", "true")
+		}
+
 		asset = block
 		pickstate = block_get_state_id_state_vars(block, stateid)
 	}

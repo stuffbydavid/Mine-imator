@@ -132,6 +132,24 @@ function action_build_place(airblock = false)
 			if (block.timeline && ds_map_exists(mc_assets.block_tl_required_map, block.tl_type))
 				blocktl = true
 
+			// Chest merging
+			if (block.type = "chest" && block.has_connect)
+			{
+				var chest = block_build_place_chest(block, blockdata[1], target, blockpos, blocktl);
+				if (chest[1] != null)
+				{
+					var merged = action_build_use(null, false, chest[1]);
+					if (merged = true)
+						build_update_timeline(true)
+					
+					return (merged = true)
+				}
+
+				changes = chest[0]
+				blockpos = changes[0][0]
+				blockdata = [ changes[0][1], changes[0][2] ]
+			}
+
 			if (blocktl)
 				return action_build_place_timeline(blockdata, target, blockpos, transform)
 

@@ -1,6 +1,6 @@
 /// @desc Uses the clicked block, returning null when ordinary placement should continue.
 
-function action_build_use(selected = null, shift = false)
+function action_build_use(selected = null, shift = false, merge = null)
 {
 	var hobj, target, focuspos;
 	hobj = null
@@ -94,6 +94,10 @@ function action_build_use(selected = null, shift = false)
 	{
 		// Find target
 		target = place_target_tl
+		
+		if (merge != null)
+			target = merge[0]
+		
 		if (target = null || !instance_exists(target))
 			return null
 			
@@ -126,7 +130,12 @@ function action_build_use(selected = null, shift = false)
 
 		var block, stateid, interaction, result;
 		block = block_objs[data[0]]
-		interaction = block_build_use(block, data[1], target, blockpos, selected, shift)
+		
+		if (merge != null)
+			interaction = [ null, data[1], [ data[0], merge[1] ] ]
+		else
+			interaction = block_build_use(block, data[1], target, blockpos, selected, shift)
+		
 		if (interaction = null)
 			return null
 
@@ -169,7 +178,7 @@ function action_build_use(selected = null, shift = false)
 			{
 				block_build_name = block.name
 				block_build_state = block_get_state_id_state_vars(block, stateid)
-				tl_set_block_build(block, result[1])
+				tl_set_block_build(block, result[1], merge = null ? null : merge[2])
 			}
 			
 			with (hobj)

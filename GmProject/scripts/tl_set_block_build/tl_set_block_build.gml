@@ -1,6 +1,6 @@
 /// @desc Updates a block timeline's state and preserves its placement transform.
 
-function tl_set_block_build(block, stateid)
+function tl_set_block_build(block, stateid, offset = null)
 {
 	if (block.type = "door")
 		stateid = block_get_door_state(block, stateid)
@@ -55,21 +55,37 @@ function tl_set_block_build(block, stateid)
 
 		if (block.timeline)
 		{
-			var oldtransform, worldtransform;
-			oldtransform = block_get_timeline_matrix(block, prevstate)
-			worldtransform = matrix
-			
-			if (block_build_name != "")
-				oldtransform = block_get_timeline_matrix(block, block_get_state_id(block, block_build_state))
-
 			rot_point_custom = true
 			rot_point = block_get_timeline_rot_point(block, stateid)
 			
 			tl_update_rot_point()
 
-			// Apply the state transform relative to this copy's current placement
-			var transform = block_get_timeline_matrix(block, stateid);
-			tl_value_set_matrix(id, matrix_multiply(matrix_multiply(transform, matrix_inverse_ext(oldtransform)), worldtransform))
+			if (offset = null)
+			{
+				// Apply the state transform relative to this copy's current placement
+				var oldstate = prevstate;
+				if (block_build_name != "")
+					oldstate = block_get_state_id(block, block_build_state)
+
+				var oldtransform, transform;
+				oldtransform = block_get_timeline_matrix(block, oldstate)
+				transform = block_get_timeline_matrix(block, stateid)
+				tl_value_set_matrix(id, matrix_multiply(matrix_multiply(transform, matrix_inverse_ext(oldtransform)), matrix))
+			}
+			else if (!vec3_equals(offset, vec3(0)))
+			{
+				// Move a merged chest to its right half without changing its rotation or scale
+				tl_value_set_vec3(e_value.POS_X, vec3_add(tl_value_get_vec3(e_value.POS_X), offset))
+				tl_value_set_vec3(e_value.POS_X, vec3_add(tl_value_get_vec3(e_value.POS_X, true), offset), true)
+				
+				for (var k = 0; k < ds_list_size(keyframe_list); k++)
+					with (keyframe_list[|k])
+						for (var axis = X; axis <= Z; axis++)
+							value[e_value.POS_X + axis] += offset[axis]
+				
+				keyframe_value_cache_valid = false
+			}
+
 			if (type = e_tl_type.SPECIAL_BLOCK)
 				tl_scenery_apply_block_parts(block, stateid)
 		}

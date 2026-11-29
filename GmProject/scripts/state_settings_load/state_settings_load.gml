@@ -8,7 +8,7 @@
 
 function state_settings_load(asset, build, states, wid, grid = true, maxrows = 3)
 {
-	var elements, menus, checkboxes, picker, hei, capwid, pickerstate, usestates, usetip, armor, kind, oldfont;
+	var elements, menus, checkboxes, picker, hei, capwid, pickerstate, usestates, usetip, armor, chest, kind, oldfont;
 	elements = []
 	menus = []
 	checkboxes = []
@@ -20,6 +20,7 @@ function state_settings_load(asset, build, states, wid, grid = true, maxrows = 3
 	usestates = []
 	usetip = "build_tool/use_tip"
 	armor = (asset.name = "armor")
+	chest = (asset.object_index = obj_block && asset.type = "chest")
 	
 	if (asset.object_index = obj_block)
 		kind = "block"
@@ -34,6 +35,9 @@ function state_settings_load(asset, build, states, wid, grid = true, maxrows = 3
 			var state = mc_assets.state_picker_list[|i];
 			if (armor && state = "variant")
 				state = "helmet"
+
+			if (chest && state = "type")
+				continue
 
 			if (build && ds_list_find_index(mc_assets.build_state_list, state) >= 0)
 				continue
@@ -90,6 +94,10 @@ function state_settings_load(asset, build, states, wid, grid = true, maxrows = 3
 		state = states[i]
 		value = states[i + 1]
 		if (asset.states_map = null || !ds_map_exists(asset.states_map, state))
+			continue
+
+		// Chest type describes the placed half
+		if (chest && state = "type")
 			continue
 
 		// Hide build tool-provided states
