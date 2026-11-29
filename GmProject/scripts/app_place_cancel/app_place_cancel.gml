@@ -1,5 +1,13 @@
 function app_place_cancel()
 {
+	if (place_block && place_block_data != null)
+	{
+		with (place_tl)
+			tl_apply_place_block(app.place_block_source, app.place_hobj, false)
+
+		place_block_data = null
+	}
+
 	if (place_tl.parent != place_tl_parent)
 	{
 		with (place_tl)

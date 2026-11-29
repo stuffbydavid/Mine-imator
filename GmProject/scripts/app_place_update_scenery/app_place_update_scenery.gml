@@ -39,7 +39,7 @@ function app_place_update_scenery()
 	facepos = vec3_add(boxcenter, vec3_mul(vec3_mul(place_view_normal, boxsize), 0.5))
 	sourceface = point3D_mul_matrix(facepos, worldtransform)
 
-	if (place_build)
+	if (place_build || place_block)
 		place_block_pos = array_copy_1d(blockpos)
 
 	// Assign wireframe box transform
@@ -74,9 +74,15 @@ function app_place_update_scenery()
 	place_rot = vec3(radtodeg(worldangle[X]), radtodeg(worldangle[Y]), radtodeg(worldangle[Z]))
 
 	// Mount special models against the clicked surface
-	if (place_build && build_type = e_tl_type.SPECIAL_BLOCK && build_settings.model_file != null)
+	var modelsource = null;
+	if (place_build && build_type = e_tl_type.SPECIAL_BLOCK)
+		modelsource = build_settings
+	else if (place_block && place_tl.type = e_tl_type.SPECIAL_BLOCK && place_block_source = null)
+		modelsource = place_tl
+
+	if (modelsource != null && modelsource.model_file != null)
 	{
-		var model = mc_assets.model_name_map[?build_settings.model_name];
+		var model = mc_assets.model_name_map[?modelsource.model_name];
 		if (!is_undefined(model) && model.build_facing = "hit_face")
 		{
 			// Turn the model's front toward the hit face
@@ -92,7 +98,7 @@ function app_place_update_scenery()
 
 			// Fit the model's back to the hit block face
 			var file, backcenter, size;
-			file = build_settings.model_file
+			file = modelsource.model_file
 			backcenter = vec3(
 				(file.bounds_parts_start[X] + file.bounds_parts_end[X]) / 2,
 				file.bounds_parts_start[Y],
@@ -126,6 +132,8 @@ function app_place_update_scenery()
 		{
 			targetrepeat = place_tl.temp.block_repeat_enable ? place_tl.temp.block_repeat : vec3(1)
 			rotpoint = place_tl.rot_point_render
+			if (place_block && place_tl.type = e_tl_type.BLOCK)
+				rotpoint = place_block_rot_point
 		}
 		
 		if (place_build || place_tl.type = e_tl_type.BLOCK)

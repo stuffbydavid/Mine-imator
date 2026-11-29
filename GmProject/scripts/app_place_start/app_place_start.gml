@@ -11,6 +11,11 @@ function app_place_start(build, source = null, spawn = false)
 	place_pos = null
 	place_rot = vec3(0)
 	place_sca = vec3(1)
+	
+	place_block = false
+	place_block_source = null
+	place_block_data = null
+	place_block_structure = null
 	place_block_pos = null
 		
 	place_view_pos = null
@@ -118,6 +123,8 @@ function app_place_start(build, source = null, spawn = false)
 		place_tl = source
 		place_hobj = history[0]
 		place_spawn = spawn
+		place_block = (spawn && place_hobj.script = action_bench_create &&
+			(source.type = e_tl_type.BLOCK || source.type = e_tl_type.SPECIAL_BLOCK))
 
 		place_tl_render = true
 		place_tl_parent = source.parent
@@ -125,6 +132,12 @@ function app_place_start(build, source = null, spawn = false)
 		
 		with (source)
 		{
+			if (app.place_block)
+			{
+				app.place_block_source = tl_get_block_build()
+				app.place_block_rot_point = point3D_copy(rot_point_render)
+			}
+
 			app.place_sca = tl_value_get_vec3(e_value.SCA_X, true)
 			tl_mark_placed(true)
 		}

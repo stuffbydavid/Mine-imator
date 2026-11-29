@@ -5,7 +5,7 @@
 /// @arg position
 /// @arg transform
 
-function block_build_place(block, stateid, target, blockpos, transform)
+function block_build_place(block, stateid, target, blockpos, transform, standalone = false)
 {
 	// Blocks without build data retain their selected state
 	if (block.build_map = null)
@@ -131,7 +131,7 @@ function block_build_place(block, stateid, target, blockpos, transform)
 	{
 		// Keep the existing directions unless the top face resets them
 		var old = [ 0, 0 ];
-		if (face != ZP)
+		if (!standalone && face != ZP)
 			old = block_build_get_block(target, blockpos)
 
 		for (var d = XP; d <= ZN; d++)
@@ -201,6 +201,9 @@ function block_build_place(block, stateid, target, blockpos, transform)
 	{
 		case "slab":
 		{
+			if (standalone)
+				break
+
 			// Merge only with a matching opposite mesh slab in the destination block
 			var existing = [ 0, 0 ];
 			if (target != null)
@@ -361,7 +364,10 @@ function block_build_place(block, stateid, target, blockpos, transform)
 		case "attach":
 		{
 			// Add faces to the clicked block when it is the same attachable block type
-			var old = block_build_get_block(target, blockpos);
+			var old = [ 0, 0 ];
+			if (!standalone)
+				old = block_build_get_block(target, blockpos)
+
 			if (target = place_target_tl && place_block_pos != null)
 			{
 				var clicked = block_build_get_block(target, place_block_pos);
@@ -374,8 +380,11 @@ function block_build_place(block, stateid, target, blockpos, transform)
 						break
 					}
 
-					blockpos = array_copy_1d(place_block_pos)
-					old = clicked
+					if (!standalone)
+					{
+						blockpos = array_copy_1d(place_block_pos)
+						old = clicked
+					}
 				}
 			}
 

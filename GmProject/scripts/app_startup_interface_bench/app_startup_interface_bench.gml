@@ -106,6 +106,7 @@ function app_startup_interface_bench()
 		temp_event_create()
 		
 		state_picker = new_obj(obj_picker)
+		state_picker.script_select_click = action_bench_create
 		
 		model_name = default_model
 		model_state = array_copy_1d(mc_assets.model_name_map[?model_name].default_state)

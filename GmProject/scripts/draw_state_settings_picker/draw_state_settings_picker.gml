@@ -176,6 +176,13 @@ function draw_state_settings_picker(picker, element, script, xx, yy, wid, res)
 			menu_model_armor_variant = pickerarmor
 			
 			script_execute(script, value)
+
+			if (selected = value && window_focus = string(scroll) && picker.script_select_click != null)
+			{
+				script_execute(picker.script_select_click)
+				if (picker.script_select_click = action_bench_create)
+					bench_show_ani_type = "hide"
+			}
 			
 			window_focus = string(scroll)
 			app_mouse_clear()

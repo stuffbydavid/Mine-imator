@@ -47,7 +47,12 @@ function app_place_stop(keep = false, clearmouse = true)
 	with (place_tl)
 		tl_mark_placed(false)
 
+	if (place_block && place_block_data != null)
+		with (place_hobj)
+			place_block_save = history_save_tl(app.place_tl)
+
 	tl_update_list()
+	
 	if (keep)
 		tl_focus = place_tl
 
@@ -55,6 +60,7 @@ function app_place_stop(keep = false, clearmouse = true)
 	place_tl = null
 	place_hobj = null
 	place_content_mouseon = null
+	place_block = false
 	
 	window_busy = ""
 	window_place = false

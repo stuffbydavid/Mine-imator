@@ -439,7 +439,9 @@ function Get-CreativeInventory {
                 $end = $i + 1
                 while ($end -lt $entries.Count -and -not ($entries[$end].Opcode -eq 178 -and $entries[$end].Value.StartsWith($itemPrefix))) { $end++ }
                 $following = if ($end -gt $i + 1) { $entries[($i + 1)..($end - 1)] } else { @() }
-                foreach ($id in @(Get-SelectedItems $instruction.Value.Split(':')[0] $following)) { $rows.Add((Get-ItemId $id)) }
+                foreach ($id in @(Get-SelectedItems $instruction.Value.Split(':')[0] $following)) {
+                    if ($id -cne 'painting') { $rows.Add((Get-ItemId $id)) }
+                }
             } elseif ($instruction.Opcode -eq 186) {
                 $lastHelper = $instruction.Target
                 if ($instruction.Target.StartsWith($tabPrefix)) {

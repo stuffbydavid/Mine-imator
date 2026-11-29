@@ -137,13 +137,7 @@ function action_build_place(airblock = false)
 			{
 				var chest = block_build_place_chest(block, blockdata[1], target, blockpos, blocktl);
 				if (chest[1] != null)
-				{
-					var merged = action_build_use(null, false, chest[1]);
-					if (merged = true)
-						build_update_timeline(true)
-					
-					return (merged = true)
-				}
+					return (action_build_use(null, false, chest[1]) = true) // Convert a null use result to false
 
 				changes = chest[0]
 				blockpos = changes[0][0]
@@ -262,9 +256,6 @@ function action_build_place(airblock = false)
 	place_block_pos = null
 
 	render_world_changed()
-
-	if (!history_undo && !history_redo && !airblock)
-		build_update_timeline(true)
 
 	return true
 }

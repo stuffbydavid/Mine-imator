@@ -5,6 +5,9 @@ function block_set_stairs()
 	if (builder_scenery && !builder_scenery_legacy)
 		return 0
 
+	if (!builder_scenery && build_size_xy = 1)
+		return 0
+
 	var shape, half, facing, leftfacings, rightfacings, facingdir;
 	shape = "straight"
 	half = block_get_state_id_value(block_current, block_state_id_current, "half")

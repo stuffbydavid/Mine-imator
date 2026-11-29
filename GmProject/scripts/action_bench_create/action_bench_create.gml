@@ -133,6 +133,7 @@ function action_bench_create(button = e_bench_button.CREATE)
 			hobj.value_default = []
 			hobj.parent_save_id = save_id_get(app)
 			hobj.scenery_res_id = null
+			hobj.place_block_save = null
 			
 			if (tab = e_bench_tab.SPECIAL_BLOCK)
 			{
@@ -176,8 +177,10 @@ function action_bench_create(button = e_bench_button.CREATE)
 
 		if (tltype != null) // Timeline without template
 		{
-			// Create block timeline
-			if (tab = e_bench_tab.BLOCK || tab = e_bench_tab.SPECIAL_BLOCK)
+			// Restore the resolved placement or create a block from the workbench settings
+			if (history_redo && hobj.place_block_save != null)
+				tl = history_restore_tl(hobj.place_block_save, null, false)
+			else if (tab = e_bench_tab.BLOCK || tab = e_bench_tab.SPECIAL_BLOCK)
 				tl = tl_new_block(tltype, bench_settings)
 			
 			// Create text timeline
@@ -188,7 +191,7 @@ function action_bench_create(button = e_bench_button.CREATE)
 				tl = new_tl(tltype)
 			
 			// Add sign text
-			if (tab = e_bench_tab.SPECIAL_BLOCK && (tl.model_name = "sign" || tl.model_name = "hanging_sign"))
+			if (hobj.place_block_save = null && tab = e_bench_tab.SPECIAL_BLOCK && (tl.model_name = "sign" || tl.model_name = "hanging_sign"))
 			{
 				var blockname = tl.model_name;
 				if (state_vars_get_value(tl.model_state, "variant") = "wall")
@@ -427,15 +430,18 @@ function action_bench_create(button = e_bench_button.CREATE)
 			with (bench_settings)
 				temp_particles_type_clear()
 			
-			with (tl)
+			if (hobj.place_block_save = null)
 			{
-				tl_set_parent(par)
-				tl_value_copy_vec3(e_value.POS_X, value_default, history_data.value_default)
-				tl_value_copy_vec3(e_value.ROT_X, value_default, history_data.value_default)
-				tl_value_copy_vec3(e_value.SCA_X, value_default, history_data.value_default)
-				tl_value_copy_vec3(e_value.POS_X, value, value_default)
-				tl_value_copy_vec3(e_value.ROT_X, value, value_default)
-				tl_value_copy_vec3(e_value.SCA_X, value, value_default)
+				with (tl)
+				{
+					tl_set_parent(par)
+					tl_value_copy_vec3(e_value.POS_X, value_default, history_data.value_default)
+					tl_value_copy_vec3(e_value.ROT_X, value_default, history_data.value_default)
+					tl_value_copy_vec3(e_value.SCA_X, value_default, history_data.value_default)
+					tl_value_copy_vec3(e_value.POS_X, value, value_default)
+					tl_value_copy_vec3(e_value.ROT_X, value, value_default)
+					tl_value_copy_vec3(e_value.SCA_X, value, value_default)
+				}
 			}
 		}
 		else

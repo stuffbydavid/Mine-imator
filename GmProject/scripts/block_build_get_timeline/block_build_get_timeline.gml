@@ -9,7 +9,7 @@ function block_build_get_timeline(target, blockpos, sources = false)
 	for (var i = 0; i < ds_list_size(target.tree_list); i++)
 	{
 		var tl = target.tree_list[|i];
-		if (!sources && (tl.block_timeline || tl.block_build_name = ""))
+		if (tl.placed || (!sources && (tl.block_timeline || tl.block_build_name = "")))
 			continue
 
 		var current;

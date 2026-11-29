@@ -102,7 +102,7 @@ function app_place_update()
 					rotpoint = build_settings.rot_point
 			}
 			else if (place_tl.type = e_tl_type.BLOCK || place_tl.type = e_tl_type.SCENERY)
-				rotpoint = place_tl.rot_point_render
+				rotpoint = place_block ? place_block_rot_point : place_tl.rot_point_render
 
 			place_pos[X] = snap(place_pos[X] - rotpoint[X], block_size) + rotpoint[X]
 			place_pos[Y] = snap(place_pos[Y] - rotpoint[Y], block_size) + rotpoint[Y]
@@ -118,9 +118,10 @@ function app_place_update()
 		}
 	}
 		
-	var newparent, newparentindex, parentchanged;
+	var newparent, newparentindex, parentchanged, blockchanged;
 	newparent = null
 	newparentindex = -1
+	blockchanged = false
 			
 	// Placement mode
 	if (!place_build)
@@ -139,11 +140,14 @@ function app_place_update()
 			
 		if (is_array(action) && array_length(action) > e_parent_action.TARGET)
 			newparent = action[e_parent_action.TARGET]
+
+		if (place_block)
+			blockchanged = app_place_update_block(newparent)
 			
 		place_target_tl_root = (newparent != app ? newparent : null)
 			
 		// Ignore unchanged picks
-		if (oldpos != null && vec3_equals(oldpos, place_pos) && vec3_equals(oldrot, place_rot) && oldtlroot = place_target_tl_root)
+		if (!blockchanged && oldpos != null && vec3_equals(oldpos, place_pos) && vec3_equals(oldrot, place_rot) && oldtlroot = place_target_tl_root)
 		{
 			place_view_pos = null
 			return 0
@@ -210,7 +214,7 @@ function app_place_update()
 	with (place_tl)
 		tl_set_parent(newparent, newparentindex, true)
 
-	if (parentchanged)
+	if (parentchanged || blockchanged)
 		tl_update_list()
 	tl_update_matrix()
 		

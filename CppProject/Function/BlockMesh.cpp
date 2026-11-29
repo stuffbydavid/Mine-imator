@@ -194,7 +194,8 @@ namespace CppProject
 		return section;
 	}
 
-	static BoolType BlockMeshesGetBox(obj_timeline* self, const WorldVec& pos, IntType mode, BoolType legacy, BuilderState& state, WorldVec& connectedPos)
+	static BoolType BlockMeshesGetBox(obj_timeline* self, const WorldVec& pos, IntType mode, BoolType legacy,
+		BuilderState& state, WorldVec& connectedPos, BoolType place = false)
 	{
 		if (!state.blockId)
 			return false;
@@ -209,7 +210,6 @@ namespace CppProject
 		if (script < 0)
 			return false;
 
-		BuilderState source = BlockMeshesGetBlock(self, pos.x, pos.y, pos.z, true);
 		obj_template* temp = ObjTypeOpt(obj_template, self->temp);
 		obj_resource* res = temp ? ObjTypeOpt(obj_resource, temp->scenery) : nullptr;
 
@@ -224,7 +224,9 @@ namespace CppProject
 		for (IntType xx = 0; xx < BLOCK_BOX_SIZE; xx++, index++)
 		{
 			BuilderState boxState = blocks[index];
-			if (res && res->scenery_filter_enabled && boxState.blockId && block_get_filtered(res->id, global::block_objs.Value(boxState.blockId)))
+			if (place && xx == BLOCK_BOX_RADIUS && yy == BLOCK_BOX_RADIUS && zz == BLOCK_BOX_RADIUS)
+				boxState = state;
+			else if (res && res->scenery_filter_enabled && boxState.blockId && block_get_filtered(res->id, global::block_objs.Value(boxState.blockId)))
 				boxState = {};
 
 			section->builder.paletteIndices[section->GetBlockOffset({ xx, yy, zz })] = section->AddBuilderState(boxState);
@@ -233,7 +235,7 @@ namespace CppProject
 		// Configure an isolated state or connection query
 		std::unique_ptr<obj_builder_thread> thread(new obj_builder_thread);
 		thread->builder_mode = mode;
-		thread->builder_scenery = (state.blockId == source.blockId);
+		thread->builder_scenery = (!place && state.blockId == BlockMeshesGetBlock(self, pos.x, pos.y, pos.z, true).blockId);
 		thread->builder_scenery_legacy = legacy;
 
 		thread->build_size = ArrType::From({ BLOCK_BOX_SIZE, BLOCK_BOX_SIZE, BLOCK_BOX_SIZE });
@@ -341,6 +343,14 @@ namespace CppProject
 		}
 
 		return ArrType::From({ (IntType)state.blockId, (IntType)state.stateId, state.waterlogged });
+	}
+
+	IntType block_meshes_update_place(Scope<obj_timeline> self, IntType xx, IntType yy, IntType zz, IntType blockId, IntType stateId)
+	{
+		BuilderState state = { uint16_t(blockId), uint16_t(stateId), false };
+		WorldVec connectedPos;
+		BlockMeshesGetBox(self.object, { xx, yy, zz }, e_builder_mode_RESOLVE_STATE, false, state, connectedPos, true);
+		return state.stateId;
 	}
 
 	IntType block_mesh_get_index(IntType xx, IntType yy, IntType zz, IntType meshesx, IntType meshesy)

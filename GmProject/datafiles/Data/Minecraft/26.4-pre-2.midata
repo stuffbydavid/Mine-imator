@@ -1572,7 +1572,10 @@
 		},
 		{
 			"name": "book",
-			"file": "book.mimodel"
+			"file": "book.mimodel",
+			"build": {
+				"facing": "view_inverted"
+			}
 		},
 		{
 			"name": "painting",
@@ -9791,7 +9794,6 @@
 			"minecraft:armor_stand",
 			"minecraft:item_frame",
 			"minecraft:glow_item_frame",
-			"minecraft:painting",
 			"minecraft:painting_alban",
 			"minecraft:painting_aztec",
 			"minecraft:painting_aztec2",

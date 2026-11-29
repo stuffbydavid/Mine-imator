@@ -320,8 +320,5 @@ function action_build_place_timeline(blockdata = null, target = null, blockpos =
 	
 	view_changed()
 
-	if (!history_undo && !history_redo)
-		build_update_timeline(true)
-
 	return true
 }

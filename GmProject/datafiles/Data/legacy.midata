@@ -634,10 +634,14 @@
 			"id": "minecraft:chest",
 			"data": {
 				"0x1+0x2+0x4": {
-					"2": "facing=north",
-					"3": "facing=south",
-					"4": "facing=west",
-					"5": "facing=east"
+					"0": "type=legacy",
+					"1": "type=legacy",
+					"2": "type=legacy,facing=north",
+					"3": "type=legacy,facing=south",
+					"4": "type=legacy,facing=west",
+					"5": "type=legacy,facing=east",
+					"6": "type=legacy",
+					"7": "type=legacy"
 				}
 			}
 		},
@@ -1585,10 +1589,14 @@
 			"id": "minecraft:trapped_chest",
 			"data": {
 				"0x1+0x2+0x4": {
-					"2": "facing=north",
-					"3": "facing=south",
-					"4": "facing=west",
-					"5": "facing=east"
+					"0": "type=legacy",
+					"1": "type=legacy",
+					"2": "type=legacy,facing=north",
+					"3": "type=legacy,facing=south",
+					"4": "type=legacy,facing=west",
+					"5": "type=legacy,facing=east",
+					"6": "type=legacy",
+					"7": "type=legacy"
 				}
 			}
 		},
