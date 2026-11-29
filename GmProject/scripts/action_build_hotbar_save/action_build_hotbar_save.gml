@@ -1,5 +1,4 @@
 /// @desc Copies the current hotbar to an index in the unsorted list.
-/// @arg [index]
 
 function action_build_hotbar_save(index = -1)
 {

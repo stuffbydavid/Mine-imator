@@ -1,6 +1,4 @@
 /// @desc Returns the local builder-space timeline position including state offsets.
-/// @arg block
-/// @arg stateid
 
 function block_get_timeline_position(block, stateid)
 {

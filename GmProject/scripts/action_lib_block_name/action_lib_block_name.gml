@@ -1,6 +1,4 @@
 /// @desc Sets the block name of the selected library template.
-/// @arg name
-/// @arg [state]
 
 function action_lib_block_name(name, state = null)
 {

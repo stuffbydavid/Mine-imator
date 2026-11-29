@@ -1,5 +1,4 @@
 /// @desc Renames the selected hotbar.
-/// @arg name
 
 function action_build_hotbar_name(name)
 {

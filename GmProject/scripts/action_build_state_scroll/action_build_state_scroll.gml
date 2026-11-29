@@ -1,7 +1,7 @@
 /// @desc Cycles the first available picker state, or the first editable state.
 /// @arg direction
 
-function action_build_state_scroll(direction)
+function action_build_state_scroll(dir)
 {
 	if (build_tool.build_selected = null || build_tool.build_picker.build_list_active != "all")
 		return 0
@@ -65,7 +65,7 @@ function action_build_state_scroll(direction)
 		if (state.value_name[i] = value)
 			index = i
 	
-	value = state.value_name[mod_fix(index + direction, state.value_amount)]
+	value = state.value_name[mod_fix(index + dir, state.value_amount)]
 
 	if (special)
 	{

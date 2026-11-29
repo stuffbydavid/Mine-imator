@@ -1,6 +1,4 @@
 /// @desc Applies state-dependent transforms to the existing block model parts.
-/// @arg block
-/// @arg stateid
 
 function tl_scenery_apply_block_parts(block, stateid)
 {

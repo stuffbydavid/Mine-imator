@@ -1,7 +1,4 @@
 /// @desc Returns changed model states, or null if unchanged.
-/// @arg states
-/// @arg state
-/// @arg value
 
 function model_set_state(states, state, value)
 {

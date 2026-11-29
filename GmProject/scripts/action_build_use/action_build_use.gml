@@ -1,6 +1,4 @@
 /// @desc Uses the clicked block, returning null when ordinary placement should continue.
-/// @arg [selected]
-/// @arg [shift]
 
 function action_build_use(selected = null, shift = false)
 {

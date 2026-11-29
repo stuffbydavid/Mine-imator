@@ -1,5 +1,4 @@
 /// @desc Loads source blocks and optionally source timeline data.
-/// @arg [timelines]
 
 function tl_scenery_load_blocks(timelines = false)
 {

@@ -1,6 +1,4 @@
 /// @desc Changes the character model.
-/// @arg name
-/// @arg [state]
 
 function action_lib_model_name(name, state = null)
 {

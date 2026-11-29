@@ -1,6 +1,4 @@
 /// @desc Returns an object with block timeline data.
-/// @arg block
-/// @arg stateid
 
 function block_get_timeline(block, stateid)
 {

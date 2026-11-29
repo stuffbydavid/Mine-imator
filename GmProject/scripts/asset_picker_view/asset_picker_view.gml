@@ -1,7 +1,4 @@
 /// @desc Scrolls to an asset in the current picker view.
-/// @arg picker
-/// @arg value
-/// @arg [center]
 
 function asset_picker_view(picker, value, center = true)
 {

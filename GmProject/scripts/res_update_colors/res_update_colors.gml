@@ -1,7 +1,4 @@
 /// @desc Update grass & foliage colors for a resource.
-/// @arg [biome]
-/// @arg [nextbiome]
-/// @arg [mix]
 
 function res_update_colors(biome = "", nextbiome = "", mix = 0)
 {

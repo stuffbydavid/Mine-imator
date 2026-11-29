@@ -1,5 +1,3 @@
-/// @arg key
-
 function trial_upgrade(key)
 {
 	key_current = key

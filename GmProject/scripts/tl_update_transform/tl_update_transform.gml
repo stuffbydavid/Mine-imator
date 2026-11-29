@@ -1,7 +1,4 @@
 /// @desc Evaluates timeline transforms and returns inherited pose bending.
-/// @arg usepaths
-/// @arg updatepose
-/// @arg hasik
 /// CppGen matrix transformmatrix
 /// CppGen vec transformpos
 /// CppGen vec transformrot

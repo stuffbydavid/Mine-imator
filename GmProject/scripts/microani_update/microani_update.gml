@@ -1,10 +1,4 @@
 /// @desc Updates the current micro animation.
-/// @arg hover
-/// @arg click
-/// @arg active
-/// @arg [disable]
-/// @arg [custom]
-/// @arg [goalvalue]
 
 function microani_update(hover, click, active, disable = false, custom = false, goalvalue = 0)
 {

@@ -1,8 +1,4 @@
-/// @arg build
-/// @arg [timeline]
-/// @arg [spawn]
-
-function app_place_start(build, tl = null, spawn = false)
+function app_place_start(build, source = null, spawn = false)
 {
 	if (build && mc_assets.format < e_minecraft_assets.FORMAT_210)
 	{
@@ -10,16 +6,8 @@ function app_place_start(build, tl = null, spawn = false)
 		return 0
 	}
 
-	place_busy = build ? "" : "place"
-	
-	window_busy = place_busy
 	window_place = true
-	
 	place_build = build
-	place_tl = tl
-	place_hobj = build ? null : history[0]
-	place_spawn = (build || spawn)
-	
 	place_pos = null
 	place_rot = vec3(0)
 	place_sca = vec3(1)
@@ -44,6 +32,12 @@ function app_place_start(build, tl = null, spawn = false)
 	
 	if (build)
 	{
+		place_busy = ""
+		window_busy = place_busy
+		place_tl = null
+		place_hobj = null
+		place_spawn = true
+
 		// Find the nearest structure containing the current timeline selection
 		var structure, selected;
 		structure = null
@@ -62,13 +56,17 @@ function app_place_start(build, tl = null, spawn = false)
 		action_build_structure(structure, false)
 
 		// Copy workbench settings into builder
+		var settings = source;
+		if (settings = null)
+			settings = bench_settings
+
 		with (build_settings)
 		{
 			type = (app.build_type = e_tl_type.SPECIAL_BLOCK) ? e_temp_type.SPECIAL_BLOCK : e_temp_type.BLOCK
 			if (type = e_temp_type.BLOCK)
 			{
-				block_name = app.bench_settings.block_name
-				block_state = minecraft_asset_get_state(mc_assets.block_name_map[?block_name], app.bench_settings.block_state, true)
+				block_name = settings.block_name
+				block_state = minecraft_asset_get_state(mc_assets.block_name_map[?block_name], settings.block_state, true)
 				block_tex = project_pack_res
 				block_tex_material = project_pack_res
 				block_tex_normal = project_pack_res
@@ -77,8 +75,8 @@ function app_place_start(build, tl = null, spawn = false)
 			}
 			else
 			{
-				model_name = app.bench_settings.model_name
-				model_state = minecraft_asset_get_state(mc_assets.model_name_map[?model_name], app.bench_settings.model_state, true)
+				model_name = settings.model_name
+				model_state = minecraft_asset_get_state(mc_assets.model_name_map[?model_name], settings.model_state, true)
 				model_tex = project_pack_res
 				model_tex_material = project_pack_res
 				model_tex_normal = project_pack_res
@@ -88,8 +86,11 @@ function app_place_start(build, tl = null, spawn = false)
 			}
 		}
 		
-		// Restore the current hotbar selection without overwriting its slot
+		// Use the workbench selection or restore the current hotbar slot
 		var picker = build_tool.build_picker;
+		if (source != null)
+			view_build_hotbar_update(true)
+
 		action_build_hotbar_select(build_hotbar_slot)
 		build_update_timeline(true)
 		
@@ -112,11 +113,17 @@ function app_place_start(build, tl = null, spawn = false)
 	}
 	else
 	{
+		place_busy = "place"
+		window_busy = place_busy
+		place_tl = source
+		place_hobj = history[0]
+		place_spawn = spawn
+
 		place_tl_render = true
-		place_tl_parent = tl.parent
-		place_tl_parent_index = ds_list_find_index(tl.parent.tree_list, tl)
+		place_tl_parent = source.parent
+		place_tl_parent_index = ds_list_find_index(source.parent.tree_list, source)
 		
-		with (tl)
+		with (source)
 		{
 			app.place_sca = tl_value_get_vec3(e_value.SCA_X, true)
 			tl_mark_placed(true)

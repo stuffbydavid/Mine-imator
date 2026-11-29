@@ -1,11 +1,11 @@
 /// @desc Selects the previous or next hotbar.
 /// @arg direction
 
-function action_build_hotbar_scroll(direction)
+function action_build_hotbar_scroll(dir)
 {
 	var list, index;
 	list = build_hotbars.list
-	index = mod_fix(ds_list_find_index(list.display_list, build_hotbar_current) + direction, ds_list_size(list.display_list))
+	index = mod_fix(ds_list_find_index(list.display_list, build_hotbar_current) + dir, ds_list_size(list.display_list))
 	
 	action_build_hotbars_list(list.display_list[|index])
 	

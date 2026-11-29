@@ -205,6 +205,7 @@ function view_build_hotbar_draw(view)
 	shader_texture_filter_linear = false
 
 	draw_texture_start()
+	
 	for (var i = first; i < last; i++)
 	{
 		var tx, ty, hovered, selected;
@@ -228,6 +229,7 @@ function view_build_hotbar_draw(view)
 	}
 	
 	draw_texture_done()
+	
 	clip_end()
 	clip_begin(content_x, content_y, content_width, content_height)
 

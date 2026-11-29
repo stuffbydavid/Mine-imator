@@ -1,6 +1,4 @@
 /// @desc Returns the special block timeline's model state.
-/// @arg block
-/// @arg stateid
 
 function block_get_timeline_model_state(block, stateid)
 {

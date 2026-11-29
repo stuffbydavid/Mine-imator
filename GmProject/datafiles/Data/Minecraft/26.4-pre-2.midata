@@ -1,5 +1,5 @@
 {
-	"version": "26.4-snapshot-7",
+	"version": "26.4-pre-2",
 	"format": 10,
 	"patch": 0,
 	"characters": [
@@ -1550,6 +1550,10 @@
 			"default_state": "wood=oak,chest=false",
 			"build": {
 				"facing": "view_inverted"
+			},
+			"id": {
+				"minecraft:oak_chest_boat": "wood=oak,chest=true",
+				"minecraft:bamboo_chest_raft": "wood=bamboo,chest=true"
 			}
 		},
 		{
@@ -1557,6 +1561,9 @@
 			"file": "minecart.mimodel",
 			"build": {
 				"facing": "view_inverted"
+			},
+			"id": {
+				"minecraft:minecart": ""
 			}
 		},
 		{
@@ -1631,6 +1638,56 @@
 			},
 			"build": {
 				"facing": "hit_face"
+			},
+			"id": {
+				"minecraft:painting": "",
+				"minecraft:painting_alban": "variant=painting_alban",
+				"minecraft:painting_aztec": "variant=painting_aztec",
+				"minecraft:painting_aztec2": "variant=painting_aztec2",
+				"minecraft:painting_bomb": "variant=painting_bomb",
+				"minecraft:painting_kebab": "variant=painting_kebab",
+				"minecraft:painting_meditative": "variant=painting_meditative",
+				"minecraft:painting_plant": "variant=painting_plant",
+				"minecraft:painting_wasteland": "variant=painting_wasteland",
+				"minecraft:painting_graham": "variant=painting_graham",
+				"minecraft:painting_prairie_ride": "variant=painting_prairie_ride",
+				"minecraft:painting_wanderer": "variant=painting_wanderer",
+				"minecraft:painting_courbet": "variant=painting_courbet",
+				"minecraft:painting_creebet": "variant=painting_creebet",
+				"minecraft:painting_pool": "variant=painting_pool",
+				"minecraft:painting_sea": "variant=painting_sea",
+				"minecraft:painting_sunset": "variant=painting_sunset",
+				"minecraft:painting_baroque": "variant=painting_baroque",
+				"minecraft:painting_bust": "variant=painting_bust",
+				"minecraft:painting_humble": "variant=painting_humble",
+				"minecraft:painting_match": "variant=painting_match",
+				"minecraft:painting_skull_and_roses": "variant=painting_skull_and_roses",
+				"minecraft:painting_stage": "variant=painting_stage",
+				"minecraft:painting_void": "variant=painting_void",
+				"minecraft:painting_wither": "variant=painting_wither",
+				"minecraft:painting_changing": "variant=painting_changing",
+				"minecraft:painting_fighters": "variant=painting_fighters",
+				"minecraft:painting_finding": "variant=painting_finding",
+				"minecraft:painting_lowmist": "variant=painting_lowmist",
+				"minecraft:painting_passage": "variant=painting_passage",
+				"minecraft:painting_bouquet": "variant=painting_bouquet",
+				"minecraft:painting_cavebird": "variant=painting_cavebird",
+				"minecraft:painting_cotan": "variant=painting_cotan",
+				"minecraft:painting_dennis": "variant=painting_dennis",
+				"minecraft:painting_endboss": "variant=painting_endboss",
+				"minecraft:painting_fern": "variant=painting_fern",
+				"minecraft:painting_owlemons": "variant=painting_owlemons",
+				"minecraft:painting_sunflowers": "variant=painting_sunflowers",
+				"minecraft:painting_tides": "variant=painting_tides",
+				"minecraft:painting_backyard": "variant=painting_backyard",
+				"minecraft:painting_pond": "variant=painting_pond",
+				"minecraft:painting_donkey_kong": "variant=painting_donkey_kong",
+				"minecraft:painting_skeleton": "variant=painting_skeleton",
+				"minecraft:painting_burning_skull": "variant=painting_burning_skull",
+				"minecraft:painting_orb": "variant=painting_orb",
+				"minecraft:painting_pigscene": "variant=painting_pigscene",
+				"minecraft:painting_pointer": "variant=painting_pointer",
+				"minecraft:painting_unpacked": "variant=painting_unpacked"
 			}
 		},
 		{
@@ -1649,11 +1706,18 @@
 			"default_state": "variant=item_frame,type=normal",
 			"build": {
 				"facing": "hit_face"
+			},
+			"id": {
+				"minecraft:item_frame": "variant=item_frame",
+				"minecraft:glow_item_frame": "variant=glow_item_frame"
 			}
 		},
 		{
 			"name": "end_crystal",
-			"file": "end_crystal.mimodel"
+			"file": "end_crystal.mimodel",
+			"id": {
+				"minecraft:end_crystal": ""
+			}
 		},
 		{
 			"name": "banner",
@@ -1680,6 +1744,9 @@
 			"default_state": "arms=false",
 			"build": {
 				"facing": "view_inverted"
+			},
+			"id": {
+				"minecraft:armor_stand": ""
 			}
 		},
 		{
@@ -8537,7 +8604,25 @@
 			"states": {
 				"color": [ "white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black" ]
 			},
-			"default_state": "color=red"
+			"default_state": "color=red",
+			"id": {
+				"minecraft:white_cushion": "color=white",
+				"minecraft:orange_cushion": "color=orange",
+				"minecraft:magenta_cushion": "color=magenta",
+				"minecraft:light_blue_cushion": "color=light_blue",
+				"minecraft:yellow_cushion": "color=yellow",
+				"minecraft:lime_cushion": "color=lime",
+				"minecraft:pink_cushion": "color=pink",
+				"minecraft:gray_cushion": "color=gray",
+				"minecraft:light_gray_cushion": "color=light_gray",
+				"minecraft:cyan_cushion": "color=cyan",
+				"minecraft:purple_cushion": "color=purple",
+				"minecraft:blue_cushion": "color=blue",
+				"minecraft:brown_cushion": "color=brown",
+				"minecraft:green_cushion": "color=green",
+				"minecraft:red_cushion": "color=red",
+				"minecraft:black_cushion": "color=black"
+			}
 		}
 	],
 	"blocks_snowy": [
@@ -8566,7 +8651,16 @@
 	"blocks_build": {
 		"ids": {
 			"minecraft:redstone": "minecraft:redstone_wire",
-			"minecraft:string": "minecraft:tripwire"
+			"minecraft:string": "minecraft:tripwire",
+			"minecraft:wheat_seeds": "minecraft:wheat",
+			"minecraft:cocoa_beans": "minecraft:cocoa",
+			"minecraft:pumpkin_seeds": "minecraft:pumpkin_stem",
+			"minecraft:melon_seeds": "minecraft:melon_stem",
+			"minecraft:beetroot_seeds": "minecraft:beetroots",
+			"minecraft:torchflower_seeds": "minecraft:torchflower_crop",
+			"minecraft:pitcher_pod": "minecraft:pitcher_crop",
+			"minecraft:glow_berries": "minecraft:cave_vines",
+			"minecraft:sweet_berries": "minecraft:sweet_berry_bush"
 		},
 		"building": [
 			"minecraft:oak_log",
@@ -8886,6 +8980,8 @@
 			"minecraft:packed_ice_brick_slab",
 			"minecraft:packed_ice_brick_wall",
 			"minecraft:chiseled_packed_ice",
+			"minecraft:snow",
+			"minecraft:snow_block",
 			"minecraft:snow_bricks",
 			"minecraft:snow_brick_stairs",
 			"minecraft:snow_brick_slab",
@@ -9696,53 +9792,53 @@
 			"minecraft:item_frame",
 			"minecraft:glow_item_frame",
 			"minecraft:painting",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:alban\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:aztec\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:aztec2\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:bomb\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:kebab\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:meditative\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:plant\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:wasteland\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:graham\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:prairie_ride\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:wanderer\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:courbet\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:creebet\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:pool\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:sea\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:sunset\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:baroque\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:bust\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:humble\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:match\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:skull_and_roses\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:stage\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:void\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:wither\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:changing\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:fighters\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:finding\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:lowmist\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:passage\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:bouquet\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:cavebird\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:cotan\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:dennis\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:endboss\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:fern\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:owlemons\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:sunflowers\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:tides\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:backyard\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:pond\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:donkey_kong\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:skeleton\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:burning_skull\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:orb\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:pigscene\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:pointer\"]",
-			"minecraft:painting[minecraft:painting_variant=\"minecraft:unpacked\"]",
+			"minecraft:painting_alban",
+			"minecraft:painting_aztec",
+			"minecraft:painting_aztec2",
+			"minecraft:painting_bomb",
+			"minecraft:painting_kebab",
+			"minecraft:painting_meditative",
+			"minecraft:painting_plant",
+			"minecraft:painting_wasteland",
+			"minecraft:painting_graham",
+			"minecraft:painting_prairie_ride",
+			"minecraft:painting_wanderer",
+			"minecraft:painting_courbet",
+			"minecraft:painting_creebet",
+			"minecraft:painting_pool",
+			"minecraft:painting_sea",
+			"minecraft:painting_sunset",
+			"minecraft:painting_baroque",
+			"minecraft:painting_bust",
+			"minecraft:painting_humble",
+			"minecraft:painting_match",
+			"minecraft:painting_skull_and_roses",
+			"minecraft:painting_stage",
+			"minecraft:painting_void",
+			"minecraft:painting_wither",
+			"minecraft:painting_changing",
+			"minecraft:painting_fighters",
+			"minecraft:painting_finding",
+			"minecraft:painting_lowmist",
+			"minecraft:painting_passage",
+			"minecraft:painting_bouquet",
+			"minecraft:painting_cavebird",
+			"minecraft:painting_cotan",
+			"minecraft:painting_dennis",
+			"minecraft:painting_endboss",
+			"minecraft:painting_fern",
+			"minecraft:painting_owlemons",
+			"minecraft:painting_sunflowers",
+			"minecraft:painting_tides",
+			"minecraft:painting_backyard",
+			"minecraft:painting_pond",
+			"minecraft:painting_donkey_kong",
+			"minecraft:painting_skeleton",
+			"minecraft:painting_burning_skull",
+			"minecraft:painting_orb",
+			"minecraft:painting_pigscene",
+			"minecraft:painting_pointer",
+			"minecraft:painting_unpacked",
 			"minecraft:bookshelf",
 			"minecraft:chiseled_bookshelf",
 			"minecraft:oak_shelf",

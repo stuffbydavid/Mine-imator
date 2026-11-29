@@ -1,7 +1,6 @@
 /// @desc Stores the current build selection and state in the selected hotbar slot.
-/// @arg [value]
 
-function view_build_hotbar_update(value = null)
+function view_build_hotbar_update(replace = false)
 {
 	if (build_hotbar_current = null)
 		return 0
@@ -22,6 +21,6 @@ function view_build_hotbar_update(value = null)
 	}
 
 	var block = build_hotbar_current.blocks[build_hotbar_slot];
-	if (value != null || block[0] = asset)
+	if (replace || block[0] = asset)
 		build_hotbar_current.blocks[build_hotbar_slot] = [ asset, state_vars_remove_build(states) ]
 }

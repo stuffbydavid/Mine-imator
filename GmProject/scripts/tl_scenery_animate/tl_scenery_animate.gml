@@ -1,5 +1,3 @@
-/// @arg [removeparts]
-
 function tl_scenery_animate(removeparts = true)
 {
 	var list, hobj;

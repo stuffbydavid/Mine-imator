@@ -17,6 +17,29 @@ function model_load(map, dir)
 		if (debug_names && !text_exists("model/" + name))
 			log("model/" + name + mc_unknown_asset_warning)
 
+		// ID(s)
+		var idmap = map[?"id"];
+		mc_ids = []
+		id_state_vars_map = null
+		if (is_string(idmap))
+			mc_ids = [ string_replace(idmap, "minecraft:", "") ]
+		else if (ds_map_valid(idmap))
+		{
+			id_state_vars_map = ds_map_create()
+			var key = ds_map_find_first(idmap);
+			while (!is_undefined(key))
+			{
+				array_add(mc_ids, string_replace(key, "minecraft:", ""))
+				
+				if (idmap[?key] = "")
+					id_state_vars_map[?key] = []
+				else
+					id_state_vars_map[?key] = string_get_state_vars(idmap[?key])
+				
+				key = ds_map_find_next(idmap, key)
+			}
+		}
+
 		var tlmap = map[?"timeline"];
 		entity_tl_type = ""
 		if (is_string(map[?"entity"]) && ds_map_valid(tlmap))

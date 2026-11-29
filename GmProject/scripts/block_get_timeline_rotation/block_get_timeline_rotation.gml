@@ -1,6 +1,4 @@
 /// @desc Returns the timeline rotation for a block state.
-/// @arg block
-/// @arg stateid
 
 function block_get_timeline_rotation(block, stateid)
 {

@@ -1,5 +1,4 @@
 /// @desc Creates a hotbar or duplicates the selected hotbar.
-/// @arg [duplicate]
 
 function action_build_hotbar_create(duplicate = false)
 {

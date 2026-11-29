@@ -1,6 +1,4 @@
 /// @desc Updates a state setting for all compatible picker assets.
-/// @arg name
-/// @arg value
 
 function asset_picker_set_state(name, value)
 {

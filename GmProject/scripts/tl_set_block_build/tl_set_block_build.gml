@@ -1,6 +1,4 @@
 /// @desc Updates a block timeline's state and preserves its placement transform.
-/// @arg block
-/// @arg stateid
 
 function tl_set_block_build(block, stateid)
 {

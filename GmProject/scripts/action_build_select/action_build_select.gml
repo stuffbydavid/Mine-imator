@@ -32,7 +32,7 @@ function action_build_select(value, state = null)
 
 	build_tool.build_selected = asset_picker_get_build_value(value, state)
 	build_update_timeline()
-	view_build_hotbar_update(value)
+	view_build_hotbar_update(true)
 
 	place_pos = null
 	place_view_pos = null

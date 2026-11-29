@@ -1,5 +1,3 @@
-/// @arg [name]
-
 function json_save_array_start(name = null)
 {
 	if (json_add_comma)

@@ -8,7 +8,7 @@ function app_update_keyboard_build()
 	if (build_drag_update())
 		return true
 
-	// Build hotbar shortcuts
+	// Build list and hotbar shortcuts
 	if (!textbox_isediting && window_state = "" && window_busy = place_busy &&
 		!popup_mouseon && !context_menu_mouseon && popup_ani_type = "" && window_has_focus())
 	{
@@ -16,9 +16,26 @@ function app_update_keyboard_build()
 		slots = array_length(build_hotbar_current.blocks)
 		first = floor(round(view_main.hotbar_offset) / 68)
 
+		if (keyboard_check(vk_control) && !keyboard_check(vk_shift) && !keyboard_check(vk_alt))
+		{
+			var lists = block_build_lists;
+			for (var i = 0; i <= array_length(lists); i++)
+			{
+				if (keyboard_check_pressed(ord("1") + i))
+				{
+					if (i < array_length(lists))
+						action_build_list(lists[i])
+					else
+						action_build_list("all")
+					
+					return true
+				}
+			}
+		}
+
 		if (!keyboard_check(vk_control) && !keyboard_check(vk_shift) && !keyboard_check(vk_alt))
 		{
-			var dir = keyboard_check_pressed(vk_down) - keyboard_check_pressed(vk_up);
+			var dir = (keyboard_check_pressed(vk_down) - keyboard_check_pressed(vk_up));
 			if (dir != 0)
 			{
 				action_build_hotbar_scroll(dir)

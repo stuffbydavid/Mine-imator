@@ -1,6 +1,4 @@
 /// @desc Updates or removes the hidden block data retained for this timeline.
-/// @arg [remove]
-/// @arg [waterlogged]
 
 function tl_update_block_build(remove = false, waterlogged = null)
 {

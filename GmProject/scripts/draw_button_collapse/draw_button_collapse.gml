@@ -1,11 +1,3 @@
-/// @arg name
-/// @arg open
-/// @arg script
-/// @arg active
-/// @arg caption
-/// @arg [tip]
-/// @arg [expandonenable]
-
 function draw_button_collapse(name, open, script, active, caption, tip = "", expandonenable = true)
 {
 	// Mouse states

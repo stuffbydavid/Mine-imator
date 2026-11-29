@@ -402,7 +402,7 @@ function Get-PaintingEntries {
     })
     if (-not $paintings.Count) { throw 'No placeable painting variants found' }
     foreach ($painting in ($paintings | Sort-Object Area, Width, Id)) {
-        'minecraft:painting[minecraft:painting_variant=' + (ConvertTo-CompactJson $painting.Id) + ']'
+        $painting.Id.Replace(':', ':painting_')
     }
 }
 

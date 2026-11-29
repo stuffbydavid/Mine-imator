@@ -1,6 +1,4 @@
 /// @desc For double blocks, returns the offset and state of the connected block, or null.
-/// @arg block
-/// @arg stateid
 
 function block_get_connect(block, stateid)
 {

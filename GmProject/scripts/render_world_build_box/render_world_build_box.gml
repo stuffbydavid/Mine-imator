@@ -1,5 +1,4 @@
 /// @desc Renders a box wireframe while using the build tool.
-/// @arg [scenedepth]
 
 function render_world_build_box(scenedepth = false)
 {

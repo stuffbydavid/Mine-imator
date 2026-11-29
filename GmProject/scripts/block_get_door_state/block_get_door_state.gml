@@ -1,6 +1,4 @@
 /// @desc Resolves the door hinge position and direction used by timeline transforms.
-/// @arg block
-/// @arg stateid
 
 function block_get_door_state(block, stateid)
 {

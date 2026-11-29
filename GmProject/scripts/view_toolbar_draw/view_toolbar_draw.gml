@@ -1,5 +1,3 @@
-/// @arg view
-
 function view_toolbar_draw(view)
 {
 	var xx, yy, padding, wid, hei, starty;

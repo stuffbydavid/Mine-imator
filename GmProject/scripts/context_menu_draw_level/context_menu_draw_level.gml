@@ -1,5 +1,3 @@
-/// @arg levelindex
-
 function context_menu_draw_level(levelindex)
 {
 	var level = context_menu_level[|levelindex];

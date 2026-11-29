@@ -1,10 +1,10 @@
 /// CppSeparate StringType minecraft_game_asset_id_get(StringType)
 /// @arg filename
 
-function minecraft_game_asset_id_get(filename)
+function minecraft_game_asset_id_get(fn)
 {
 	var map, assetid;
-	map = json_load(filename)
+	map = json_load(fn)
 	assetid = ""
 
 	if (ds_map_valid(map))

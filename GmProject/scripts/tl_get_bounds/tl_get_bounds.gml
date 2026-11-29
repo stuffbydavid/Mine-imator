@@ -1,6 +1,4 @@
 /// @desc Returns the timeline model's bounds as two points, or null if unavailable.
-/// @arg [modelbounds]
-/// @arg [transform]
 
 function tl_get_bounds(modelbounds = false, transform = null)
 {

@@ -1,6 +1,4 @@
 /// @desc Returns the block/state IDs for a special block model, or null if unavailable.
-/// @arg modelname
-/// @arg modelstate
 
 function block_get_from_timeline(modelname, modelstate)
 {
@@ -8,6 +6,10 @@ function block_get_from_timeline(modelname, modelstate)
 	{
 		var block = block_objs[b];
 		if (block = null || !block.timeline || block.tl_model_name != modelname)
+			continue
+
+		// A separate additional model does not identify the entire block (enchanting table+book)
+		if (block.tl_model_double && block.name != modelname)
 			continue
 
 		if (!block.tl_has_model_state)

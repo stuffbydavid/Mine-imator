@@ -1,6 +1,4 @@
 /// @desc Returns the closest Minecraft dye name for a color.
-/// @arg color
-/// @arg [glowing]
 
 function minecraft_get_dye(color, glowing = false)
 {

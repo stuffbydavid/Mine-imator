@@ -1,6 +1,4 @@
 /// @desc Returns the Minecraft name matching a selected block variant.
-/// @arg block
-/// @arg stateid
 
 function block_get_minecraft_name(block, stateid)
 {

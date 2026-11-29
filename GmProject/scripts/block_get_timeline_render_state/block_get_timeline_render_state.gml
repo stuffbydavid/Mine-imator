@@ -1,6 +1,4 @@
 /// @desc Returns the state used by a timeline's render model.
-/// @arg block
-/// @arg stateid
 
 function block_get_timeline_render_state(block, stateid)
 {

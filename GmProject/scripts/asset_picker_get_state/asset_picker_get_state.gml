@@ -1,7 +1,4 @@
 /// @desc Returns the current asset state with a temporary search match.
-/// @arg asset
-/// @arg [build]
-/// @arg [search]
 
 function asset_picker_get_state(asset, build = false, search = "")
 {

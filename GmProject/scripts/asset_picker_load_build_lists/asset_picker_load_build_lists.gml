@@ -107,6 +107,39 @@ function asset_picker_load_build_lists(picker)
 		}
 	}
 
+	// Special blocks provide IDs independently of block timeline mappings
+	for (var m = 0; m < ds_list_size(mc_assets.special_block_list); m++)
+	{
+		var asset = mc_assets.special_block_list[|m];
+		for (var i = 0; i < array_length(asset.mc_ids); i++)
+		{
+			var key = "minecraft:" + asset.mc_ids[i];
+			if (ds_map_exists(ids, key))
+			{
+				ids[?key] = null
+				continue
+			}
+			ids[?key] = null
+
+			var selectors, vars, valid;
+			selectors = []
+			if (asset.id_state_vars_map != null)
+				selectors = asset.id_state_vars_map[?key]
+			
+			if (!is_array(selectors))
+				continue
+
+			vars = minecraft_asset_get_state(asset, selectors, true)
+			valid = true
+			for (var s = 0; s < array_length(selectors); s += 2)
+				if (state_vars_get_value(vars, selectors[s]) != selectors[s + 1])
+					valid = false
+
+			if (valid && assets[?asset.name] = asset)
+				ids[?key] = [ asset, vars, key ]
+		}
+	}
+
 	for (var c = 0; c < array_length(block_build_lists); c++)
 	{
 		var name, source, list;

@@ -8,7 +8,8 @@ function minecraft_asset_get_display_name(asset, state = [])
 	if (!is_array(state))
 		state = []
 
-	if (asset.object_index = obj_model)
+	var ismodel = (asset.object_index = obj_model);
+	if (ismodel && array_length(asset.mc_ids) = 0)
 	{
 		var data = null;
 		if (ds_list_find_index(mc_assets.special_block_list, asset) >= 0)
@@ -19,10 +20,14 @@ function minecraft_asset_get_display_name(asset, state = [])
 
 		asset = block_objs[data[0]]
 		state = block_get_state_id_state_vars(asset, data[1])
+		ismodel = false
 	}
 
-	var stateid, name, maxval;
-	stateid = block_get_state_id(asset, minecraft_asset_get_state(asset, state, true))
+	var stateid, currentstate, name, maxval;
+	currentstate = minecraft_asset_get_state(asset, state, true)
+	stateid = 0
+	if (!ismodel)
+		stateid = block_get_state_id(asset, currentstate)
 	name = asset.name
 	maxval = -1
 
@@ -35,12 +40,24 @@ function minecraft_asset_get_display_name(asset, state = [])
 		
 		if (asset.id_state_vars_map != null)
 		{
-			var idvars = asset.id_state_vars_map[?key];
-			if (is_array(idvars))
-				vars = state_vars_remove_build(idvars)
+			vars = asset.id_state_vars_map[?key]
+			if (!is_array(vars))
+				continue
+			
+			if (!ismodel)
+				vars = state_vars_remove_build(vars)
 		}
-		
-		if (!state_vars_match_state_id(vars, asset, stateid))
+
+		if (ismodel)
+		{
+			var matches = true;
+			for (var s = 0; s < array_length(vars); s += 2)
+				if (state_vars_get_value(currentstate, vars[s]) != vars[s + 1])
+					matches = false
+			if (!matches)
+				continue
+		}
+		else if (!state_vars_match_state_id(vars, asset, stateid))
 			continue
 
 		val = array_length(vars)
@@ -58,8 +75,18 @@ function minecraft_asset_get_display_name(asset, state = [])
 		}
 	}
 
+	// Prefer a translated block name
 	if (text_exists("block/" + name))
 		return minecraft_asset_get_name("block", name)
-	else
+	
+	// Use block variant names, formatting the ID for untranslated blocks
+	if (!ismodel || text_exists("block/state/value/" + name))
 		return minecraft_asset_get_name("block/state/value", name)
+	
+	// Use special model variant names, such as paintings
+	if (text_exists("model/state/value/" + name))
+		return minecraft_asset_get_name("model/state/value", name)
+	
+	// Fall back to the base model name
+	return minecraft_asset_get_name("model", asset.name)
 }

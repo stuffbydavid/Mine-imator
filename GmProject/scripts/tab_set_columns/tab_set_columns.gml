@@ -1,6 +1,3 @@
-/// @arg enable
-/// @arg [columns]
-
 function tab_set_columns(enable, columns = 2)
 {
 	tab_columns = enable

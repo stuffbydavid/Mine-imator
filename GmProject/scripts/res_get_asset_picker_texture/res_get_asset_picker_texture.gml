@@ -1,6 +1,4 @@
 /// @desc Returns a cached orthographic asset preview using the resource's textures.
-/// @arg asset
-/// @arg [state]
 
 function res_get_asset_picker_texture(asset, state = [])
 {
@@ -141,7 +139,9 @@ function res_get_asset_picker_texture(asset, state = [])
 			if (model_name = "armor" && model_file != null)
 				armor_skin_array = minecraft_update_armor_generate(model_file.name, armor_array, modelres)
 		}
-		else
+
+		// Keep the block mesh alongside additional timeline models (enchanting table+book)
+		if (!ismodel && (!asset.timeline || asset.tl_model_name = "" || asset.tl_model_double))
 		{
 			block_name = asset.name
 			block_state = block_get_state_id_state_vars(asset, stateid)
@@ -308,8 +308,8 @@ function res_get_asset_picker_texture(asset, state = [])
 			with (model)
 				render_world_model_file_parts(model_file, modelres, model_texture_name_map, model_hide_list, model_shape_vbuffer_map, model_color_map, model_shape_hide_list, model_shape_texture_name_map, matrices)
 		}
-		else
-			render_world_block_meshes(model, id, id, id)
+
+		render_world_block_meshes(model, id, id, id)
 		
 		with (render_shader_obj)
 			shader_clear()

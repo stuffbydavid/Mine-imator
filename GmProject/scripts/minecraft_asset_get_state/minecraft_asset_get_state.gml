@@ -1,8 +1,4 @@
 /// @desc Applies compatible state values and search terms to an asset's default state.
-/// @arg asset
-/// @arg state
-/// @arg [build]
-/// @arg [search]
 
 function minecraft_asset_get_state(asset, state, build = false, search = "")
 {

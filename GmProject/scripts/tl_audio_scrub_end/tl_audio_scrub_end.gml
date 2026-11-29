@@ -1,5 +1,4 @@
 /// tl_audio_scrub_end(force)
-/// @arg force
 
 function tl_audio_scrub_end(force = false)
 {

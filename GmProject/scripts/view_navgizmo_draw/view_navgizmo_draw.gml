@@ -1,5 +1,3 @@
-/// @arg view
-
 function view_navgizmo_draw(view)
 {
 	var dir, label, color, type, rad, tip, script, buttons;

@@ -40,7 +40,7 @@ function action_bench_create(button = e_bench_button.CREATE)
 		if (tab = e_bench_tab.SPECIAL_BLOCK)
 			build_type = e_tl_type.SPECIAL_BLOCK
 		
-		app_place_start(true)
+		app_place_start(true, bench_settings)
 		
 		return 0
 	}

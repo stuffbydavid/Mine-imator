@@ -1,6 +1,4 @@
 /// @desc Changes the character body part model.
-/// @arg name
-/// @arg [state]
 
 function action_lib_model_part_model_name(name, state = null)
 {

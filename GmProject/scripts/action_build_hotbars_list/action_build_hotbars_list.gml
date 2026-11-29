@@ -1,5 +1,4 @@
 /// @desc Selects a hotbar from the list.
-/// @arg hotbar
 
 function action_build_hotbars_list(hotbar)
 {
