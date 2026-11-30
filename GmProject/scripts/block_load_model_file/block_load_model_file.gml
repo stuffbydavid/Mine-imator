@@ -1,20 +1,58 @@
+/// @desc Loads a block model and its parent chain.
 /// @arg filename
-/// @arg [resource]
+/// @arg resource
+/// @arg packresource
 
-function block_load_model_file(fn, res = null)
+function block_load_model_file(fn, res = null, packres = null)
 {
-	if (res = null && !is_undefined(load_assets_model_file_map[?filename_name(fn)])) // Previously loaded
-		return load_assets_model_file_map[?filename_name(fn)]
-	
-	if (!file_exists_lib(fn))
-	{
-		log("Could not find model file", fn)
+	if (fn = "")
 		return null
+
+	var files, typemap, map, jsonstr;
+	files = null
+	map = -1
+	jsonstr = undefined
+
+	if (res = null)
+	{
+		files = mc_res.block_model_file_map
+		if (packres != null && ds_map_exists(packres.block_json_affected, fn))
+		{
+			files = packres.block_model_file_map
+			jsonstr = packres.block_json_map[?fn]
+		}
+		else
+			packres = null
+
+		if (ds_map_exists(files, fn))
+			return files[?fn]
+
+		// Mark the file before following its parent to stop cycles
+		files[?fn] = null
+		if (is_undefined(jsonstr) && mc_res.block_json_map != null)
+			jsonstr = mc_res.block_json_map[?fn]
 	}
-	
-	var typemap, map;
+
 	typemap = ds_int_map_create()
-	map = json_load(fn, typemap)
+
+	if (is_string(jsonstr))
+		map = json_load_from_string(jsonstr, typemap)
+	else
+	{
+		var path = fn;
+		if (res = null)
+			path = load_assets_startup_dir + fn
+
+		if (!file_exists_lib(path))
+		{
+			log("Could not find model file", path)
+			ds_map_destroy(typemap)
+			return null
+		}
+
+		map = json_load(path, typemap)
+	}
+
 	if (!ds_map_valid(map))
 	{
 		log("Could not parse model file", fn)
@@ -22,15 +60,24 @@ function block_load_model_file(fn, res = null)
 		return null
 	}
 	
+	// Resolve the parent before creating the model
+	var parentmodel = null;
+	if (res = null && is_string(map[?"parent"]))
+	{
+		parentmodel = block_load_model_file(block_get_model_path(map[?"parent"], packres), null, packres)
+		if (packres != null && parentmodel = null)
+		{
+			ds_map_destroy(map)
+			ds_map_destroy(typemap)
+			return null
+		}
+	}
+
 	with (new_obj(obj_block_load_model_file))
 	{
 		name = filename_new_ext(filename_name(fn), "")
-		
-		// Parent
-		parent = null
-		if (res = null && is_string(map[?"parent"]))
-			parent = block_load_model_file(load_assets_dir + mc_models_directory + string_replace(map[?"parent"], "minecraft:", "") + ".json")
-		
+		parent = parentmodel
+
 		// Textures
 		var texmap = map[?"textures"];
 		texture_map = null
@@ -43,14 +90,12 @@ function block_load_model_file(fn, res = null)
 			{
 				for (var i = 0; i < ds_list_size(texmap); i++)
 				{
-					var texname;
-					if (ds_map_valid(texmap[?i]))
-						texname = ds_map_find_value(texmap[?i], "sprite")
-					else
-						texname = ds_list_find_value(texmap, i)
-					texname = string_replace(texname, "minecraft:", "")
-					
-					texture_map[?string(i)] = block_load_model_file_texture(texname, res)
+					var entry = texmap[|i];
+					if (ds_map_valid(entry))
+						entry = entry[?"sprite"]
+
+					if (is_string(entry))
+						texture_map[?string(i)] = block_load_model_file_texture(string_replace(entry, "minecraft:", ""), res)
 				}
 			}
 			
@@ -65,13 +110,16 @@ function block_load_model_file(fn, res = null)
 						texname = ds_map_find_value(texmap[?key], "sprite")
 					else
 						texname = ds_map_find_value(texmap, key)
-					texname = string_replace(texname, "minecraft:", "")
-					
-					// Fix snowy grass block top
-					if (res = null && name = "grass_block_snow" && key = "top")
-						texname = "block/snow"
-					
-					texture_map[?key] = block_load_model_file_texture(texname, res)
+					if (is_string(texname))
+					{
+						texname = string_replace(texname, "minecraft:", "")
+
+						// Fix snowy grass block top
+						if (res = null && name = "grass_block_snow" && key = "top")
+							texname = "block/snow"
+
+						texture_map[?key] = block_load_model_file_texture(texname, res)
+					}
 					key = ds_map_find_next(texmap, key)
 				}
 			}
@@ -80,7 +128,7 @@ function block_load_model_file(fn, res = null)
 		// Element list
 		element_amount = 0
 		var elementslist = map[?"elements"];
-		if (!is_undefined(elementslist))
+		if (ds_list_valid(elementslist))
 		{
 			var sortsize, sizelist;
 			
@@ -97,10 +145,12 @@ function block_load_model_file(fn, res = null)
 			
 			for (var i = 0; i < ds_list_size(elementslist); i++)
 			{
+				var elementmap = elementslist[|i];
+				if (!ds_map_valid(elementmap) || !ds_map_valid(elementmap[?"faces"]))
+					continue
+
 				with (new_obj(obj_block_load_element))
 				{
-					var elementmap = elementslist[|i];
-					
 					// From/To
 					from = value_get_point3D(elementmap[?"from"])
 					to = value_get_point3D(elementmap[?"to"])
@@ -170,7 +220,7 @@ function block_load_model_file(fn, res = null)
 					for (var f = 0; f < block_faces; f++)
 					{
 						var curmap = facesmap[?dir_names[f]];
-						if (!is_undefined(curmap))
+						if (ds_map_valid(curmap))
 						{
 							face_render[f] = true
 							
@@ -228,10 +278,11 @@ function block_load_model_file(fn, res = null)
 			}
 		}
 		
-		if (res = null)
-			load_assets_model_file_map[?filename_name(fn)] = id
+		if (files != null)
+			files[?fn] = id
 		
 		ds_map_destroy(map)
+		ds_map_destroy(typemap)
 		
 		return id
 	}

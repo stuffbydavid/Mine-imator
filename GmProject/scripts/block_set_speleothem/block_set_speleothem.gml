@@ -66,7 +66,7 @@ function block_set_speleothem()
 	// Keep tip in the block data so subsequent edits can resolve the shape again
 	var modelstate = block_set_state_id_value(block_current, block_state_id_current, "thickness", thickness);
 	return block_get_render_model(
-		block_current.state_id_model_obj[modelstate],
+		block_get_state_models(block_current)[modelstate],
 		block_current.state_id_emissive[modelstate],
 		block_current.state_id_random_offset[modelstate],
 		block_current.state_id_random_offset_xy[modelstate]

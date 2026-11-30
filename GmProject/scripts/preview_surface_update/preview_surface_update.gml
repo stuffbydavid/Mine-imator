@@ -175,7 +175,7 @@ function preview_surface_update(xx, yy, width, height, is3d, mouseon, isplaying)
 					case e_res_type.SCHEMATIC:
 					case e_res_type.FROM_WORLD:
 						if (select.ready)
-							render_world_scenery(select, mc_res, project_pack_res, project_pack_res, false, vec3(1))
+							render_world_scenery(select, project_pack_res, project_pack_res, project_pack_res, false, vec3(1))
 						break
 							
 					case e_res_type.MODEL:

@@ -50,11 +50,12 @@ function block_build_supported(target, blockpos, dir, sameblock = null)
 		return true
 	
 	// Other blocks need render models describing their boundary faces
-	if (supportblock.state_id_model_obj = null)
+	var statemodels = block_get_state_models(supportblock);
+	if (statemodels = null)
 		return false
 
 	// A state can use one model variant group or several multipart groups
-	var modelvariants = supportblock.state_id_model_obj[supportdata[1]];
+	var modelvariants = statemodels[supportdata[1]];
 	if (!is_array(modelvariants))
 		modelvariants = [ modelvariants ]
 	

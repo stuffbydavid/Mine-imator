@@ -1,4 +1,4 @@
-/// @desc Updates the block vbuffers of the given template.
+/// @desc Updates the block vertex buffers of the given template.
 
 function temp_update_block()
 {

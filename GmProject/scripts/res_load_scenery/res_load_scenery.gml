@@ -6,15 +6,19 @@
 
 function res_load_scenery()
 {
-	var fn, maxblocks;
-	fn = load_folder + "/" + filename
-	maxblocks = 20000 * thread_get_number()
+	var maxblocks = 20000 * thread_get_number();
 
 	switch (load_stage)
 	{
 		// Open file
 		case "open":
 		{
+			var fn;
+			if (scenery_models_reload)
+				fn = app.project_folder + "/" + filename
+			else
+				fn = load_folder + "/" + filename
+
 			var err = false;
 			res_load_scenery_filter_mask()
 			
@@ -47,6 +51,7 @@ function res_load_scenery()
 			// Error
 			if (err)
 			{
+				scenery_models_reload = false
 				if (scenery_instant)
 					load_stage = ""
 				else
@@ -175,14 +180,14 @@ function res_load_scenery()
 		// Download skins for custom skulls
 		case "download":
 		{
-			if (ds_map_size(mc_builder.block_skull_texture_map) > 0 && mc_builder.block_tl_add && !scenery_instant)
+			if (ds_map_size(mc_builder.block_skull_texture_map) > 0 && mc_builder.block_tl_add && !scenery_instant && !scenery_models_reload)
 			{
 				res_load_skulls()
 				break
 			}
 
 			// Finish download stage
-			if (scenery_instant)
+			if (scenery_instant || scenery_models_reload)
 			{
 				var key = ds_map_find_first(mc_builder.block_skull_texture_map);
 				while (!is_undefined(key))
@@ -293,7 +298,7 @@ function res_load_scenery()
 				debug_timer_stop("res_load_scenery, Set models")
 				debug_timer_start()
 			
-				// Prepare vbuffers
+				// Prepare vertex buffers
 				block_meshes_start(true)
 		
 				load_stage = "model"
@@ -417,16 +422,16 @@ function res_load_scenery()
 			// Update timelines
 			with (obj_timeline)
 			{
-				if (type != e_tl_type.SCENERY || temp.scenery != other.id)
+				if (type != e_tl_type.SCENERY || temp = null || temp.scenery != other.id)
 					continue
 
 				if (array_length(blocks_added) > 0 || array_length(block_meshes_edit) > 0)
 					tl_update_block_meshes()
 				
-				if (scenery_ground_hobj != null)
+				if (!other.scenery_models_reload && scenery_ground_hobj != null)
 					tl_scenery_replace_ground(scenery_ground_hobj)
 				
-				if (scenery_animate)
+				if (!other.scenery_models_reload && scenery_animate)
 					tl_scenery_animate()
 			}
 			
@@ -445,6 +450,7 @@ function res_load_scenery()
 				popup_loading.progress = 1
 			}
 			
+			scenery_models_reload = false
 			load_stage = scenery_instant ? "" : "next"
 			
 			break

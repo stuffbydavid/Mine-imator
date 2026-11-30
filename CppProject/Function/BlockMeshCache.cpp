@@ -1,5 +1,6 @@
 #include "Generated/Scripts.hpp"
 
+#include "Asset/DataStructure.hpp"
 #include "Asset/VertexBuffer.hpp"
 #include "Compress.hpp"
 
@@ -9,11 +10,29 @@
 
 namespace CppProject
 {
-	static constexpr uchar BLOCK_MESH_CACHE_FORMAT = 7;
+	static constexpr uchar BLOCK_MESH_CACHE_FORMAT = 8;
 
 	// 2.0 mesh cache uses untransformed vertices and a 32x32 static block sheet
 	static constexpr uchar BLOCK_MESH_CACHE_FORMAT_LEGACY = 2;
 	static constexpr IntType BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE = 32;
+
+	// Returns the combined block JSON hash of the active resource pack
+	static quint64 BlockMeshCachePackHash()
+	{
+		IntType packId = res_eval(project_pack_res);
+		if (packId == global::mc_res)
+			return 0;
+
+		obj_resource* pack = ObjTypeOpt(obj_resource, packId);
+		if (!pack)
+			return 0;
+
+		Map* models = FindMap(pack->block_state_id_model_map);
+		if (models && models->GetSize())
+			return quint64(pack->block_json_hash);
+		
+		return 0;
+	}
 
 	void res_save_block_cache(Scope<obj_resource> self, StringType filename)
 	{
@@ -26,7 +45,8 @@ namespace CppProject
 			return;
 
 		QByteArray assetsVersion = VarGetStr(global::_app->setting_minecraft_assets_version).QStr().toUtf8();
-		qint64 totalBytes = sizeof(uchar) + sizeof(quint16) + assetsVersion.size() + sizeof(qint64) * 3 + sizeof(qint32) * 3;
+		const quint64 currentPackHash = BlockMeshCachePackHash();
+		qint64 totalBytes = sizeof(uchar) + sizeof(quint16) + assetsVersion.size() + sizeof(quint64) + sizeof(qint64) * 3 + sizeof(qint32) * 3;
 
 		for (IntType s = 0; s < res->block_meshes.Size(); s++)
 		{
@@ -67,9 +87,10 @@ namespace CppProject
 		uchar format = BLOCK_MESH_CACHE_FORMAT;
 		out << format;
 
-		// Save Minecraft assets version
+		// Save Minecraft assets version and active pack model hash
 		out << (quint16)assetsVersion.size();
 		out.writeRawData(assetsVersion.constData(), assetsVersion.size());
+		out << currentPackHash;
 
 		// Save size
 		out << (qint64)res->scenery_size.Value(X_).ToInt();
@@ -112,7 +133,7 @@ namespace CppProject
 
 	static BoolType LoadLegacyBlockCache(Scope<obj_resource> self, QDataStream& in);
 
-	BoolType res_load_block_cache(Scope<obj_resource> self, StringType filename)
+	BoolType res_load_block_cache(Scope<obj_resource> self, StringType filename, BoolType hasSource)
 	{
 	#if !BLOCK_MESH_CACHE_ENABLED
 		return false;
@@ -125,11 +146,11 @@ namespace CppProject
 		if (!file.open(QIODevice::ReadOnly))
 			return false;
 
-		BoolType legacy = file.peek(2) == QByteArray::fromHex("1f8b");
+		BoolType legacy = (file.peek(2) == QByteArray::fromHex("1f8b"));
 		file.close();
 
 		QByteArray data;
-		BoolType decompressed = legacy ? Gzip::Decompress(filename, data) : Zstd::Decompress(filename.QStr(), data);
+		BoolType decompressed = (legacy ? Gzip::Decompress(filename, data) : Zstd::Decompress(filename.QStr(), data));
 		if (!decompressed)
 			return false;
 
@@ -145,6 +166,10 @@ namespace CppProject
 		// Legacy file
 		if (legacy && format == BLOCK_MESH_CACHE_FORMAT_LEGACY)
 		{
+			// Reject if non-default pack is selected and source is available
+			if (hasSource && BlockMeshCachePackHash())
+				return false;
+
 			BoolType loaded = LoadLegacyBlockCache(self, in);
 			if (loaded)
 				tmr.Print("Load legacy block mesh cache");
@@ -152,7 +177,7 @@ namespace CppProject
 			return loaded;
 		}
 
-		if (in.status() != QDataStream::Ok || legacy || format != BLOCK_MESH_CACHE_FORMAT)
+		if (legacy || format != BLOCK_MESH_CACHE_FORMAT)
 			return false;
 
 		quint16 assetsVersionSize = 0;
@@ -163,6 +188,15 @@ namespace CppProject
 		QByteArray assetsVersion(assetsVersionSize, '\0');
 		if (in.readRawData(assetsVersion.data(), assetsVersionSize) != assetsVersionSize
 			|| assetsVersion != VarGetStr(global::_app->setting_minecraft_assets_version).QStr().toUtf8())
+			return false;
+
+		quint64 packHash = 0;
+		in >> packHash;
+		if (in.status() != QDataStream::Ok)
+			return false;
+
+		// Reject mismatching pack hash if source is available
+		if (hasSource && packHash != BlockMeshCachePackHash())
 			return false;
 
 		// Load size
@@ -212,6 +246,7 @@ namespace CppProject
 			}
 
 			meshVbuffers[s].resize(vbufCount);
+
 			for (IntType i = 0; i < vbufCount; i++)
 			{
 				if (!(mask & (quint64(1) << i)))
@@ -219,6 +254,7 @@ namespace CppProject
 
 				VertexBuffer* vbuf = new VertexBuffer(in);
 				meshVbuffers[s][i] = vbuf;
+
 				if (!vbuf->valid || !vbuf->numIndices)
 				{
 					valid = false;
@@ -259,16 +295,22 @@ namespace CppProject
 					blockMesh->block_vbuffer_render_offsets[i / e_block_vbuffer_amount] = blockMesh->block_vbuffer_render_order.Size();
 
 				VertexBuffer* vbuf = meshVbuffers[s][i];
-				buffers[i] = (vbuf ? vbuf->id : null_);
-				active[i] = (vbuf != nullptr);
 				if (vbuf)
 				{
+					buffers[i] = vbuf->id;
+					active[i] = true;
+
 					IntType depth = i / e_block_vbuffer_amount;
 					depths[depth] = true;
 					if (depth != e_block_depth_DEPTH0)
 						transparent = true;
 
 					blockMesh->block_vbuffer_render_order.Append(i);
+				}
+				else
+				{
+					buffers[i] = null_;
+					active[i] = false;
 				}
 			}
 
@@ -315,6 +357,7 @@ namespace CppProject
 		const RealType staticUvScaleX = BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE / sheetSize.Value(X_).ToReal();
 		const RealType staticUvScaleY = BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE / sheetSize.Value(Y_).ToReal();
 		const RealType legacyBlockWidth = (RealType)sizeY * block_size_;
+
 		const IntType vbufCount = e_block_depth_amount * e_block_vbuffer_amount;
 		QVector<QVector<VertexBuffer*>> meshVbuffers((int)meshCount);
 
@@ -553,17 +596,21 @@ namespace CppProject
 
 				VertexBuffer* vbuf = meshVbuffers[s][i];
 				if (vbuf)
-					vbuf->Complete(false);
-
-				buffers[i] = (vbuf ? vbuf->id : null_);
-				active[i] = (vbuf != nullptr);
-				if (vbuf)
 				{
+					vbuf->Complete(false);
+					buffers[i] = vbuf->id;
+					active[i] = true;
+
 					IntType depth = i / e_block_vbuffer_amount;
 					depths[depth] = true;
 					blockMesh->block_vbuffer_render_order.Append(i);
 					if (depth != e_block_depth_DEPTH0)
 						transparent = true;
+				}
+				else
+				{
+					buffers[i] = null_;
+					active[i] = false;
 				}
 			}
 

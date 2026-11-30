@@ -8,18 +8,19 @@ function block_load_model_file_texture(name, res)
 	if (string_pos("assets/minecraft_", name) = 1)
 		name = string_replace(name, "assets/minecraft_", "block/")
 	
-	if (res = null)
-		return name
-	
 	// Legacy name
 	if (string_pos("blocks/", name) = 1)
 	{
 		name = string_replace(name, "blocks/", "block/")
 		
 		var newname = ds_map_find_key(legacy_block_texture_name_map, name);
-		name = (is_undefined(newname) ? name : newname)
+		if (!is_undefined(newname))
+			name = newname
 	}
 	
+	if (res = null)
+		return name
+
 	// Relative lookup paths
 	var paths, fn;
 	paths = [

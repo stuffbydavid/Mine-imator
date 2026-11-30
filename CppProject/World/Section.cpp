@@ -866,7 +866,7 @@ namespace CppProject
 		return builder.palette[builder.paletteIndices[offset]];
 	}
 
-	int16_t& Section::GetRenderModel(const WorldVec& pos)
+	int32_t& Section::GetRenderModel(const WorldVec& pos)
 	{
 		IntType offset = GetBlockOffset(pos);
 		return builder.renderModelIds[offset];

@@ -5,13 +5,14 @@
 /// @arg opaque
 /// @arg weight
 /// @arg [resource]
+/// @arg [previewcolors]
 
-function block_load_render_model(model, rot, uvlock, opaque, wei, res = null)
+function block_load_render_model(model, rot, uvlock, opaque, wei, res = null, previewcolors = true)
 {
 	var rotmat, modelstate, coly, alphay, colz, alphaz;
 	
-	// Get 
-	if (res = null)
+	previewcolors = (res = null && previewcolors)
+	if (previewcolors)
 	{
 		modelstate = model_state_obj.id
 		coly = modelstate.model_preview_color[YP]
@@ -39,8 +40,14 @@ function block_load_render_model(model, rot, uvlock, opaque, wei, res = null)
 	
 	with (new_obj(obj_block_render_model))
 	{
-		rendermodel_id = array_length(block_rendermodels)
-		array_add(block_rendermodels, id)
+		if (ds_stack_empty(block_rendermodels_free_index))
+			rendermodel_id = array_length(block_rendermodels)
+		else
+			rendermodel_id = ds_stack_pop(block_rendermodels_free_index)
+		
+		block_rendermodels[@rendermodel_id] = id
+
+		self.opaque = null
 		
 		var elementmodel, texturemap;
 		elementmodel = null
@@ -89,6 +96,7 @@ function block_load_render_model(model, rot, uvlock, opaque, wei, res = null)
 		
 		// Flag vertex buffers used
 		block_vbuffer_used = array_create(e_block_depth.amount * e_block_vbuffer.amount, false)
+		block_mesh_has_faces = false
 		
 		if (elementmodel != null)
 		{
@@ -550,7 +558,7 @@ function block_load_render_model(model, rot, uvlock, opaque, wei, res = null)
 							uvscale = sheetblocksize / block_size
 							
 							// Get preview color for world importer
-							if (res = null)
+							if (previewcolors)
 							{
 								if ((nd = ZP && other.preview_color[ZP] = null && alphaz != 0) ||
 									(nd = YP && other.preview_color[YP] = null && alphay != 0))
@@ -737,6 +745,7 @@ function block_load_render_model(model, rot, uvlock, opaque, wei, res = null)
 						{
 							var bufferindex = face_depth[f] * e_block_vbuffer.amount + face_block_vbuffer[f];
 							other.block_vbuffer_used[@bufferindex] = true
+							other.block_mesh_has_faces = true
 						}
 					}
 					

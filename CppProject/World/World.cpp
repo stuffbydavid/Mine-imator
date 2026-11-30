@@ -78,7 +78,8 @@ namespace CppProject
 					stateId = block_get_state_id(block->id, state);
 			}
 
-			VarType modelObj = block->state_id_model_obj[stateId];
+			VarType stateModels = block_get_state_models(block->id);
+			VarType modelObj = stateModels.IsArray() ? stateModels.Arr().Value(stateId) : VarType(null_);
 			if (modelObj.IsArray())
 				modelObj = modelObj[0];
 
@@ -148,12 +149,6 @@ namespace CppProject
 		Builder::blocks[0] = nullptr;
 		for (int b = 1; b < global::block_objs.Size(); b++)
 			Builder::blocks[b] = ObjType(obj_block, global::block_objs.Value(b));
-
-		// Allocate render model object lookup table for builder
-		Builder::renderModels.Alloc(global::block_rendermodels.Size());
-		Builder::renderModels[0] = nullptr;
-		for (int m = 1; m < global::block_rendermodels.Size(); m++)
-			Builder::renderModels[m] = ObjType(obj_block_render_model, global::block_rendermodels.Value(m));
 
 		// Grass path support
 		Builder::mcBlockIdObjMap["grass_path"] = Builder::mcBlockIdObjMap["dirt_path"];

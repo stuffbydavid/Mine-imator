@@ -66,6 +66,10 @@ function action_project_pack(res, record = true)
 	if (!res.ready)
 		return 0
 
+	// Invalidate all cached block preview textures across resources
+	with (obj_resource)
+		res_clear_asset_picker_textures()
+
 	env_ground_update_texture()
 	env_ground_update_texture_material()
 	env_ground_update_texture_normal()
@@ -76,23 +80,60 @@ function action_project_pack(res, record = true)
 	
 	with (obj_template)
 	{
-		/*if (type = e_temp_type.CHARACTER || type = e_temp_type.EQUIPMENT || type = e_temp_type.SPECIAL_BLOCK || type = e_temp_type.MODEL_PART)
-		{
-			if (model_tex = null)
-				model_tex = project_pack_res
-			if (model_tex_material = null)
-				model_tex_material = project_pack_res
-			if (model_tex_normal = null)
-				model_tex_normal = project_pack_res
-			temp_update_model()
-		*/
+		if (type = e_temp_type.BLOCK)
+			temp_update_block()
+		
 		temp_update_model_shape()
 		temp_update_armor(id)
 	}
-	
+
+	with (bench_settings)
+		if (type = e_temp_type.BLOCK)
+			temp_update_block()
+
+	with (build_settings)
+		if (type = e_temp_type.BLOCK)
+			temp_update_block()
+
+	// Queue geometry reloads without disturbing an active resource load
+	if (is_cpp())
+	{
+		var start = (ds_priority_size(load_queue) = 0);
+		with (obj_resource)
+		{
+			if (!ready || (type != e_res_type.SCHEMATIC && type != e_res_type.FROM_WORLD))
+				continue
+
+			if (!file_exists_lib(app.project_folder + "/" + filename))
+				continue
+
+			ready = false
+			scenery_instant = false
+			scenery_models_reload = true
+			
+			ds_priority_add(load_queue, id, 1)
+		}
+
+		if (start && ds_priority_size(load_queue) > 0)
+			load_start(ds_priority_find_max(load_queue), res_load_start)
+	}
+
 	with (obj_timeline)
+	{
+		if (type = e_tl_type.BLOCK && temp = id)
+			temp_update_block()
+		else if (type = e_tl_type.STRUCTURE && (array_length(blocks_added) > 0 || array_length(block_meshes_edit) > 0))
+			tl_update_block_meshes()
+		
 		tl_update_render_res()
+	}
 		
 	with (obj_particle_type)
 		ptype_update_sprite_vbuffers()
+
+	lib_preview.update = true
+	res_preview.update = true
+	bench_settings.preview.update = true
+	
+	render_world_changed()
 }

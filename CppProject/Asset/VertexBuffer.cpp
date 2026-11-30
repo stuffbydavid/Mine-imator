@@ -29,27 +29,24 @@ namespace CppProject
 			   SameTriangleVertex(triangle[2], v3);
 	}
 
-	static quint64 TriangleHash(const Vertex& v1, const Vertex& v2, const Vertex& v3)
+	static uint TriangleHash(const Vertex& v1, const Vertex& v2, const Vertex& v3)
 	{
-		quint64 hash = 0;
-		const Vertex* vertices[] = { &v1, &v2, &v3 };
-		for (const Vertex* vertex : vertices)
+		quint32 key[18];
+		quint32* field = key;
+		for (const Vertex* vertex : { &v1, &v2, &v3 })
 		{
-			quint64 part = 14695981039346656037ull;
-			float components[] = { vertex->x, vertex->y, vertex->z, vertex->u, vertex->v };
-			for (float value : components)
+			for (float value : { vertex->x, vertex->y, vertex->z, vertex->u, vertex->v })
 			{
-				uint32_t bits = 0;
-				if (value != 0) // Normalize negative zero to match float equality
-					memcpy(&bits, &value, sizeof(bits));
-				
-				part = (part ^ bits) * 1099511628211ull;
+				// Normalize negative zero to match float equality
+				float normalized = (value == 0.0f ? 0.0f : value);
+				memcpy(field++, &normalized, sizeof(normalized));
 			}
-			
-			hash += (part ^ vertex->data1) * 1099511628211ull;
+
+			*field++ = vertex->data1;
 		}
 
-		return hash;
+		// A nonzero seed enables Qt's accelerated hash on supported CPUs
+		return qHashBits(key, sizeof(key), 1);
 	}
 
 	VertexBuffer::VertexBuffer(QDataStream& stream, BoolType batching) : VertexBuffer()

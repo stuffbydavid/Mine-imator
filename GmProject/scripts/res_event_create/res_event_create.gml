@@ -1,4 +1,5 @@
 /// @desc Create event of a resource.
+/// CppGen int block_json_hash
 
 function res_event_create()
 {
@@ -64,6 +65,13 @@ function res_event_create()
 	block_sheet_depth_list = null
 	block_sheet_ani_depth_list = null
 	block_preview_texture = null
+	block_json_map = null
+	block_json_hash_map = null
+	block_json_hash = 0
+	block_json_affected = null
+	block_model_file_map = null
+	block_state_id_model_map = null
+	block_state_file_list = null
 	
 	asset_picker_texture_map = null
 	
@@ -117,6 +125,7 @@ function res_event_create()
 
 	scenery_size = vec3(0)
 	scenery_instant = false
+	scenery_models_reload = false
 	scenery_legacy = false
 	scenery_source = ""
 	scenery_block_map = ds_map_create()

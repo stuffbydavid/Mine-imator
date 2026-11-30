@@ -182,7 +182,7 @@ namespace CppProject
 			IntType count = 1;
 		};
 
-		QHash<quint64, QVector<TriangleRemoval>> triangleRemovals;
+		QHash<uint, QVector<TriangleRemoval>> triangleRemovals;
 		Bounds triangleRemovalBounds;
 
 		BlockPos blockPosOrigin;

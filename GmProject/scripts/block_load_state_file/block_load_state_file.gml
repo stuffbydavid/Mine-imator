@@ -2,23 +2,32 @@
 /// @arg filename
 /// @arg block
 /// @arg state
+/// @arg [packresource]
+/// @arg [alias]
 
-function block_load_state_file(fn, block, state)
+function block_load_state_file(fn, block, state, packres = null, alias = false)
 {
-	var name = fn;
-	fn = load_assets_dir + mc_blockstates_added_directory + name
-	if (!file_exists_lib(fn))
-		fn = load_assets_dir + mc_blockstates_directory + name
+	var path, jsontypemap, map, jsonstr;
+	path = block_get_state_path(fn)
+	if (alias)
+		path = mc_blockstates_directory + fn
 
-	if (!file_exists_lib(fn))
-	{
-		log("Could not find state file", filename_name(fn))
-		return null
-	}
-	
-	var jsontypemap, map;
 	jsontypemap = ds_int_map_create()
-	map = json_load(fn, jsontypemap)
+	jsonstr = undefined
+	
+	if (packres != null)
+		jsonstr = packres.block_json_map[?path]
+	
+	if (is_undefined(jsonstr) && mc_res.block_json_map != null)
+		jsonstr = mc_res.block_json_map[?path]
+
+	if (is_string(jsonstr))
+		map = json_load_from_string(jsonstr, jsontypemap)
+	else if (file_exists_lib(load_assets_startup_dir + path))
+		map = json_load(load_assets_startup_dir + path, jsontypemap)
+	else
+		map = -1
+
 	if (!ds_map_valid(map))
 	{
 		log("Could not parse state file", filename_name(fn))
@@ -30,10 +39,11 @@ function block_load_state_file(fn, block, state)
 	variantsmap = map[?"variants"]
 	multipartlist = map[?"multipart"]
 	
-	if (!ds_map_valid(variantsmap) && !ds_list_valid(multipartlist))
+	if (!ds_map_valid(variantsmap) && (alias || !ds_list_valid(multipartlist)))
 	{
 		log("No models in the states file", fn)
 		ds_map_destroy(map)
+		ds_map_destroy(jsontypemap)
 		return null
 	}
 	
@@ -42,6 +52,21 @@ function block_load_state_file(fn, block, state)
 		name = filename_name(fn)
 		state_id_map = ds_map_create()
 		state_default_variant_id = 0
+		state_fallback_variant = null
+		state_file_variants = []
+		state_file_valid = true
+
+		if (is_cpp())
+		{
+			var res = mc_res;
+			if (packres != null)
+				res = packres
+
+			if (res.block_state_file_list = null)
+				res.block_state_file_list = ds_list_create()
+			
+			ds_list_add(res.block_state_file_list, id)
+		}
 		
 		model_preview_color = array_create(block_faces, -1)
 		model_preview_alpha = array_create(block_faces, -1)
@@ -104,63 +129,128 @@ function block_load_state_file(fn, block, state)
 		// Load variants
 		if (ds_map_valid(variantsmap))
 		{
-			var variant = ds_map_find_first(variantsmap);
-			
-			while (!is_undefined(variant))
+			var expands, statepropcounts;
+			expands = (packres != null && !alias)
+			statepropcounts = []
+			if (expands)
+				statepropcounts = array_create(block.state_id_amount, -1)
+
+			for (var variant = ds_map_find_first(variantsmap); !is_undefined(variant); variant = ds_map_find_next(variantsmap, variant))
 			{
+				var generic, vars;
+				generic = (variant = "" || variant = "normal")
+				vars = []
+				if (!generic)
+					vars = string_get_state_vars(variant)
+
+				if (vars = null)
+					continue
+
+				if (alias)
+				{
+					var aliasvars = array_copy_1d(state);
+					state_vars_add(aliasvars, vars)
+					vars = aliasvars
+				}
+				else if (!generic)
+					state_vars_add(vars, state)
+
+				var modelstate, modelstates, propcount;
+				modelstate = block_get_state_id(block, vars)
+				modelstates = [ modelstate ]
+				propcount = 0
+
+				if (expands && !generic && block.states_map != null)
+				{
+					// Expand omitted properties and skip values the block cannot represent
+					for (var key = ds_map_find_first(block.states_map); !is_undefined(key); key = ds_map_find_next(block.states_map, key))
+					{
+						var stateobj, value;
+						stateobj = block.states_map[?key]
+						value = state_vars_get_value(vars, key)
+						if (value != null)
+						{
+							if (!ds_map_exists(stateobj.value_map, value))
+							{
+								modelstates = []
+								break
+							}
+
+							propcount++
+						}
+						else
+						{
+							var count = array_length(modelstates);
+							for (var v = 1; v < stateobj.value_amount; v++)
+								for (var i = 0; i < count; i++)
+									array_add(modelstates, modelstates[i] + v * stateobj.value_id)
+						}
+					}
+				}
+
+				if (array_length(modelstates) = 0)
+					continue
+
 				with (new_obj(obj_block_load_variant))
 				{
-					// Find state ID of variant if not "" or "normal" (pre-1.13)
-					if (variant != "" && variant != "normal")
-					{
-						var vars = string_get_state_vars(variant);
-						if (vars = null) // Ignore "all"
-						{
-							instance_destroy()
-							break
-						}
-						state_vars_add(vars, state)
-						other.state_id_map[?block_get_state_id(block, vars)] = id
-						
-						if (firststate)
-							other.state_default_variant_id = block_get_state_id(block, vars)
-					}
-					else
-						other.state_id_map[?0] = id
-					
-					firststate = false
-					
-					// Load model(s)
+					array_add(other.state_file_variants, id)
 					model_amount = 0
 					total_weight = 0
-					
-					// Check if a list of models
+
+					// Keep usable choices in a weighted model list
 					if (ds_map_find_value(jsontypemap[?variantsmap], variant) = e_json_type.ARRAY)
 					{
 						var modellist = variantsmap[?variant];
 						for (var i = 0; i < ds_list_size(modellist); i++)
-							if (!block_load_variant_model(modellist[|i], block))
-								return false
+							if (!block_load_variant_model(modellist[|i], block, packres) && packres = null)
+								other.state_file_valid = false
 					}
-					
-					// Single model
 					else
-						if (!block_load_variant_model(variantsmap[?variant], block))
-							return null
+						if (!block_load_variant_model(variantsmap[?variant], block, packres) && packres = null)
+							other.state_file_valid = false
+
+					if (packres = null || model_amount > 0)
+					{
+						if (expands && generic)
+							other.state_fallback_variant = id
+						else
+						{
+							for (var i = 0; i < array_length(modelstates); i++)
+							{
+								var sid = modelstates[i];
+								if (!expands || propcount >= statepropcounts[sid])
+								{
+									other.state_id_map[?sid] = id
+									if (expands)
+										statepropcounts[@sid] = propcount
+								}
+							}
+						}
+
+						if (firststate)
+							other.state_default_variant_id = modelstate
+						
+						firststate = false
+					}
 				}
-				
-				variant = ds_map_find_next(variantsmap, variant)
 			}
 		}
-		
+
 		// Load multipart
 		else if (ds_list_valid(multipartlist))
 		{
 			for (var c = 0; c < ds_list_size(multipartlist); c++)
 			{
 				var mcase = multipartlist[|c];
+				if (!ds_map_valid(mcase))
+				{
+					state_file_valid = false
+					continue
+				}
+
 				with (new_obj(obj_block_load_multipart_case))
 				{
+					array_add(other.state_file_variants, id)
 					hide_model = false
 					
 					var apply = mcase[?"apply"];
@@ -331,22 +421,28 @@ function block_load_state_file(fn, block, state)
 					{
 						var modellist = mcase[?"apply"];
 						for (var i = 0; i < ds_list_size(modellist); i++)
-							if (!block_load_variant_model(modellist[|i], block))
-								return false
+							if (!block_load_variant_model(modellist[|i], block, packres) && packres = null)
+								other.state_file_valid = false
 					}
 					
 					// Single model
 					else
-						if (!block_load_variant_model(mcase[?"apply"], block))
-							return null
+						if (!block_load_variant_model(mcase[?"apply"], block, packres) && packres = null)
+							other.state_file_valid = false
 				}
 			}
 		}
 		
-		load_assets_state_file_map[?filename_name(fn)] = id
+		if (packres = null)
+			load_assets_state_file_map[?filename_name(fn)] = id
 		
-		//ds_map_destroy(map) // Error
+		if (is_cpp())
+			ds_map_destroy(map)
+		
 		ds_map_destroy(jsontypemap)
+
+		if (!state_file_valid)
+			return null
 		
 		return id
 	}

@@ -305,6 +305,7 @@ function draw_button_menu(name, type, xx, yy, wid, hei, value, text, script, dis
 		
 		list_item_script = script
 		list_item_script_value = item.value
+		list_item_temp_edit = temp_edit
 		
 		list_item_camera_effect_edit_type = camera_effect_type_edit
 		

@@ -5,9 +5,6 @@
 
 #include <QDirIterator>
 #include <QFileDialog>
-#include <QJsonParseError>
-#include <QJsonObject>
-#include <QJsonArray>
 
 namespace CppProject
 {
@@ -285,118 +282,6 @@ namespace CppProject
 		}
 		
 		return "";
-	}
-
-	IntType json_load_from_string(StringType json, IntType typeMapId = 0)
-	{
-		if (json.IsEmpty() || (!json.StartsWith("{") && !json.StartsWith("[")))
-			return -1;
-
-		IntHashMap* typeMap = FindSubAssetOpt(IntHashMap, Map, typeMapId);
-		QJsonParseError jsonError;
-		QJsonDocument loadDoc = QJsonDocument::fromJson(json.ToUtf8(), &jsonError);
-
-		if (jsonError.error)
-		{
-			global::json_error = jsonError.errorString() + " on line " + NumStr(json.Left(jsonError.offset).Count("\n"));
-			DEBUG("JSON error: " + global::json_error);
-			return -1;
-		}
-
-		function<VarType(const QJsonValue&, e_json_type& outType)> loadValue;
-		function<IntType(const QJsonArray&)> loadArray;
-		function<IntType(const QJsonObject&)> loadObject;
-
-		loadValue = [](const QJsonValue& val, e_json_type& outType)
-		{
-			if (val.isBool())
-			{
-				outType = e_json_type_BOOL;
-				return VarType(val.toBool());
-			}
-			else if (val.isDouble())
-			{
-				outType = e_json_type_NUMBER;
-				return VarType((RealType)val.toDouble());
-			}
-			else if (val.isString())
-			{
-				outType = e_json_type_STRING;
-				return VarType(val.toString());
-			}
-			else if (val.isNull())
-			{
-				outType = e_json_type_NULL_;
-				return VarType(null_);
-			}
-
-			WARNING("Unknown QJsonValue");
-
-			return VarType();
-		};
-
-		loadArray = [&loadValue, &loadArray, &loadObject](const QJsonArray& arr)
-		{
-			List* list = new List;
-			list->vec.reserve(arr.size());
-			for (const QJsonValue& val : arr)
-			{
-				e_json_type jsonType;
-				if (val.isArray())
-					list->vec.append({ loadArray(val.toArray()), ds_type_list });
-				else if (val.isObject())
-					list->vec.append({ loadObject(val.toObject()), ds_type_map });
-				else
-					list->vec.append({ loadValue(val, jsonType), 0 });
-			}
-
-			return list->id;
-		};
-
-		loadObject = [typeMap, &loadValue, &loadArray, &loadObject](const QJsonObject& obj)
-		{
-			StringHashMap* map = new StringHashMap;
-			StringHashMap* mapTypes = nullptr;
-			map->hash.reserve(obj.size());
-
-			// Store types
-			if (typeMap)
-			{
-				mapTypes = new StringHashMap;
-				mapTypes->hash.reserve(obj.size());
-				typeMap->hash[map->id] = { mapTypes->id, ds_type_map };
-			}
-
-			for (auto it = obj.constBegin(); it != obj.constEnd(); ++it)
-			{
-				StringType key = it.key();
-				const QJsonValue val = it.value();
-				e_json_type jsonType;
-
-				if (val.isArray())
-				{
-					jsonType = e_json_type_ARRAY;
-					map->hash[key] = { loadArray(val.toArray()), ds_type_list };
-				}
-				else if (val.isObject())
-				{
-					jsonType = e_json_type_OBJECT;
-					map->hash[key] = { loadObject(val.toObject()), ds_type_map };
-				}
-				else
-				{
-					VarType var = loadValue(val, jsonType);
-					map->hash[key] = { var, 0 };
-				}
-
-				if (mapTypes)
-					mapTypes->hash[key].value = jsonType;
-			}
-
-			return map->id;
-		};
-
-		return loadObject(loadDoc.object());
 	}
 
 	IntType json_decode(StringType json)

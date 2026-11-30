@@ -41,7 +41,7 @@ function res_event_destroy()
 		ds_map_destroy(model_texture_normal_map)
 	}
 	
-	// Free shape vbuffers
+	// Free shape vertex buffers
 	if (model_shape_vbuffer_map != null)
 	{
 		var key = ds_map_find_first(model_shape_vbuffer_map);
@@ -91,6 +91,29 @@ function res_event_destroy()
 	
 	if (block_preview_texture != null)
 		texture_free(block_preview_texture)
+
+	if (block_json_map != null)
+		ds_map_destroy(block_json_map)
+
+	if (block_json_hash_map != null)
+		ds_map_destroy(block_json_hash_map)
+
+	res_clear_pack_block_models()
+
+	if (block_model_file_map != null)
+	{
+		var path = ds_map_find_first(block_model_file_map);
+		while (!is_undefined(path))
+		{
+			with (block_model_file_map[?path])
+				instance_destroy()
+			path = ds_map_find_next(block_model_file_map, path)
+		}
+		ds_map_destroy(block_model_file_map)
+	}
+
+	if (block_json_affected != null)
+		ds_map_destroy(block_json_affected)
 	
 	block_meshes_destroy()
 	

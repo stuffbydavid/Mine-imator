@@ -107,9 +107,10 @@ function builder_set_model(ongeneration = false)
 			block_tl_map[?build_pos_index] = [ block_current, block_state_id_current ]
 	
 		// Look for the render model of the current state
-		if (ret = 0 && block_current.state_id_model_obj != null)
+		var statemodels = (ret = 0 ? block_get_state_models(block_current) : null);
+		if (statemodels != null)
 		{
-			var modelobj = block_current.state_id_model_obj[block_state_id_current];
+			var modelobj = statemodels[block_state_id_current];
 			if (modelobj != null && !is_undefined(modelobj))
 			{
 				var brightness, offset, offsetxy;
@@ -131,8 +132,13 @@ function builder_set_model(ongeneration = false)
 						if (hidemodel && modelobj[i].hide_model)
 							continue
 
-						array_add(model, block_get_render_model(modelobj[i], brightness, offset, offsetxy))
+						var index = block_get_render_model(modelobj[i], brightness, offset, offsetxy);
+						if (index > 0)
+							array_add(model, index)
 					}
+
+					if (array_length(model) = 0)
+						model = 0
 				}
 				// Single model
 				else 

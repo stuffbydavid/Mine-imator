@@ -106,14 +106,18 @@ function res_load(reload = false)
 		{
 			res_update_display_name()
 
+			var hassource, packready;
+			hassource = file_exists_lib(fn)
+			packready = (!is_cpp() || app.project_pack = mc_res || (app.project_pack.ready && app.project_pack.block_json_map != null))
+
 			scenery_instant = false
-			if (type = e_res_type.SCHEMATIC && file_exists_lib(fn))
+			if (packready && type = e_res_type.SCHEMATIC && hassource)
 				scenery_instant = (file_get_size(fn) < scenery_instant_threshold)
 			
 			// Load from cached mesh
 			var cachefn, loadcache;
 			cachefn = fn + ".meshcache"
-			loadcache = true
+			loadcache = (packready || !hassource)
 
 			// Missing cache
 			if (!file_exists_lib(cachefn))
@@ -124,14 +128,14 @@ function res_load(reload = false)
 				loadcache = false
 				
 			// Legacy .nbt without metadata
-			else if (file_exists_lib(fn) && filename_ext(fn) = ".nbt" && !scenery_structure)
+			else if (hassource && filename_ext(fn) = ".nbt" && !scenery_structure)
 				loadcache = false
 
 			// Rebuild missing metadata from the source
-			else if (file_exists_lib(fn) && (ds_map_size(scenery_block_map) = 0 || !scenery_tl_types_count_ready))
+			else if (hassource && (ds_map_size(scenery_block_map) = 0 || !scenery_tl_types_count_ready))
 				loadcache = false
 
-			if (loadcache && res_load_block_cache(cachefn))
+			if (loadcache && res_load_block_cache(cachefn, hassource))
 			{
 				res_load_scenery_filter_mask()
 

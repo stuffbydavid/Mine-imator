@@ -2,9 +2,10 @@
 
 function minecraft_assets_startup()
 {
-	globalvar block_rendermodels, block_objs, player_head_vbuffer;
-	block_rendermodels = []
+	globalvar block_objs, block_rendermodels, block_rendermodels_free_index, player_head_vbuffer;
 	block_objs = []
+	block_rendermodels = []
+	block_rendermodels_free_index = ds_stack_create()
 	player_head_vbuffer = null
 	
 	// Air

@@ -32,7 +32,7 @@ function block_get_render_model(modelobj, emissive, offset, offsetxy)
 				}
 			}
 		}
-		else if (model_amount > 0 || mc_builder.build_randomize)
+		else if (model_amount > 0)
 		{
 			model[0].emissive = emissive
 			model[0].random_offset = offset

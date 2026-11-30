@@ -347,6 +347,7 @@ function menu_draw()
 					
 					list_item_script = (mouseitem.script = null ? m.menu_script : mouseitem.script)
 					list_item_script_value = m.menu_value
+					list_item_temp_edit = m.menu_temp_edit
 					
 					list_item_camera_effect_edit_type = m.menu_camera_effect_edit_type
 					

@@ -280,12 +280,21 @@ function minecraft_assets_load()
 					}
 					
 					minecraft_assets_load_particles(particleslist)
+					
 					if (!pack_cache_loaded)
 					{
 						res_load_pack_particle_textures()
 						res_load_pack_misc()
+						
+						if (is_cpp())
+							res_load_pack_block_jsons(load_assets_dir)
+						
 						res_save_pack_cache(cachefile)
 					}
+					
+					if (block_state_id_model_map = null)
+						block_state_id_model_map = ds_int_map_create()
+					
 					res_update_colors(biome_list[|1].name)
 					
 					texture_page_reset()
@@ -665,15 +674,6 @@ function minecraft_assets_load()
 					
 					debug_timer_stop("Load blocks")
 					
-					// Clean up loaded model file objects
-					key = ds_map_find_first(load_assets_model_file_map)
-					while (!is_undefined(key))
-					{
-						with (load_assets_model_file_map[?key])
-							instance_destroy()
-						key = ds_map_find_next(load_assets_model_file_map, key)
-					}
-					
 					// Dev mode: Look for newly added block states and model files
 					if (debug_unused && !debug_skip_blocks)
 					{
@@ -699,7 +699,7 @@ function minecraft_assets_load()
 						ds_list_clear(unusedlist)
 						
 						for (var f = 0; f < array_length(filesarr); f++)
-							if (!ds_map_exists(load_assets_model_file_map, filename_name(filesarr[f])))
+							if (!ds_map_exists(mc_res.block_model_file_map, mc_models_directory + "block/" + filename_name(filesarr[f])))
 								ds_list_add(unusedlist, filesarr[f])
 						
 						if (ds_list_size(unusedlist) > 0)
@@ -717,7 +717,6 @@ function minecraft_assets_load()
 					file_copy_temp = !is_cpp()
 					
 					ds_map_destroy(load_assets_state_file_map)
-					ds_map_destroy(load_assets_model_file_map)
 					ds_map_destroy(load_assets_map)
 					ds_map_destroy(load_assets_type_map)
 					for (var size = 0; size < e_block_sheet.static_amount; size++)

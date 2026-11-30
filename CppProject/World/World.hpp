@@ -597,7 +597,7 @@ namespace CppProject
 		BuilderState& GetBuilderState(const WorldVec& pos);
 
 		// Returns the render model id at a position in the section from the given builder coordinates.
-		int16_t& GetRenderModel(const WorldVec& pos);
+		int32_t& GetRenderModel(const WorldVec& pos);
 
 		IntType chunkIndex = 0;
 		Chunk* chunk = nullptr;
@@ -631,7 +631,7 @@ namespace CppProject
 			IntType sizeXY, sizeTotal;
 			FastVector<BuilderState> palette;
 			Heap<uint16_t> paletteIndices;
-			Heap<int16_t> renderModelIds;
+			Heap<int32_t> renderModelIds;
 			FastVector<ArrType> renderModelMultipartIds;
 		} builder;
 
@@ -653,6 +653,5 @@ namespace CppProject
 		static QHash<StringType, ArrType> mcBlockIdStateVarsMap;
 		static obj_block* filteredMcLegacyBlockIdObj[256][16];
 		static Heap<obj_block*> blocks;
-		static Heap<obj_block_render_model*> renderModels;
 	};
 }
