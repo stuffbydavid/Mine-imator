@@ -1,8 +1,7 @@
 /// @arg filename
 /// @arg [unpacked]
-/// @arg [projectpack]
 
-function action_res_pack_load(fn, unpacked = true, projectpack = false)
+function action_res_pack_load(fn, unpacked = true)
 {
 	if (history_undo)
 	{
@@ -28,16 +27,18 @@ function action_res_pack_load(fn, unpacked = true, projectpack = false)
 		with (res)
 			res_load()
 		
-		if (!history_redo && !res.replaced)
+		if (!history_redo)
 		{
-			with (history_set(action_res_pack_load))
+			if (!res.replaced)
 			{
-				filename = fn
-				history_save_loaded()
+				with (history_set(action_res_pack_load))
+				{
+					filename = fn
+					history_save_loaded()
+				}
 			}
 
-			if (projectpack || question(text_get("question/project_pack")))
-				action_project_pack(res)
+			action_project_pack(res)
 		}
 	}
 	

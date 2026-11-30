@@ -92,6 +92,15 @@ function res_event_destroy()
 	if (block_preview_texture != null)
 		texture_free(block_preview_texture)
 
+	if (block_texture_custom_list != null)
+		ds_list_destroy(block_texture_custom_list)
+
+	if (block_texture_ani_custom_list != null)
+		ds_list_destroy(block_texture_ani_custom_list)
+
+	if (block_texture_slot_map != null)
+		ds_map_destroy(block_texture_slot_map)
+
 	if (block_json_map != null)
 		ds_map_destroy(block_json_map)
 

@@ -19,7 +19,7 @@ function action_project_pack(res, record = true)
 				if (!file_exists_lib(fn))
 					return 0
 
-				action_res_pack_load(fn, false, true)
+				action_res_pack_load(fn, false)
 				
 				return 0
 			}
@@ -46,7 +46,7 @@ function action_project_pack(res, record = true)
 						if (!file_exists_lib(fn))
 							return 0
 						
-						action_res_pack_load(fn, false, true)
+						action_res_pack_load(fn, false)
 						
 						return 0
 					}

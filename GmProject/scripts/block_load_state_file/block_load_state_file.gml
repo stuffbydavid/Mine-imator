@@ -7,7 +7,7 @@
 
 function block_load_state_file(fn, block, state, packres = null, alias = false)
 {
-	var path, jsontypemap, map, jsonstr;
+	var path, jsontypemap, map, jsonstr, packstate;
 	path = block_get_state_path(fn)
 	if (alias)
 		path = mc_blockstates_directory + fn
@@ -18,7 +18,8 @@ function block_load_state_file(fn, block, state, packres = null, alias = false)
 	if (packres != null)
 		jsonstr = packres.block_json_map[?path]
 	
-	if (is_undefined(jsonstr) && mc_res.block_json_map != null)
+	packstate = is_string(jsonstr)
+	if (!packstate && mc_res.block_json_map != null)
 		jsonstr = mc_res.block_json_map[?path]
 
 	if (is_string(jsonstr))
@@ -162,7 +163,7 @@ function block_load_state_file(fn, block, state, packres = null, alias = false)
 
 				if (expands && !generic && block.states_map != null)
 				{
-					// Expand omitted properties and skip values the block cannot represent
+					// Expand omitted properties and keep the default state ID mapping for bundled files
 					for (var key = ds_map_find_first(block.states_map); !is_undefined(key); key = ds_map_find_next(block.states_map, key))
 					{
 						var stateobj, value;
@@ -170,7 +171,7 @@ function block_load_state_file(fn, block, state, packres = null, alias = false)
 						value = state_vars_get_value(vars, key)
 						if (value != null)
 						{
-							if (!ds_map_exists(stateobj.value_map, value))
+							if (packstate && !ds_map_exists(stateobj.value_map, value))
 							{
 								modelstates = []
 								break

@@ -65,11 +65,15 @@ function res_event_create()
 	block_sheet_depth_list = null
 	block_sheet_ani_depth_list = null
 	block_preview_texture = null
+	block_texture_custom_list = null
+	block_texture_ani_custom_list = null
+	block_texture_slot_map = null
 	block_json_map = null
 	block_json_hash_map = null
 	block_json_hash = 0
 	block_json_affected = null
 	block_model_file_map = null
+	block_model_load_list = null
 	block_state_id_model_map = null
 	block_state_file_list = null
 	

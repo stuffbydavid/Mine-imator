@@ -65,7 +65,12 @@ function res_load_pack()
 			
 			// Legacy pack support
 			file_rename_lib(load_assets_dir + mc_textures_directory + "blocks", load_assets_dir + mc_textures_directory + "block")
-			res_load_pack_block_textures()
+
+			// Block JSON
+			if (is_cpp())
+				res_load_pack_block_jsons(load_assets_dir)
+
+			res_load_pack_block_models(true)
 			
 			load_stage = "itemtextures"
 			
@@ -92,10 +97,6 @@ function res_load_pack()
 			res_load_pack_particle_textures()
 			res_load_pack_misc()
 			
-			// Block JSON
-			if (is_cpp())
-				res_load_pack_block_jsons(load_assets_dir)
-			
 			// Save cache
 			res_save_pack_cache(save_folder + "/" + filename + ".packcache")
 			
@@ -110,7 +111,8 @@ function res_load_pack()
 		// Finish cached or extracted pack
 		case "done":
 		{
-			res_load_pack_block_models()
+			if (pack_cache_loaded)
+				res_load_pack_block_models()
 			
 			res_update_colors()
 			

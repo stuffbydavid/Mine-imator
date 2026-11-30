@@ -95,7 +95,7 @@ function block_load_model_file(fn, res = null, packres = null)
 						entry = entry[?"sprite"]
 
 					if (is_string(entry))
-						texture_map[?string(i)] = block_load_model_file_texture(string_replace(entry, "minecraft:", ""), res)
+						texture_map[?string(i)] = block_load_model_file_texture(entry, res)
 				}
 			}
 			
@@ -112,8 +112,6 @@ function block_load_model_file(fn, res = null, packres = null)
 						texname = ds_map_find_value(texmap, key)
 					if (is_string(texname))
 					{
-						texname = string_replace(texname, "minecraft:", "")
-
 						// Fix snowy grass block top
 						if (res = null && name = "grass_block_snow" && key = "top")
 							texname = "block/snow"
@@ -243,6 +241,10 @@ function block_load_model_file(fn, res = null, packres = null)
 							
 							// Texture
 							face_texture[f] = curmap[?"texture"]
+							if (res = null && is_string(face_texture[f]) && string_char_at(face_texture[f], 1) != "#")
+								face_texture[f] = block_load_model_file_texture(face_texture[f], null)
+							
+							face_tint_index[f] = value_get_real(curmap[?"tintindex"], -1)
 							
 							// Rotation
 							face_rotation[f] = 0

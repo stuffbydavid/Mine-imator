@@ -4,6 +4,9 @@
 function block_load_model_file_texture(name, res)
 {
 	name = string_lower(name)
+
+	if (string_pos("minecraft:", name) = 1)
+		name = string_delete(name, 1, 10)
 	
 	if (string_pos("assets/minecraft_", name) = 1)
 		name = string_replace(name, "assets/minecraft_", "block/")

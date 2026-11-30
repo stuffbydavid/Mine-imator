@@ -128,7 +128,10 @@ void getMaterial(out float roughness, out float metallic, out float emissive, ou
 		}
 		else // Non-metallic
 		{
-			metallic = 0.0; F0 = matColor.g;
+			metallic = 0.0;
+			
+			// Use a negative F0 to distinguish zero LabPBR reflectance from the default material
+			F0 = matColor.g > 0.0 ? matColor.g : -1.0;
 			sss = (matColor.b > 0.255 ? (((matColor.b - 0.255) / 0.745) * uDefaultSubsurface) : 0.0);
 		}
 		
@@ -168,11 +171,17 @@ void getMaterial(out float roughness, out float metallic, out float emissive, ou
 // Fresnel Schlick approximation
 float fresnelSchlickRoughness(float cosTheta, float F0, float roughness)
 {
+	if (F0 < 0.0)
+		return 0.0;
+
 	return F0 + (max((1.0 - roughness), F0) - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
 }
 
 vec3 fresnelSchlick(float cosTheta, vec3 F0)
 {
+	if (F0.r < 0.0)
+		return vec3(0.0);
+
 	return F0 + (vec3(1.0) - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
 }
 
@@ -181,7 +190,7 @@ vec3 getDirectFresnel(vec3 N, vec3 L, vec3 camPos, vec3 pos, vec3 F0)
 	vec3 V = normalize(camPos - pos);
 	vec3 halfway = V + L;
 	if (dot(N, L) <= 0.0 || dot(halfway, halfway) < 0.000001)
-		return F0;
+		return max(F0, vec3(0.0));
 	
 	vec3 H = normalize(halfway);
 	return fresnelSchlick(max(dot(H, V), 0.0), F0);

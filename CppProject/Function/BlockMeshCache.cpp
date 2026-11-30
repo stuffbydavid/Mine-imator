@@ -4,19 +4,22 @@
 #include "Asset/VertexBuffer.hpp"
 #include "Compress.hpp"
 
+#include <QCryptographicHash>
 #include <QDataStream>
+#include <QtEndian>
 
 #define BLOCK_MESH_CACHE_ENABLED 1
 
 namespace CppProject
 {
-	static constexpr uchar BLOCK_MESH_CACHE_FORMAT = 8;
+	static constexpr uchar BLOCK_MESH_CACHE_FORMAT = 9;
 
-	// 2.0 mesh cache uses untransformed vertices and a 32x32 static block sheet
+	// 2.0 mesh cache uses untransformed vertices and the original block sheets
 	static constexpr uchar BLOCK_MESH_CACHE_FORMAT_LEGACY = 2;
 	static constexpr IntType BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE = 32;
+	static constexpr IntType BLOCK_MESH_CACHE_LEGACY_ANIMATED_HEIGHT = 2;
 
-	// Returns the combined block JSON hash of the active resource pack
+	// Returns the active pack's block model and texture hash
 	static quint64 BlockMeshCachePackHash()
 	{
 		IntType packId = res_eval(project_pack_res);
@@ -28,10 +31,39 @@ namespace CppProject
 			return 0;
 
 		Map* models = FindMap(pack->block_state_id_model_map);
-		if (models && models->GetSize())
-			return quint64(pack->block_json_hash);
-		
-		return 0;
+		if (!models || !models->GetSize())
+			return 0;
+
+		const quint64 jsonHash = quint64(pack->block_json_hash);
+		const Map* slotMap = FindMap(pack->block_texture_slot_map);
+		if (!slotMap || slotMap->map.isEmpty())
+			return jsonHash;
+
+		// Construct hash byte array
+		QByteArray data;
+		QDataStream out(&data, QIODevice::WriteOnly);
+		out << jsonHash;
+
+		// Create ordered map to ensure consistent hash
+		QMap<qint32, QString> texturesBySlot;
+		for (auto it = slotMap->map.constBegin(); it != slotMap->map.constEnd(); ++it)
+			texturesBySlot.insert(qint32(it.value().value.ToInt()), it.key().ToStr().QStr());
+
+		// Add texture slot depths to hash
+		for (auto it = texturesBySlot.constBegin(); it != texturesBySlot.constEnd(); ++it)
+		{
+			const qint32 index = it.key();
+			const IntType sheet = index % e_block_sheet_amount;
+			const IntType slot = index / e_block_sheet_amount;
+
+			const List* depths = FindList(pack->block_sheet_depth_list);
+			if (sheet == e_block_sheet_ANIMATED)
+				depths = FindList(pack->block_sheet_ani_depth_list);
+
+			out << it.value() << index << uchar(depths->Value(slot).ToInt());
+		}
+
+		return qFromBigEndian<quint64>(QCryptographicHash::hash(data, QCryptographicHash::Sha256).constData());
 	}
 
 	void res_save_block_cache(Scope<obj_resource> self, StringType filename)
@@ -45,7 +77,6 @@ namespace CppProject
 			return;
 
 		QByteArray assetsVersion = VarGetStr(global::_app->setting_minecraft_assets_version).QStr().toUtf8();
-		const quint64 currentPackHash = BlockMeshCachePackHash();
 		qint64 totalBytes = sizeof(uchar) + sizeof(quint16) + assetsVersion.size() + sizeof(quint64) + sizeof(qint64) * 3 + sizeof(qint32) * 3;
 
 		for (IntType s = 0; s < res->block_meshes.Size(); s++)
@@ -87,9 +118,12 @@ namespace CppProject
 		uchar format = BLOCK_MESH_CACHE_FORMAT;
 		out << format;
 
-		// Save Minecraft assets version and active pack model hash
+		// Save Minecraft assets version
 		out << (quint16)assetsVersion.size();
 		out.writeRawData(assetsVersion.constData(), assetsVersion.size());
+
+		// Save active pack model hash
+		const quint64 currentPackHash = BlockMeshCachePackHash();
 		out << currentPackHash;
 
 		// Save size
@@ -128,6 +162,7 @@ namespace CppProject
 			return;
 		}
 
+		// Asyncronous Zstd compression
 		Zstd::WriteAsync(std::move(data), filename.QStr(), "Block mesh cache", 3);
 	}
 
@@ -149,6 +184,7 @@ namespace CppProject
 		BoolType legacy = (file.peek(2) == QByteArray::fromHex("1f8b"));
 		file.close();
 
+		// Legacy mesh cache is Gzip compressed, modern uses Zstd
 		QByteArray data;
 		BoolType decompressed = (legacy ? Gzip::Decompress(filename, data) : Zstd::Decompress(filename.QStr(), data));
 		if (!decompressed)
@@ -157,6 +193,7 @@ namespace CppProject
 		tmr.Reset();
 
 		QDataStream in(&data, QIODevice::ReadOnly);
+		const quint64 currentPackHash = BlockMeshCachePackHash();
 
 		uchar format = 0;
 		in >> format;
@@ -167,7 +204,7 @@ namespace CppProject
 		if (legacy && format == BLOCK_MESH_CACHE_FORMAT_LEGACY)
 		{
 			// Reject if non-default pack is selected and source is available
-			if (hasSource && BlockMeshCachePackHash())
+			if (hasSource && currentPackHash)
 				return false;
 
 			BoolType loaded = LoadLegacyBlockCache(self, in);
@@ -196,7 +233,7 @@ namespace CppProject
 			return false;
 
 		// Reject mismatching pack hash if source is available
-		if (hasSource && packHash != BlockMeshCachePackHash())
+		if (hasSource && packHash != currentPackHash)
 			return false;
 
 		// Load size
@@ -353,9 +390,12 @@ namespace CppProject
 		if (meshCount > std::numeric_limits<int>::max())
 			return false;
 
-		VarType sheetSize = global::minecraft_block_sheet_size.Value(e_block_sheet_STATIC16);
-		const RealType staticUvScaleX = BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE / sheetSize.Value(X_).ToReal();
-		const RealType staticUvScaleY = BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE / sheetSize.Value(Y_).ToReal();
+		const VarType sheetSize = global::minecraft_block_sheet_size.Value(e_block_sheet_STATIC16);
+		const VarType animatedSize = global::minecraft_block_sheet_size.Value(e_block_sheet_ANIMATED);
+		const IntType sheetWidth = sheetSize.Value(X_).ToInt();
+		const RealType sheetHeight = sheetSize.Value(Y_).ToReal();
+		const RealType animatedUvScaleX = BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE / animatedSize.Value(X_).ToReal();
+		const RealType animatedUvScaleY = BLOCK_MESH_CACHE_LEGACY_ANIMATED_HEIGHT / animatedSize.Value(Y_).ToReal();
 		const RealType legacyBlockWidth = (RealType)sizeY * block_size_;
 
 		const IntType vbufCount = e_block_depth_amount * e_block_vbuffer_amount;
@@ -495,8 +535,18 @@ namespace CppProject
 
 					if (staticSheet)
 					{
-						vertex.u *= staticUvScaleX;
-						vertex.v *= staticUvScaleY;
+						const RealType u = old.u * BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE;
+						const RealType v = old.v * BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE;
+						const IntType col = std::floor(u);
+						const IntType row = std::floor(v);
+						const IntType slot = row * BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE + col;
+						vertex.u = (slot % sheetWidth + u - col) / sheetWidth;
+						vertex.v = (slot / sheetWidth + v - row) / sheetHeight;
+					}
+					else
+					{
+						vertex.u *= animatedUvScaleX;
+						vertex.v *= animatedUvScaleY;
 					}
 				}
 

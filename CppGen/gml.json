@@ -355,6 +355,7 @@
         "ds_list_find_index": { "return": "int", "args": [ "list", "unknown" ] },
         "ds_list_find_value": { "return": "unknown", "args": [ "list", "int" ] },
         "ds_list_insert": { "return": "void", "args": [ "list", "int", "unknown" ] },
+        "ds_list_is_map": { "return": "bool", "args": [ "list", "int" ] },
         "ds_list_mark_as_list": { "return": "list", "args": [ "list", "int" ] },
         "ds_list_mark_as_map": { "return": "anymap", "args": [ "list", "int" ] },
         "ds_list_size": { "return": "int", "args": [ "list" ] },

@@ -44,12 +44,26 @@ function block_load_variant_model(map, block, packres = null)
 	
 	model_state_obj = other
 	
-	// Create model for rendering
-	model[model_amount] = block_load_render_model(blockmodel, rot, uvlock, false, weight, null, packres = null)
-	
-	if (block.type = "leaves") // For "Opaque leaves" setting
-		model[model_amount].opaque = block_load_render_model(blockmodel, rot, uvlock, true, weight, null, packres = null)
-	
+	var fallbackcolor = undefined;
+	if (packres != null)
+		fallbackcolor = mc_assets.block_texture_color_map[?"block/" + filename_new_ext(other.name, "")]
+
+	var leaves = (block.type = "leaves");
+	if (packres != null && packres.block_model_load_list != null) // Queue model for loading
+		ds_list_add(packres.block_model_load_list, [ blockmodel, id, model_amount, rot, uvlock, weight, leaves, fallbackcolor ])
+	else
+	{
+		// Create model for rendering
+		var previewcolors, rendermodel;
+		previewcolors = (packres = null)
+		rendermodel = block_load_render_model(blockmodel, rot, uvlock, false, weight, null, previewcolors, packres, fallbackcolor)
+
+		if (leaves)
+			rendermodel.opaque = block_load_render_model(blockmodel, rot, uvlock, true, weight, null, previewcolors, packres, fallbackcolor)
+
+		model[model_amount] = rendermodel
+	}
+
 	model_amount++
 	
 	return true

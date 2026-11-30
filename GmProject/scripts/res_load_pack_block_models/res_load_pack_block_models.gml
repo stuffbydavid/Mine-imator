@@ -1,28 +1,32 @@
-/// @desc Builds block render models for blockstates and models altered by this resource pack.
+/// @desc Loads affected block variants and builds their render models after the texture sheets are ready.
 
-function res_load_pack_block_models()
+function res_load_pack_block_models(loadtextures = false)
 {
-	if (!is_cpp() || id = mc_res)
-		return 0
+	var loadmodels = (is_cpp() && id != mc_res);
+	if (loadmodels)
+		res_clear_pack_block_models()
 
-	res_clear_pack_block_models()
-	
-	if (block_json_map = null || ds_map_empty(block_json_map))
+	if (!loadmodels || block_json_map = null || ds_map_empty(block_json_map))
+	{
+		if (loadtextures)
+			res_load_pack_block_textures()
+		
 		return 0
+	}
 
 	block_json_affected = res_get_pack_blockstates()
 	block_model_file_map = ds_map_create()
-	block_state_id_model_map = ds_int_map_create()
+	block_model_load_list = ds_list_create()
 
-	var loadedblocks = 0;
+	// Retain the parsed variants until the texture sheets are ready
+	var blocks = [];
 	for (var b = 0; b < ds_list_size(mc_assets.block_list); b++)
 	{
-		var block, basefile, aliases, statefiles, defaultmodels;
+		var block, basefile, aliases, statefiles;
 		block = mc_assets.block_list[|b]
 		basefile = null
 		aliases = []
 		statefiles = null
-		defaultmodels = mc_res.block_state_id_model_map[?block.block_id]
 
 		if (block.filename != "" && ds_map_exists(block_json_affected, block_get_state_path(block.filename)))
 			basefile = block_load_state_file(block.filename, block, [], id)
@@ -69,6 +73,44 @@ function res_load_pack_block_models()
 
 		if (basefile = null && statefiles = null && array_length(aliases) = 0)
 			continue
+
+		array_add(blocks, [ block, basefile, aliases, statefiles ], false)
+	}
+
+	if (loadtextures)
+	{
+		res_load_pack_block_texture_slots(load_assets_dir)
+		res_load_pack_block_textures()
+	}
+
+	for (var i = 0; i < ds_list_size(block_model_load_list); i++)
+	{
+		var data = block_model_load_list[|i];
+		with (data[1])
+		{
+			var rendermodel = block_load_render_model(data[0], data[3], data[4], false, data[5], null, false, other.id, data[7]);
+			if (data[6])
+				rendermodel.opaque = block_load_render_model(data[0], data[3], data[4], true, data[5], null, false, other.id, data[7])
+
+			model[data[2]] = rendermodel
+		}
+	}
+	
+	ds_list_destroy(block_model_load_list)
+	block_model_load_list = null
+
+	block_state_id_model_map = ds_int_map_create()
+	
+	// Use the finished models to apply aliases and fallbacks
+	var loadedblocks = 0;
+	for (var b = 0; b < array_length(blocks); b++)
+	{
+		var block, basefile, aliases, statefiles, defaultmodels;
+		block = blocks[b][0]
+		basefile = blocks[b][1]
+		aliases = blocks[b][2]
+		statefiles = blocks[b][3]
+		defaultmodels = mc_res.block_state_id_model_map[?block.block_id]
 
 		var models, changed;
 		models = array_copy_1d(defaultmodels)

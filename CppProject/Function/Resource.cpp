@@ -17,6 +17,7 @@
 
 namespace CppProject
 {
+	// Resolve a Minecraft model reference to a path inside the asset tree
 	static QString PackModelPath(const QString& name, IntType packId, const Map* defaults = nullptr)
 	{
 		const int colon = name.indexOf(QLatin1Char(':'));
@@ -31,6 +32,7 @@ namespace CppProject
 			model.startsWith(QLatin1Char('/')))
 			return {};
 
+		// Keep model references inside their namespace
 		if (ns == QLatin1String("..") ||
 			model == QLatin1String("..") ||
 			model.startsWith(QLatin1String("../")) ||
@@ -61,11 +63,13 @@ namespace CppProject
 		return QLatin1String("assets/minecraft/models/block/") % model.toString().toLower() % QLatin1String(".json");
 	}
 
+	// Combine per-file hashes into a cache key for the pack's block JSON files
 	IntType BlockJsonHash(const Map* hashes)
 	{
 		if (!hashes || hashes->map.isEmpty())
 			return 0;
 
+		// Use path order for a stable hash regardless of file discovery order
 		QMap<QString, quint64> sorted;
 		for (auto it = hashes->map.constBegin(); it != hashes->map.constEnd(); ++it)
 			sorted.insert(it.key().ToStr().QStr(), quint64(it.value().value.ToInt()));
@@ -84,6 +88,7 @@ namespace CppProject
 		return qFromBigEndian<quint64>(hash.result().constData());
 	}
 
+	// Accept normalized JSON paths under a namespace's model or blockstate directories
 	static bool BlockJsonPathValid(const QString& path)
 	{
 		if (!path.startsWith("assets/") || !path.endsWith(".json") || QDir::cleanPath(path) != path)
@@ -128,7 +133,8 @@ namespace CppProject
 				const QString path = it.key().ToStr().QStr();
 				const QJsonObject json = QJsonDocument::fromJson(it.value().value.ToStr().ToUtf8()).object();
 
-				auto add = [&](const QString& model)
+				// Index each reference by the model it depends on
+				auto addModel = [&](const QString& model)
 				{
 					const QString modelPath = PackModelPath(model, null_, mcJsons);
 					if (!modelPath.isEmpty())
@@ -139,22 +145,23 @@ namespace CppProject
 				{
 					if (variant.isArray())
 						for (const auto& option : variant.toArray())
-							add(option.toObject().value("model").toString());
+							addModel(option.toObject().value("model").toString());
 					else
-						add(variant.toObject().value("model").toString());
+						addModel(variant.toObject().value("model").toString());
 				};
 
-				add(json.value("parent").toString());
+				addModel(json.value("parent").toString());
 
 				const QJsonObject variants = json.value("variants").toObject();
 				for (const auto& variant : variants)
 					addVariant(variant);
-				
+
 				for (const auto& part : json.value("multipart").toArray())
 					addVariant(part.toObject().value("apply"));
 			}
 		}
 
+		// Start with overrides and follow their dependents through the default assets
 		QStringList pending;
 		for (auto it = packJsons->map.constBegin(); it != packJsons->map.constEnd(); ++it)
 			pending.append(it.key().ToStr().QStr());
@@ -183,6 +190,7 @@ namespace CppProject
 
 		if (res->block_json_map != null_)
 			ds_map_destroy(res->block_json_map);
+		
 		if (res->block_json_hash_map != null_)
 			ds_map_destroy(res->block_json_hash_map);
 
@@ -199,6 +207,7 @@ namespace CppProject
 				mcHashMap = FindMap(mcRes->block_json_hash_map);
 		}
 
+		// Load block JSON files and their hashes from the extracted pack
 		const QDir assets(QDir(dir.QStr()).filePath("assets"));
 		for (const QString& ns : assets.entryList(QDir::Dirs | QDir::NoDotAndDotDot))
 		for (const QString& folder : { QString("blockstates"), QString("blockstates_added"), QString("models") })
@@ -219,8 +228,10 @@ namespace CppProject
 				QByteArray bytes = file.readAll();
 				if (bytes.startsWith("\xEF\xBB\xBF"))
 					bytes.remove(0, 3);
+				
 				bytes = bytes.trimmed();
 
+				// Skip files whose JSON matches Minecraft apart from formatting whitespace
 				IntType hash = JsonStringHash(bytes);
 				StringType relKey(key);
 				if (mcHashMap)
@@ -236,6 +247,207 @@ namespace CppProject
 		}
 
 		res->block_json_hash = BlockJsonHash(hashMap);
+
+		// Clear previous custom texture slots to rebuild from new models
+		if (res->block_texture_custom_list != null_)
+		{
+			ds_list_destroy(res->block_texture_custom_list);
+			res->block_texture_custom_list = null_;
+		}
+
+		if (res->block_texture_ani_custom_list != null_)
+		{
+			ds_list_destroy(res->block_texture_ani_custom_list);
+			res->block_texture_ani_custom_list = null_;
+		}
+
+		if (res->block_texture_slot_map != null_)
+		{
+			ds_map_destroy(res->block_texture_slot_map);
+			res->block_texture_slot_map = null_;
+		}
+	}
+
+	void res_load_pack_block_texture_slots(Scope<obj_resource> self, StringType dir)
+	{
+		obj_resource* res = self.object;
+		const List* models = FindList(res->block_model_load_list);
+		if (!models || models->vec.isEmpty())
+			return;
+
+		const QDir assets(QDir(dir.QStr()).filePath("assets"));
+
+		// Assign pack textures after the default slots in each sheet
+		const obj_minecraft_assets* mcAssets = ObjType(obj_minecraft_assets, global::mc_assets);
+		const Map* mcSlots = FindMap(mcAssets->block_texture_slot_map);
+		if (!mcSlots)
+			return;
+
+		QSet<QString> refTextures;
+
+		// Each queued variant starts with its parsed model ID
+		QSet<IntType> checkedModels;
+		for (const auto& entry : models->vec)
+		{
+			const IntType modelId = entry.value.Value(0).ToInt();
+			if (checkedModels.contains(modelId))
+				continue;
+
+			checkedModels.insert(modelId);
+
+			// Child texture keys take precedence and the first model with elements supplies the faces
+			QHash<QString, QString> textureNames;
+			const obj_block_load_model_file* elementModel = nullptr;
+			for (const auto* model = ObjTypeOpt(obj_block_load_model_file, modelId); model;
+				model = ObjTypeOpt(obj_block_load_model_file, model->parent))
+			{
+				if (!elementModel && model->element_amount > 0)
+					elementModel = model;
+
+				const Map* textures = FindMap(model->texture_map);
+				if (!textures)
+					continue;
+
+				for (auto it = textures->map.constBegin(); it != textures->map.constEnd(); ++it)
+				{
+					const QString key = it.key().ToStr().QStr();
+					if (!textureNames.contains(key))
+						textureNames.insert(key, it.value().value.ToStr().QStr());
+				}
+			}
+
+			if (!elementModel)
+				continue;
+
+			// Resolve texture references from the faces the model will render
+			for (IntType i = 0; i < elementModel->element_amount; i++)
+			{
+				const auto* element = ObjType(obj_block_load_element, elementModel->element.Value(i));
+				for (IntType face = 0; face < block_faces; face++)
+				{
+					if (!element->face_render.BoolValue(face))
+						continue;
+
+					const VarType& texture = element->face_texture.ValueRef(face);
+					if (!texture.IsString())
+						continue;
+
+					QString name = texture.Str().QStr();
+
+					// Limit reference lookups so circular texture keys terminate
+					for (int remaining = textureNames.size(); remaining > 0 && name.startsWith('#'); remaining--)
+						name = textureNames.value(name.mid(1));
+
+					if (name == "all")
+						name = textureNames.value(name);
+
+					if (!name.isEmpty() && !name.startsWith('#'))
+						refTextures.insert(name);
+				}
+			}
+		}
+
+		if (refTextures.isEmpty())
+			return;
+
+		// Slot indices follow the sorted texture names within each sheet
+		QStringList names = refTextures.values();
+		names.sort();
+
+		IntType nextSlot[e_block_sheet_amount] = {};
+		nextSlot[e_block_sheet_STATIC16] = FindList(mcAssets->block_texture_list.Value(e_block_sheet_STATIC16))->vec.size();
+		nextSlot[e_block_sheet_ANIMATED] = FindList(mcAssets->block_texture_ani_list)->vec.size();
+
+		IntType capacity[e_block_sheet_amount] = {};
+		for (IntType page : { e_block_sheet_STATIC16, e_block_sheet_ANIMATED })
+		{
+			const VarType size = global::minecraft_block_sheet_size.Value(page);
+			capacity[page] = size.Value(X_).ToInt() * size.Value(Y_).ToInt();
+		}
+
+		List* paths[e_block_sheet_amount] = {};
+		Map* slotMap = nullptr;
+		bool full = false;
+
+		for (const QString& name : names)
+		{
+			const StringType key(name);
+
+			// Reuse existing sheet slots for known texture names
+			if (mcSlots->Contains(key))
+				continue;
+
+			const int colon = name.indexOf(':');
+			const QString ns = (colon < 0) ? QStringLiteral("minecraft") : name.left(colon);
+			const QString path = name.mid(colon + 1);
+			if (ns.isEmpty() ||
+				ns == "." ||
+				ns == ".." ||
+				ns.contains('/') ||
+				ns.contains('\\') ||
+				path.isEmpty() ||
+				path.startsWith('#') ||
+				path.startsWith('/') ||
+				path.contains('\\') ||
+				path.contains(':') ||
+				QDir::cleanPath(path) != path ||
+				path == ".." ||
+				path.startsWith("../"))
+				continue;
+
+			const QString prefix = ns + "/textures/";
+			QString file = prefix + path;
+
+			// Older Minecraft packs store block textures under textures/blocks
+			if (!QFileInfo(assets.filePath(file + ".png")).isFile())
+			{
+				if (ns != "minecraft" || !path.startsWith("block/"))
+					continue;
+
+				file = prefix + "blocks/" + path.mid(6);
+				if (!QFileInfo(assets.filePath(file + ".png")).isFile())
+					continue;
+			}
+
+			// Animation metadata determines which sheet receives the texture
+			IntType page = e_block_sheet_STATIC16;
+			QFile meta(assets.filePath(file + ".png.mcmeta"));
+			if (meta.open(QIODevice::ReadOnly))
+			{
+				const QJsonObject metadata = QJsonDocument::fromJson(meta.readAll()).object();
+				if (metadata.value("animation").isObject())
+					page = e_block_sheet_ANIMATED;
+			}
+
+			if (nextSlot[page] >= capacity[page])
+			{
+				full = true;
+				continue;
+			}
+
+			if (!slotMap)
+				slotMap = new Map();
+			
+			if (!paths[page])
+				paths[page] = new List();
+
+			// Encode the sheet and slot together for the render model loader
+			const IntType index = nextSlot[page]++ * e_block_sheet_amount + page;
+			slotMap->Set(key, { index, 0 });
+			paths[page]->vec.append({ StringType("assets/" + file), 0 });
+		}
+
+		if (full)
+			WARNING("Resource pack exceeds the custom block texture sheet capacity");
+
+		if (paths[e_block_sheet_STATIC16])
+			res->block_texture_custom_list = paths[e_block_sheet_STATIC16]->id;
+		
+		if (paths[e_block_sheet_ANIMATED])
+			res->block_texture_ani_custom_list = paths[e_block_sheet_ANIMATED]->id;
+		
+		if (slotMap)
+			res->block_texture_slot_map = slotMap->id;
 	}
 
 	BoolType zip_is_resource_pack(StringType filename)

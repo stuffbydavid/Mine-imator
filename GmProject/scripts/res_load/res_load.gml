@@ -67,8 +67,10 @@ function res_load(reload = false)
 			{
 				if (block_sheet_texture[size] != null)
 					texture_free(block_sheet_texture[size])
+				
 				if (block_sheet_texture_material[size] != null)
 					texture_free(block_sheet_texture_material[size])
+				
 				if (block_sheet_texture_normal[size] != null)
 					texture_free(block_sheet_texture_normal[size])
 
@@ -82,7 +84,9 @@ function res_load(reload = false)
 				block_sheet_texture[e_block_sheet.STATIC16] = res_load_legacy_block_sheet(fn, load_format)
 				if (load_folder = save_folder)
 					filename = filename_new_ext(filename_name(fn), "_converted" + filename_ext(fn))
+				
 				texture_export(block_sheet_texture[e_block_sheet.STATIC16], save_folder + "/" + filename)
+				
 				type = e_res_type.BLOCK_SHEET
 			}
 			else
