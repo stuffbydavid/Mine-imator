@@ -450,6 +450,29 @@ namespace CppProject
 			res->block_texture_slot_map = slotMap->id;
 	}
 
+	IntType res_load_pack_model_texture(StringType filename, IntType sharedTextures)
+	{
+		Map* textures = FindMap(sharedTextures);
+		QFile file(filename.QStr());
+		QCryptographicHash hash(QCryptographicHash::Sha256);
+		if (!textures || !file.open(QIODevice::ReadOnly) || !hash.addData(&file))
+			return texture_create_square(filename);
+
+		file.close();
+
+		// Load byte-identical model textures once per pack
+		const StringType key(QString::fromLatin1(hash.result().toHex()));
+		const auto existing = textures->map.constFind(key);
+		if (existing != textures->map.constEnd())
+			return existing.value().value.ToInt();
+
+		const IntType sprite = texture_create_square(filename);
+		if (sprite_exists(sprite))
+			textures->Set(key, { sprite, 0 });
+
+		return sprite;
+	}
+
 	BoolType zip_is_resource_pack(StringType filename)
 	{
 		int err;

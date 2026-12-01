@@ -1,6 +1,7 @@
 #include "Generated/GmlFunc.hpp"
 #include "Generated/Scripts.hpp"
 
+#include "AppHandler.hpp"
 #include "Asset/DataStructure.hpp"
 #include "Asset/Object.hpp"
 #include "Asset/Sprite.hpp"
@@ -9,7 +10,10 @@
 #include <QBuffer>
 #include <QCryptographicHash>
 #include <QDataStream>
+#include <QMutex>
+#include <QQueue>
 #include <QSaveFile>
+#include <QWaitCondition>
 #include <QtGui/private/qpnghandler_p.h>
 
 namespace CppProject
@@ -20,6 +24,106 @@ namespace CppProject
 	IntType BlockJsonHash(const Map* hashes);
 	IntType JsonStringHash(const QByteArray& bytes);
 
+	struct PackCacheWrite
+	{
+		struct Image
+		{
+			int offset;
+			IntType channel;
+			QImage pixels;
+		};
+
+		QString filename;
+		QByteArray data;
+		QVector<Image> images;
+
+		BoolType Write();
+	};
+
+	class PackCacheWriter : public QThread
+	{
+	public:
+		void Enqueue(PackCacheWrite write);
+		void Finish();
+
+	private:
+		void run() override;
+
+		QMutex mutex;
+		QWaitCondition ready;
+		QQueue<PackCacheWrite> pending;
+		bool stopping = false;
+	};
+
+	static PackCacheWriter* packCacheWriter = nullptr;
+
+	// Replace any queued snapshot for the same file with the latest one
+	void PackCacheWriter::Enqueue(PackCacheWrite write)
+	{
+		QMutexLocker lock(&mutex);
+		for (PackCacheWrite& queued : pending)
+		{
+			if (queued.filename != write.filename)
+				continue;
+
+			queued = std::move(write);
+			return;
+		}
+
+		pending.enqueue(write);
+		ready.wakeOne();
+	}
+
+	// Drain queued writes before leaving the worker
+	void PackCacheWriter::Finish()
+	{
+		{
+			QMutexLocker lock(&mutex);
+			stopping = true;
+			ready.wakeOne();
+		}
+
+		wait();
+	}
+
+	// Wait for snapshots and write them one at a time
+	void PackCacheWriter::run()
+	{
+		while (true)
+		{
+			PackCacheWrite write;
+			{
+				QMutexLocker lock(&mutex);
+				while (pending.isEmpty() && !stopping)
+					ready.wait(&mutex);
+
+				if (pending.isEmpty())
+					return;
+
+				write = pending.dequeue();
+			}
+
+			const bool saved = write.Write();
+			QMetaObject::invokeMethod(App, [filename = write.filename, saved]
+			{
+				if (saved)
+					DEBUG("Pack cache saved to " + filename);
+				else
+					WARNING("Could not save pack cache to " + filename);
+			}, Qt::QueuedConnection);
+		}
+	}
+
+	// Join the writer before application teardown
+	void PackCacheFinishWrites()
+	{
+		if (!packCacheWriter)
+			return;
+
+		packCacheWriter->Finish();
+		deleteAndReset(packCacheWriter);
+	}
+
 	class PackCache
 	{
 	public:
@@ -27,7 +131,7 @@ namespace CppProject
 		~PackCache();
 
 		BoolType Load(QFile& file);
-		void Save(QSaveFile& file);
+		void Save(const QString& filename);
 
 	private:
 		struct Source
@@ -36,31 +140,44 @@ namespace CppProject
 			qint64 modified = -1;
 		};
 
+		struct CachedFrame
+		{
+			IntType id = null_;
+			QByteArray png;
+		};
+
+		struct SheetFrame
+		{
+			IntType channel;
+			IntType id = null_;
+		};
+
 		BoolType Reject(const QString& reason);
 		Source SourceInfo() const;
 		QByteArray MidataHash() const;
-		QImage SpriteImage(IntType id) const;
+		QImage SpriteImage(const Sprite* sprite);
+		void FreeCpuData();
 
 		BoolType ReadHeader(const QByteArray& midataHash, qint32& packFormat, quint8& hasMaterials, quint8& hasNormals);
-		BoolType ReadSprite(IntType& id);
+		BoolType ReadSprite(IntType& id, CachedFrame* previous = nullptr, QHash<QByteArray, IntType>* shared = nullptr);
 		BoolType ReadString(StringType& value);
 		BoolType ReadBlockJsons(Map& files, Map& hashes);
 		BoolType ReadDepthList(IntType page, List*& list);
 		BoolType ReadSpriteMap(Map*& map);
 		BoolType ReadUvMap(Map*& map);
-		BoolType ReadSheets(IntType count, ArrType& diffuse, ArrType& material, ArrType& normal);
+		BoolType ReadSheets(IntType count, ArrType& diffuse, ArrType& material, ArrType& normal, BoolType reuseFrames = false);
 		BoolType ReadSprites(IntType count, ArrType& images);
 		BoolType ReadModelTextures(QVector<ArrType>& modelSprites);
 		BoolType ReadCustomSlots(std::unique_ptr<Map>& customSlotMap);
 
 		BoolType WriteHeader(const QByteArray& midataHash);
-		BoolType WriteSprite(IntType id);
+		BoolType WriteSprite(IntType id, SheetFrame* previous = nullptr);
 		BoolType WriteString(const StringType& value);
 		BoolType WriteBlockJsons();
 		BoolType WriteDepthList(IntType page, IntType id);
 		BoolType WriteSpriteMap(IntType id);
 		BoolType WriteUvMap(IntType id);
-		BoolType WriteSheets(IntType count, const ArrType& diffuse, const ArrType& material, const ArrType& normal);
+		BoolType WriteSheets(IntType count, const ArrType& diffuse, const ArrType& material, const ArrType& normal, BoolType reuseFrames = false);
 		BoolType WriteSprites(IntType count, const ArrType& images);
 		BoolType WriteModelTextures();
 		BoolType WriteCustomSlots();
@@ -74,6 +191,8 @@ namespace CppProject
 
 		QDataStream stream;
 		QVector<Sprite*> sprites;
+		QHash<IntType, QImage> pageImages;
+		PackCacheWrite write;
 	};
 
 	// Bind the cache operation to its resource and model texture list
@@ -134,22 +253,57 @@ namespace CppProject
 	}
 
 	// Get the first sprite frame from its texture page or image
-	QImage PackCache::SpriteImage(IntType id) const
+	QImage PackCache::SpriteImage(const Sprite* sprite)
 	{
-		Sprite* sprite = FindSprite(id);
 		if (!sprite || sprite->frames.isEmpty())
 			return {};
 
 		Sprite::Frame* frame = sprite->frames[0];
 		if (frame->pageLoc)
 		{
-			if (frame->pageLoc->page)
-				return frame->pageLoc->page->image.copy(frame->pageLoc->rect);
-			else
-				return QImage();
+			if (!frame->pageLoc->page)
+				return {};
+
+			QImage& image = pageImages[sprite->id];
+			if (image.isNull())
+				image = frame->pageLoc->page->image.copy(frame->pageLoc->rect);
+
+			return image;
 		}
 
 		return frame->image;
+	}
+
+	// Keep standalone block sheets on the GPU once their cached pixels are available
+	void PackCache::FreeCpuData()
+	{
+		const ArrType* channels[] = {
+			&res->block_sheet_texture,
+			&res->block_sheet_texture_material,
+			&res->block_sheet_texture_normal
+		};
+
+		for (const ArrType* sheets : channels)
+		{
+			for (IntType sheet = 0; sheet < sheets->Size(); sheet++)
+			{
+				const VarType entry = sheets->Value(sheet);
+				const bool animated = (sheet == e_block_sheet_ANIMATED);
+				if (animated && !entry.IsArray())
+					continue;
+
+				const IntType count = animated ? entry.Arr().Size() : 1;
+				for (IntType frame = 0; frame < count; frame++)
+				{
+					Sprite* sprite = FindSprite(animated ? entry.Arr().Value(frame).ToInt() : entry.ToInt());
+					if (!sprite || sprite->frames.isEmpty() ||
+						(sprite->size.width() < TexturePage::pageSize && sprite->size.height() < TexturePage::pageSize))
+						continue;
+
+					sprite->frames[0]->freeCpuData = true;
+				}
+			}
+		}
 	}
 
 	// Validate the cache identity and read the resource pack flags
@@ -191,7 +345,7 @@ namespace CppProject
 	}
 
 	// Load a PNG record as a sprite
-	BoolType PackCache::ReadSprite(IntType& id)
+	BoolType PackCache::ReadSprite(IntType& id, CachedFrame* previous, QHash<QByteArray, IntType>* shared)
 	{
 		qint64 size = 0;
 		stream >> size;
@@ -206,6 +360,25 @@ namespace CppProject
 		if (stream.readRawData(png.data(), (int)size) != size)
 			return false;
 
+		// Reuse the sprite when the previous frame has the same encoded pixels
+		if (previous && previous->png == png)
+		{
+			id = previous->id;
+			return true;
+		}
+
+		QByteArray hash;
+		if (shared)
+		{
+			hash = QCryptographicHash::hash(png, QCryptographicHash::Sha256);
+			const auto existing = shared->constFind(hash);
+			if (existing != shared->constEnd())
+			{
+				id = existing.value();
+				return true;
+			}
+		}
+
 		QBuffer buffer(&png);
 		if (!buffer.open(QIODevice::ReadOnly))
 			return false;
@@ -219,6 +392,12 @@ namespace CppProject
 		auto sprite = new Sprite(image, {});
 		sprites.append(sprite);
 		id = sprite->id;
+
+		if (previous)
+			*previous = { id, png };
+
+		if (shared)
+			shared->insert(hash, id);
 
 		return true;
 	}
@@ -358,12 +537,19 @@ namespace CppProject
 	}
 
 	// Read diffuse, material and normal sheet images
-	BoolType PackCache::ReadSheets(IntType count, ArrType& diffuse, ArrType& material, ArrType& normal)
+	BoolType PackCache::ReadSheets(IntType count, ArrType& diffuse, ArrType& material, ArrType& normal, BoolType reuseFrames)
 	{
+		CachedFrame previous[e_texture_channel_amount];
 		for (IntType i = 0; i < count; i++)
 		{
 			IntType diffuseId = null_, materialId = null_, normalId = null_;
-			if (!ReadSprite(diffuseId) || !ReadSprite(materialId) || !ReadSprite(normalId))
+			if (!ReadSprite(diffuseId, reuseFrames ? &previous[e_texture_channel_DIFFUSE] : nullptr))
+				return false;
+
+			if (!ReadSprite(materialId, reuseFrames ? &previous[e_texture_channel_MATERIAL] : nullptr))
+				return false;
+
+			if (!ReadSprite(normalId, reuseFrames ? &previous[e_texture_channel_NORMAL] : nullptr))
 				return false;
 
 			diffuse[i] = diffuseId;
@@ -392,10 +578,13 @@ namespace CppProject
 	// Read model textures in the asset list order
 	BoolType PackCache::ReadModelTextures(QVector<ArrType>& modelSprites)
 	{
+		QHash<QByteArray, IntType> shared;
 		for (IntType i = 0; i < modelTextures->vec.size(); i++)
 		{
 			IntType diffuse = null_, material = null_, normal = null_;
-			if (!ReadSprite(diffuse) || !ReadSprite(material) || !ReadSprite(normal))
+			if (!ReadSprite(diffuse, nullptr, &shared) ||
+				!ReadSprite(material, nullptr, &shared) ||
+				!ReadSprite(normal, nullptr, &shared))
 				return false;
 
 			modelSprites.append(ArrType::From({ diffuse, material, normal }));
@@ -475,7 +664,7 @@ namespace CppProject
 			if (stream.status() != QDataStream::Ok ||
 				animatedFrames != VarGetInt(global::minecraft_block_animated_sheet_frame_count) ||
 				animatedFrames < 0 ||
-				!ReadSheets(animatedFrames, animatedDiffuse, animatedMaterial, animatedNormal))
+				!ReadSheets(animatedFrames, animatedDiffuse, animatedMaterial, animatedNormal, true))
 				break;
 
 			if (!ReadDepthList(e_block_sheet_STATIC16, staticDepth) || !ReadDepthList(e_block_sheet_ANIMATED, animatedDepth))
@@ -526,6 +715,7 @@ namespace CppProject
 			res->pack_has_normals = hasNormals != 0;
 			res->block_preview_texture = packImage;
 
+			res_clear_model_textures(res->id);
 			res->model_texture_map = diffuseMap->id;
 			res->model_texture_material_map = materialMap->id;
 			res->model_texture_normal_map = normalMap->id;
@@ -575,7 +765,10 @@ namespace CppProject
 			res->block_json_hash_map = blockJsonHashMap.release()->id;
 			res->block_texture_slot_map = customSlotMap ? customSlotMap.release()->id : null_;
 
+			FreeCpuData();
+
 			sprites.clear();
+
 			DEBUG("Pack cache loaded");
 
 			return true;
@@ -614,31 +807,34 @@ namespace CppProject
 		return stream.status() == QDataStream::Ok;
 	}
 
-	// Store a sprite as a PNG record
-	BoolType PackCache::WriteSprite(IntType id)
+	// Capture the pixels and their position in the file
+	BoolType PackCache::WriteSprite(IntType id, SheetFrame* previous)
 	{
-		QImage image = SpriteImage(id);
-		QByteArray png;
-		if (!image.isNull())
+		const IntType channel = previous ? previous->channel : -1;
+		if (previous && id != null_ && previous->id == id)
 		{
-			QBuffer buffer(&png);
-			if (!buffer.open(QIODevice::WriteOnly))
-				return false;
-
-			// Preserve QImageWriter defaults without image plugin discovery
-			QPngHandler writer;
-			writer.setDevice(&buffer);
-			writer.setOption(QImageIOHandler::Quality, -1);
-			writer.setOption(QImageIOHandler::CompressionRatio, -1);
-			if (!writer.write(image))
-				return false;
+			// A repeated frame reuses the last PNG for its channel
+			write.images.append({ write.data.size(), channel, {} });
+			return true;
 		}
 
-		stream << (qint64)png.size();
-		if (!png.isEmpty() && stream.writeRawData(png.constData(), png.size()) != png.size())
-			return false;
+		const Sprite* sprite = FindSprite(id);
+		QImage image = SpriteImage(sprite);
+		if (image.isNull())
+		{
+			// A later save must not overwrite a cache with missing GPU-only sheets
+			if (sprite && !sprite->frames.isEmpty() && sprite->frames[0]->freeCpuData)
+				return false;
 
-		return stream.status() == QDataStream::Ok;
+			stream << qint64(0);
+			return stream.status() == QDataStream::Ok;
+		}
+
+		if (previous)
+			previous->id = id;
+
+		write.images.append({ write.data.size(), channel, std::move(image) });
+		return true;
 	}
 
 	// Store short UTF-8 keys
@@ -757,11 +953,22 @@ namespace CppProject
 	}
 
 	// Write diffuse, material and normal sheet images
-	BoolType PackCache::WriteSheets(IntType count, const ArrType& diffuse, const ArrType& material, const ArrType& normal)
+	BoolType PackCache::WriteSheets(IntType count, const ArrType& diffuse, const ArrType& material, const ArrType& normal, BoolType reuseFrames)
 	{
+		SheetFrame prevDiffuse = { e_texture_channel_DIFFUSE };
+		SheetFrame prevMaterial = { e_texture_channel_MATERIAL };
+		SheetFrame prevNormal = { e_texture_channel_NORMAL };
 		for (IntType i = 0; i < count; i++)
-			if (!WriteSprite(diffuse.Value(i)) || !WriteSprite(material.Value(i)) || !WriteSprite(normal.Value(i)))
+		{
+			if (!WriteSprite(diffuse.Value(i), reuseFrames ? &prevDiffuse : nullptr))
 				return false;
+
+			if (!WriteSprite(material.Value(i), reuseFrames ? &prevMaterial : nullptr))
+				return false;
+
+			if (!WriteSprite(normal.Value(i), reuseFrames ? &prevNormal : nullptr))
+				return false;
+		}
 
 		return true;
 	}
@@ -821,17 +1028,18 @@ namespace CppProject
 		return stream.status() == QDataStream::Ok;
 	}
 
-	// Save the processed resource pack to disk
-	void PackCache::Save(QSaveFile& file)
+	// Snapshot metadata and sprite images before handing them to the worker
+	void PackCache::Save(const QString& filename)
 	{
 		QByteArray midataHash = MidataHash();
 		if (!modelTextures || midataHash.isEmpty())
 			return;
 
-		if (!file.open(QIODevice::WriteOnly))
+		QBuffer buffer(&write.data);
+		if (!buffer.open(QIODevice::WriteOnly))
 			return;
 
-		stream.setDevice(&file);
+		stream.setDevice(&buffer);
 
 		while (true)
 		{
@@ -855,7 +1063,7 @@ namespace CppProject
 			const ArrType& material = res->block_sheet_texture_material[e_block_sheet_ANIMATED].Arr();
 			const ArrType& normal = res->block_sheet_texture_normal[e_block_sheet_ANIMATED].Arr();
 			if (diffuse.Size() != animatedFrames || material.Size() != animatedFrames ||
-				normal.Size() != animatedFrames || !WriteSheets(animatedFrames, diffuse, material, normal))
+				normal.Size() != animatedFrames || !WriteSheets(animatedFrames, diffuse, material, normal, true))
 				break;
 
 			if (!WriteDepthList(e_block_sheet_STATIC16, res->block_sheet_depth_list) ||
@@ -886,22 +1094,87 @@ namespace CppProject
 			if (!WriteBlockJsons() || !WriteCustomSlots())
 				break;
 
-			if (!file.commit())
+			if (stream.status() != QDataStream::Ok)
 				break;
 
-			DEBUG("Pack cache saved to " + file.fileName());
+			stream.setDevice(nullptr);
+			buffer.close();
+			write.filename = QFileInfo(filename).absoluteFilePath();
+
+			if (!packCacheWriter)
+			{
+				packCacheWriter = new PackCacheWriter;
+				packCacheWriter->setObjectName("Pack cache writer");
+				packCacheWriter->start();
+			}
+
+			packCacheWriter->Enqueue(std::move(write));
+
+			FreeCpuData();
+
 			return;
 		}
 
-		if (file.isOpen())
-			file.cancelWriting();
+		stream.setDevice(nullptr);
+	}
+
+	// Encode the captured PNGs between metadata records and commit the completed file
+	BoolType PackCacheWrite::Write()
+	{
+		QSaveFile file(filename);
+		if (!file.open(QIODevice::WriteOnly))
+			return false;
+
+		QDataStream stream(&file);
+		QByteArray previous[e_texture_channel_amount];
+		int offset = 0;
+		for (Image& image : images)
+		{
+			const int size = image.offset - offset;
+			if (size && stream.writeRawData(data.constData() + offset, size) != size)
+				return false;
+
+			QByteArray png;
+			if (image.pixels.isNull())
+				png = previous[image.channel];
+			else
+			{
+				QBuffer buffer(&png);
+				if (!buffer.open(QIODevice::WriteOnly))
+					return false;
+
+				// Use DEFLATE level 1 for large atlases
+				QPngHandler writer;
+				writer.setDevice(&buffer);
+				if (image.pixels.sizeInBytes() >= 4 * 1024 * 1024)
+					writer.setOption(QImageIOHandler::CompressionRatio, 11);
+
+				if (!writer.write(image.pixels))
+					return false;
+
+				image.pixels = {};
+				if (image.channel >= 0)
+					previous[image.channel] = png;
+			}
+
+			stream << qint64(png.size());
+			if (stream.writeRawData(png.constData(), png.size()) != png.size())
+				return false;
+
+			offset = image.offset;
+		}
+
+		const int size = data.size() - offset;
+		if (size && stream.writeRawData(data.constData() + offset, size) != size)
+			return false;
+
+		return stream.status() == QDataStream::Ok && file.commit();
 	}
 
 	void res_save_pack_cache(Scope<obj_resource> self, StringType filename)
 	{
-		QSaveFile file(filename.QStr());
 		PackCache cache(self.object);
-		cache.Save(file);
+		cache.Save(filename.QStr());
 	}
 
 	BoolType res_load_pack_cache(Scope<obj_resource> self, StringType filename)

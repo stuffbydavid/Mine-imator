@@ -271,44 +271,9 @@ function res_load(reload = false)
 				model_block_map = null
 			}
 			
-			// Create texture map (file.png/jpg->texture)
-			if (model_texture_map != null)
-			{
-				var key = ds_map_find_first(model_texture_map);
-				while (!is_undefined(key))
-				{
-					texture_free(model_texture_map[?key])
-					key = ds_map_find_next(model_texture_map, key)
-				}
-				ds_map_destroy(model_texture_map)
-				model_texture_map = null
-			}
-			
-			if (model_texture_material_map != null)
-			{
-				var key = ds_map_find_first(model_texture_material_map);
-				while (!is_undefined(key))
-				{
-					texture_free(model_texture_material_map[?key])
-					key = ds_map_find_next(model_texture_material_map, key)
-				}
-				ds_map_destroy(model_texture_material_map)
-				model_texture_material_map = null
-			}
-			
-			if (model_texture_normal_map != null)
-			{
-				var key = ds_map_find_first(model_texture_normal_map);
-				while (!is_undefined(key))
-				{
-					if (model_texture_normal_map[?key] != null)
-						texture_free(model_texture_normal_map[?key])
-					key = ds_map_find_next(model_texture_normal_map, key)
-				}
-				ds_map_destroy(model_texture_normal_map)
-				model_texture_normal_map = null
-			}
-			
+			// Free model textures
+			res_clear_model_textures()
+
 			// Load model from .mimodel or block .json
 			if (filename_ext(fn) = ".mimodel")
 			{

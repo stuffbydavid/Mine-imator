@@ -174,15 +174,19 @@ namespace CppProject
 		if (pageLoc)
 			return pageLoc->id;
 
-		else if (!image.isNull())
+		if (!texture)
 		{
-			if (!texture)
-				texture = new Texture(image);
-			
-			return texture->GetId();
+			if (image.isNull())
+				return -1;
+
+			texture = new Texture(image);
 		}
 
-		return -1;
+		const IntType id = texture->GetId();
+		if (id > 0 && freeCpuData && !image.isNull())
+			image = QImage();
+
+		return id;
 	}
 
 	bool Sprite::Frame::MoveToTexturePage()

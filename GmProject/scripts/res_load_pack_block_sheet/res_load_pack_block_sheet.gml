@@ -22,7 +22,10 @@ function res_load_pack_block_sheet(type, suffix)
 	}
 	
 	// Load the images for each sheet in slot order
-	var anibasecount = 0;
+	var anibasecount, animate;
+	anibasecount = 0
+	animate = (type = "diffuse")
+	
 	for (var size = 0; size < e_block_sheet.amount; size++)
 	{
 		var animated, blocktexlist, customlist, basecount, count, missing;
@@ -104,6 +107,13 @@ function res_load_pack_block_sheet(type, suffix)
 
 			var tex = texture_create(fname);
 
+			// Single-frame material and normal sheets can share one texture
+			if (animated && !animate &&
+				(texture_height(tex) >= 2 * texture_width(tex) ||
+				file_exists_lib(fname + ".mcmeta") ||
+				file_exists_lib(path + ".png.mcmeta")))
+				animate = true
+
 			// Pack size is determined by the maximum width of the first 10 block textures
 			if (size = e_block_sheet.STATIC16 && t < 10)
 				blocksize = max(blocksize, texture_width(tex))
@@ -150,7 +160,8 @@ function res_load_pack_block_sheet(type, suffix)
 		basecount = ds_list_size(texturelist)
 
 		var staticblocksize = blockscale * block_size_list[size];
-		surf[size] = surface_create(minecraft_block_sheet_size[size][X] * staticblocksize, minecraft_block_sheet_size[size][Y] * staticblocksize)
+		surf[size] = surface_create_ext2(minecraft_block_sheet_size[size][X] * staticblocksize,
+			minecraft_block_sheet_size[size][Y] * staticblocksize, surface_rgba8unorm, false, false)
 		
 		draw_texture_start()
 		log("Block textures", "static " + string(block_size_list[size]) + " block surface")
@@ -235,13 +246,26 @@ function res_load_pack_block_sheet(type, suffix)
 			block_sheet_texture_material[size] = texture_surface(surf[size])
 		else if (type = "normal")
 			block_sheet_texture_normal[size] = texture_surface(surf[size])
+
+		// Keep the diffuse sheet until its alpha has been sampled
+		if (type != "diffuse" || size != e_block_sheet.STATIC16)
+		{
+			surface_free(surf[size])
+			surf[size] = null
+		}
 	}
 	
 	// Create surfaces for animated blocks
 	log("Block textures", type, "animated block surfaces")
-	anisurf = array_create(minecraft_block_animated_sheet_frame_count)
-	for (var f = 0; f < minecraft_block_animated_sheet_frame_count; f++)
-		anisurf[f] = surface_create(minecraft_block_sheet_size[e_block_sheet.ANIMATED][X] * blocksize, minecraft_block_sheet_size[e_block_sheet.ANIMATED][Y] * blocksize)
+	
+	var framecount = 1;
+	if (animate)
+		framecount = minecraft_block_animated_sheet_frame_count
+
+	anisurf = array_create(framecount)
+	for (var f = 0; f < framecount; f++)
+		anisurf[f] = surface_create_ext2(minecraft_block_sheet_size[e_block_sheet.ANIMATED][X] * blocksize,
+			minecraft_block_sheet_size[e_block_sheet.ANIMATED][Y] * blocksize, surface_rgba8unorm, false, false)
 	
 	draw_texture_start()
 	gpu_set_blendmode_ext(bm_one, bm_inv_src_alpha)
@@ -319,7 +343,7 @@ function res_load_pack_block_sheet(type, suffix)
 		// Number of loops
 		aniloops = max(1, round(minecraft_block_animated_sheet_frame_count / anilength))
 		
-		for (var f = 0; f < minecraft_block_animated_sheet_frame_count; f++)
+		for (var f = 0; f < framecount; f++)
 		{
 			var aniprogress = snap(frac(f / (minecraft_block_animated_sheet_frame_count / aniloops)), 1 / minecraft_block_animated_sheet_frame_count);
 			
@@ -556,35 +580,32 @@ function res_load_pack_block_sheet(type, suffix)
 		buffer_delete(buffer_current)
 	}
 	
-	// Store animated page frames and clean up.
+	// Store the animated frames, sharing the texture when all frames are identical
+	var frames = array_create(framecount);
+	for (var f = 0; f < framecount; f++)
+	{
+		frames[f] = texture_surface(anisurf[f])
+		surface_free(anisurf[f])
+	}
+	if (!animate)
+		frames = array_create(minecraft_block_animated_sheet_frame_count, frames[0])
+
 	if (type = "diffuse")
 	{
-		block_sheet_texture[e_block_sheet.ANIMATED] = array_create(minecraft_block_animated_sheet_frame_count)
+		block_sheet_texture[e_block_sheet.ANIMATED] = frames
 		block_sheet_animated_diffuse = true
 	}
 	else if (type = "material")
 	{
-		block_sheet_texture_material[e_block_sheet.ANIMATED] = array_create(minecraft_block_animated_sheet_frame_count)
+		block_sheet_texture_material[e_block_sheet.ANIMATED] = frames
 		block_sheet_animated_material = true
 	}
 	else if (type = "normal")
 	{
-		block_sheet_texture_normal[e_block_sheet.ANIMATED] = array_create(minecraft_block_animated_sheet_frame_count)
+		block_sheet_texture_normal[e_block_sheet.ANIMATED] = frames
 		block_sheet_animated_normal = true
 	}
 
-	for (var f = 0; f < minecraft_block_animated_sheet_frame_count; f++)
-	{
-		if (type = "diffuse")
-			block_sheet_texture[e_block_sheet.ANIMATED][f] = texture_surface(anisurf[f])
-		else if (type = "material")
-			block_sheet_texture_material[e_block_sheet.ANIMATED][f] = texture_surface(anisurf[f])
-		else if (type = "normal")
-			block_sheet_texture_normal[e_block_sheet.ANIMATED][f] = texture_surface(anisurf[f])
-		
-		surface_free(anisurf[f])
-	}
-	
 	for (var size = 0; size < e_block_sheet.amount; size++)
 	{
 		if (texlist[size] != null)
