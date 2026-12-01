@@ -1010,6 +1010,22 @@ namespace CppProject
 			samplerState[s].changed = false;
 		}
 
+		// 0: clamp, 1: repeat, 2: repeat with linear magnification, 3: repeat with linear min/mag
+		int32_t repeatModes[32];
+		if (samplersChanged || samplerUniformsChanged)
+		{
+			for (IntType s = 0; s < numSamplers; s++)
+			{
+				const SamplerState& state = samplerState[s];
+				repeatModes[s] = samplerRepeat[s];
+				if (samplerRepeat[s] && state.filter && state.currentTexId > -1)
+				{
+					BoolType mipFilter = state.mipMap && Texture::hasMipMaps.value(state.currentTexId, false);
+					repeatModes[s] = IS_OPENGL && !mipFilter ? 3 : 2;
+				}
+			}
+		}
+
 	#if OS_WINDOWS
 		if (IS_D3D11)
 		{
@@ -1020,12 +1036,12 @@ namespace CppProject
 			}
 
 			// Submit UvRects/repeat options
-			if (numSamplers > 0 && samplerUniformsChanged)
+			if (numSamplers > 0 && (samplersChanged || samplerUniformsChanged))
 			{
 				WriteUniformValue(uvRectUniform, samplerUvRect, numSamplers * sizeof(UvRect));
 
 				for (IntType i = 0; i < numSamplers; i++)
-					samplerRepeatData[i * 4] = samplerRepeat[i];
+					samplerRepeatData[i * 4] = repeatModes[i];
 				WriteUniformValue(texRepeatUniform, samplerRepeatData, samplerRepeatDataSize * sizeof(int32_t));
 			}
 
@@ -1092,10 +1108,10 @@ namespace CppProject
 			}
 
 			// Submit UvRects/repeat options
-			if (numSamplers > 0 && samplerUniformsChanged)
+			if (numSamplers > 0 && (samplersChanged || samplerUniformsChanged))
 			{
 				program->setUniformValueArray(uvRectUniform.glLocation, samplerUvRect, numSamplers);
-				program->setUniformValueArray(texRepeatUniform.glLocation, (GLint*)samplerRepeat, numSamplers);
+				program->setUniformValueArray(texRepeatUniform.glLocation, repeatModes, numSamplers);
 			}
 
 			// Submit SSBO
@@ -1271,7 +1287,8 @@ namespace CppProject
 				if (!samplerDepthUv[sampler])
 					samplerArgs += "_uUvRect[" + NumStr(sampler) + "], ";
 				
-				samplerArgs += "_uTexRepeat[" + NumStr(sampler) + "] > 0,";
+				samplerArgs += "_uTexRepeat[" + NumStr(sampler) + "]";
+				samplerArgs += samplerDepthUv[sampler] ? " > 0," : ",";
 				
 				code.replace("texture2D(" + name + ",", samplerArgs);
 			}
