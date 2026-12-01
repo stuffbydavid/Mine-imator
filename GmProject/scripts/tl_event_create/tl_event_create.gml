@@ -5,6 +5,7 @@
 /// CppGen vec transform_local_pos
 /// CppGen vec transform_local_rot
 /// CppGen vec transform_local_scale
+/// CppGen vec transform_pose_scale
 /// CppGen vec transform_part_cache_pos
 /// CppGen vec transform_part_cache_rot
 /// CppGen matrix matrix_render
@@ -240,6 +241,7 @@ function tl_event_create()
 	transform_local_pos = vec3(0)
 	transform_local_rot = vec3(0)
 	transform_local_scale = vec3(1)
+	transform_pose_scale = vec3(1)
 	transform_part_cache_valid = false
 	transform_part_cache_id = null
 	transform_part_cache_pos = vec3(0)

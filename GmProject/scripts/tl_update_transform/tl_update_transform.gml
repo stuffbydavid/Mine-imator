@@ -132,10 +132,10 @@ function tl_update_transform(usepaths, updatepose, hasik)
 		transformmatrix = matrix_multiply(part_joints_matrix[0], transformmatrix)
 	
 	// Check body part model timeline is "Inherit pose" is enabled, look at parent of root model and search for matching body parts to inherit from
-	var posebend = vec3(0);
+	var posebend = vec3(0), posetl = null, poseik = false;
+	transform_pose_scale = vec3(1)
 	if (updatepose && part_of != null && part_of.inherit_pose && part_of.parent != app)
 	{
-		var posetl = null;
 		with (part_of.parent)
 			posetl = tl_part_find(other.model_part_name)
 		
@@ -143,13 +143,16 @@ function tl_update_transform(usepaths, updatepose, hasik)
 		{
 			// Local orientation
 			transformmatrix = matrix_multiply(posetl.matrix_local, transformmatrix)
+			if (inherit_scale)
+				transform_pose_scale = posetl.transform_local_scale
 			
 			// Bend
 			for (var j = X; j <= Z; j++)
 				posebend[j] = posetl.value_inherit[e_value.BEND_ANGLE_X + j]
 			
 			// IK
-			if (array_length(posetl.part_joints_matrix) > 0 && posetl.value[e_value.IK_TARGET] != null)
+			poseik = (array_length(posetl.part_joints_matrix) > 0 && posetl.value[e_value.IK_TARGET] != null)
+			if (poseik)
 				transformmatrix = matrix_multiply(posetl.part_joints_matrix[0], transformmatrix)
 		}
 	}
@@ -158,6 +161,7 @@ function tl_update_transform(usepaths, updatepose, hasik)
 	if (scale_resize || !inherit_scale || type = e_tl_type.PARTICLE_SPAWNER)
 	{
 		// Get actual scale
+		transformsca = vec3_mul(transformsca, transform_pose_scale)
 		var tl = id;
 		while (true)
 		{
@@ -166,6 +170,7 @@ function tl_update_transform(usepaths, updatepose, hasik)
 				break
 			
 			transformsca = vec3_mul(transformsca, vec3(par.value[e_value.SCA_X], par.value[e_value.SCA_Y], par.value[e_value.SCA_Z]))
+			transformsca = vec3_mul(transformsca, par.transform_pose_scale)
 			tl = par
 		}
 		
@@ -183,6 +188,14 @@ function tl_update_transform(usepaths, updatepose, hasik)
 		if (hasik)
 			transformnoscale = matrix_multiply(part_joints_matrix[0], transformnoscale)
 		
+		// Keep pose rotation in the rebuilt basis; apply pose scale with the other local scales
+		if (posetl != null && inherit_scale)
+		{
+			transformnoscale = matrix_multiply(matrix_create(point3D(0), posetl.transform_local_rot, vec3(1)), transformnoscale)
+			if (poseik)
+				transformnoscale = matrix_multiply(posetl.part_joints_matrix[0], transformnoscale)
+		}
+
 		for (var p = 0; p < 11; p++)
 			transformmatrix[p] = transformnoscale[p]
 		
