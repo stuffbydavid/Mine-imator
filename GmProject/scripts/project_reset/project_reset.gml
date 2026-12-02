@@ -122,7 +122,7 @@ function project_reset()
 	
 	timeline_repeat = false
 	timeline_marker = 0
-	timeline_marker_previous = 0
+	timeline_marker_previous = -1
 	timeline_marker_length = 0
 	timeline_length = 0
 	timeline_zoom = 16

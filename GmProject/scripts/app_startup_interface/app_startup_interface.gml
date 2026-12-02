@@ -44,7 +44,7 @@ function app_startup_interface()
 	}
 	
 	// Shortcut to a debugging project
-	else if (debug_mode)
+	else if (debug_mode && false)
 	{
 		popup_newproject_clear()
 		
@@ -88,11 +88,10 @@ function app_startup_interface()
 			show_message(text_get("upgrade/expired_key"))
 			popup_show(popup_upgrade)
 		}
-		
-		// First start
-		else if (!file_exists_lib(settings_file))
+		else if (!file_exists_lib(settings_file)) // First start
 			popup_show(popup_welcome)
-		
+		else if (!setting_home_screen_fullscreen)
+			popup_show(popup_startup)
 	}
 	
 	window_main_restore(setting_main_window_rect, setting_main_window_maximized)

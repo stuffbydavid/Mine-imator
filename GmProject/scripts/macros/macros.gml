@@ -58,6 +58,7 @@ function macros()
 	#macro mc_loops_directory				mc_character_directory + "loops/"
 	
 	#macro mc_pack_image_file				"pack.png"
+	#macro mc_banner_image_file				"mi_banner.png"
 	#macro mc_grass_image_file				mc_textures_directory + "colormap/grass.png"
 	#macro mc_foliage_image_file			mc_textures_directory + "colormap/foliage.png"
 	#macro mc_dry_foliage_image_file		mc_textures_directory + "colormap/dry_foliage.png"

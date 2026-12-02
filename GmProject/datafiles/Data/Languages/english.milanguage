@@ -300,6 +300,8 @@
 		"version": "v %1",
 		"new_project": "New project",
 		"browse": "Browse...",
+		"upgrade": "Upgrade",
+		"tutorials": "Tutorials",
 		"recent_projects": "Recent projects",
 		"loading_assets": "Preparing %1 assets... %2%",
 		"splash_author": "Art by %1",
@@ -5402,6 +5404,11 @@
 		"compact": "Compact panels",
 		"compact_timeline": "Compact timeline list",
 		"reduced_motion": "Reduced motion",
+		"home_screen": "Home screen",
+		"home_screen/": {
+			"popup": "Popup",
+			"fullscreen": "Fullscreen"
+		},
 		"timeline": "TIMELINE",
 		"timeline/": {
 			"auto_scroll": "Auto-scroll when playing animation",

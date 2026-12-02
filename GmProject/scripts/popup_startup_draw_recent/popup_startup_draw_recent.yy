@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"popup_startup_draw_recent",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"popup_startup_draw_recent",
+  "parent":{
+    "name":"Startup",
+    "path":"folders/Scripts/App/Interface/Popups/Startup.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
