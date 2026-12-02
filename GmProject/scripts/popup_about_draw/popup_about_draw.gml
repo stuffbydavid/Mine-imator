@@ -118,6 +118,7 @@ function popup_about_draw()
 		"Swooplezz",
 		"UpgradedMoon",
 		"Vash",
+		"YogaindoCR",
 		"__Mine__"
 	];
 	
