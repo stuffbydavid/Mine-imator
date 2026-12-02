@@ -51,27 +51,23 @@ function view_click(view, cam, ctrl = false)
 				if (!partselected)
 					tl = root
 			}
-			else if (tl.type = e_tl_type.BLOCK && !tl.animated)
+			else if (tl.type = e_tl_type.BLOCK)
 			{
-				// Prefer the structure until one of its blocks is selected
-				var structure, blockselected;
-				structure = tl.parent
+				// Prefer the structure until it or one of its blocks is selected
+				var structure = tl.parent;
 				while (structure != null && structure != app && !type_is_structure(structure.type))
 					structure = structure.parent
 
-				if (structure != null && structure != app)
+				if (structure != null && structure != app && !structure.lock && !structure.selected)
 				{
-					blockselected = structure.selected
-					if (!blockselected)
+					var blockselected = false;
+					for (var s = 0; s < ds_list_size(structure.tree_list); s++)
 					{
-						for (var s = 0; s < ds_list_size(structure.tree_list); s++)
+						var sibling = structure.tree_list[|s];
+						if (sibling.type = e_tl_type.BLOCK && sibling.selected)
 						{
-							var sibling = structure.tree_list[|s];
-							if (sibling.type = e_tl_type.BLOCK && sibling.selected)
-							{
-								blockselected = true
-								break
-							}
+							blockselected = true
+							break
 						}
 					}
 

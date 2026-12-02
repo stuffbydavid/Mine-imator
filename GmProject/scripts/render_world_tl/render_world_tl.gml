@@ -28,7 +28,7 @@ function render_world_tl()
 	// Click mode
 	if (render_mode = e_render_mode.CLICK)
 	{
-		if (selected || lock || !tl_update_list_filter(id))
+		if (selected || lock || placed || parent_is_placed)
 			return 0
 		
 		render_set_uniform_color(e_uniform.REPLACE_COLOR, id, 1)

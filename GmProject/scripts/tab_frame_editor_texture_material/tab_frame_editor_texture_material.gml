@@ -28,7 +28,8 @@ function tab_frame_editor_texture_material()
 					tex = temp_get_model_tex_material_preview(texobj, modelfile)
 				}
 				
-				if (tex = null || texobj = mc_res || texobj = null)
+				if (tex = null || texobj = mc_res || texobj = null ||
+					(texobj.type = e_res_type.PACK && !texobj.pack_has_materials))
 					sliders = true
 				
 				break
@@ -49,8 +50,9 @@ function tab_frame_editor_texture_material()
 				
 				tex = texobj.block_preview_texture
 				
-				if (texobj = mc_res)
-					sliders = true
+				var blockmatres = res_eval(tl_edit.render_res_material);
+				sliders = (blockmatres.material_format = e_material.FORMAT_NONE ||
+					(blockmatres.type = e_res_type.PACK && !blockmatres.pack_has_materials))
 				
 				break
 			}
@@ -70,8 +72,13 @@ function tab_frame_editor_texture_material()
 				if (tex = null)
 					tex = texobj.texture
 				
-				if (texobj = mc_res)
-					sliders = true
+				var itemmatres, itemsheet;
+				itemmatres = res_eval(tl_edit.item_material_res)
+				itemsheet = (tl_edit.item_vbuffer = null ? tl_edit.temp.item_sheet : tl_edit.item_sheet)
+				if (itemmatres.type = e_res_type.PACK)
+					sliders = (!itemmatres.pack_has_materials || itemmatres.item_sheet_texture_material[itemsheet] = null)
+				else
+					sliders = (itemmatres.item_sheet_texture_material[itemsheet] = null && itemmatres.texture = null)
 				
 				break
 			}
@@ -144,11 +151,6 @@ function tab_frame_editor_texture_material()
 		// Metallic
 		tab_control_meter()
 		draw_meter("frame_editor/metallic", dx, dy, dw, round(tl_edit.value[e_value.METALLIC] * 100), 0, 100, 0, 1, tab.material.tbx_metallic, action_tl_frame_metallic)
-		tab_next()
-		
-		// Emissive
-		tab_control_dragger()
-		draw_dragger("frame_editor/emissive", dx, dy, dragger_width, round(tl_edit.value[e_value.EMISSIVE] * 100), .1, 0, no_limit, 0, 1, tab.material.tbx_emissive, action_tl_frame_emissive)
 		tab_next()
 	}
 }

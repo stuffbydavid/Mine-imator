@@ -42,9 +42,7 @@ function draw_button_icon(name, xx, yy, wid, hei, value, icon, script = null, di
 	draw_box_hover(xx, yy, wid, hei, microani_arr[e_microani.PRESS])
 	
 	// Background
-	var onbackcolor, onbackalpha, oniconcolor, oniconalpha, offbackcolor, offbackalpha, officoncolor, officonalpha, dropdown;
-	dropdown = (icon = icons.CHEVRON_DOWN_TINY)
-	
+	var onbackcolor, onbackalpha, offbackcolor, offbackalpha;
 	offbackcolor = c_overlay
 	offbackcolor = merge_color(offbackcolor, c_accent_overlay, microani_arr[e_microani.PRESS])
 	offbackalpha = lerp(0, a_overlay, microani_arr[e_microani.HOVER])
@@ -59,22 +57,34 @@ function draw_button_icon(name, xx, yy, wid, hei, value, icon, script = null, di
 	onbackalpha = lerp(offbackalpha, onbackalpha, microani_arr[e_microani.ACTIVE] * !animated)
 	onbackalpha = lerp(onbackalpha, 0, microani_arr[e_microani.DISABLED])
 	
-	officoncolor = merge_color(dropdown ? c_text_tertiary : c_text_secondary, c_text_main, microani_arr[e_microani.HOVER])
-	officoncolor = merge_color(officoncolor, c_accent, microani_arr[e_microani.PRESS])
-	officonalpha = lerp(dropdown ? a_text_tertiary : a_text_secondary, a_text_main, microani_arr[e_microani.HOVER])
-	officonalpha = lerp(officonalpha, 1, microani_arr[e_microani.PRESS])
-	
-	oniconcolor = merge_color(c_accent, c_accent_hover, microani_arr[e_microani.HOVER])
-	oniconcolor = merge_color(oniconcolor, c_accent_pressed, microani_arr[e_microani.PRESS])
-	oniconalpha = merge_color(a_accent, a_accent_hover, microani_arr[e_microani.HOVER])
-	oniconalpha = merge_color(oniconalpha, a_accent_pressed, microani_arr[e_microani.PRESS])
-	
-	oniconcolor = merge_color(officoncolor, oniconcolor, microani_arr[e_microani.ACTIVE] * !animated)
-	oniconalpha = lerp(officonalpha, oniconalpha, microani_arr[e_microani.ACTIVE] * !animated)
-	
+	var oniconcolor, oniconalpha;
 	var disabledbuttonalpha = 0.5;
-	oniconcolor = merge_color(oniconcolor, c_text_tertiary, microani_arr[e_microani.DISABLED])
-	oniconalpha = lerp(oniconalpha, a_text_tertiary * disabledbuttonalpha, microani_arr[e_microani.DISABLED])
+	if (app.button_icon_bright)
+	{
+		oniconcolor = merge_color(theme_darker.text_secondary, theme_darker.text_main, microani_arr[e_microani.HOVER])
+		oniconcolor = merge_color(oniconcolor, theme_darker.text_tertiary, microani_arr[e_microani.DISABLED])
+		oniconalpha = lerp(a_text_secondary, a_text_main, microani_arr[e_microani.HOVER])
+		oniconalpha = lerp(oniconalpha, a_text_tertiary, microani_arr[e_microani.DISABLED])
+	}
+	else
+	{
+		var officoncolor, officonalpha, dropdown;
+		dropdown = (icon = icons.CHEVRON_DOWN_TINY)
+		officoncolor = merge_color(dropdown ? c_text_tertiary : c_text_secondary, c_text_main, microani_arr[e_microani.HOVER])
+		officoncolor = merge_color(officoncolor, c_accent, microani_arr[e_microani.PRESS])
+		officonalpha = lerp(dropdown ? a_text_tertiary : a_text_secondary, a_text_main, microani_arr[e_microani.HOVER])
+		officonalpha = lerp(officonalpha, 1, microani_arr[e_microani.PRESS])
+
+		oniconcolor = merge_color(c_accent, c_accent_hover, microani_arr[e_microani.HOVER])
+		oniconcolor = merge_color(oniconcolor, c_accent_pressed, microani_arr[e_microani.PRESS])
+		oniconalpha = merge_color(a_accent, a_accent_hover, microani_arr[e_microani.HOVER])
+		oniconalpha = merge_color(oniconalpha, a_accent_pressed, microani_arr[e_microani.PRESS])
+
+		oniconcolor = merge_color(officoncolor, oniconcolor, microani_arr[e_microani.ACTIVE] * !animated)
+		oniconalpha = lerp(officonalpha, oniconalpha, microani_arr[e_microani.ACTIVE] * !animated)
+		oniconcolor = merge_color(oniconcolor, c_text_tertiary, microani_arr[e_microani.DISABLED])
+		oniconalpha = lerp(oniconalpha, a_text_tertiary * disabledbuttonalpha, microani_arr[e_microani.DISABLED])
+	}
 	
 	draw_box(xx, yy, wid, hei, false, onbackcolor, onbackalpha)
 	

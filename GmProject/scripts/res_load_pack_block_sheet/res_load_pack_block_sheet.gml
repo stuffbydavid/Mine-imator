@@ -272,18 +272,21 @@ function res_load_pack_block_sheet(type, suffix)
 	log("Block textures", type, "animated frames")
 	for (var t = 0; t < ds_list_size(texanilist); t++)
 	{
-		var tex, dx, dy;
+		var tex, dx, dy, aniname;
 		tex = texanilist[|t]
 		dx = (t mod minecraft_block_sheet_size[e_block_sheet.ANIMATED][X]) * blocksize
 		dy = (t div minecraft_block_sheet_size[e_block_sheet.ANIMATED][X]) * blocksize
+		aniname = ""
+		if (t < anibasecount)
+			aniname = mc_assets.block_texture_ani_list[|t]
 		
 		// Read animation data if available
 		var framefade, frametime, framelist, opaque;
-		var fname, map, texwid, images, aniframes, anilength, aniloops;
+		var fname, map, framesize, samplesize, images, aniframes, anilength, aniloops;
 		framefade = false
 		frametime = 1
 		framelist = null
-		opaque = (t < anibasecount && string_contains(mc_assets.block_texture_ani_list[|t], " opaque"))
+		opaque = string_contains(aniname, " opaque")
 		map = null
 		
 		// Load JSON
@@ -317,15 +320,20 @@ function res_load_pack_block_sheet(type, suffix)
 		// Images in the texture
 		if (tex != null)
 		{
-			texwid = texture_width(tex)
-			images = max(1, floor(texture_height(tex) / texwid))
+			framesize = texture_width(tex)
+			images = max(1, floor(texture_height(tex) / framesize))
 		}
 		else
 		{
-			texwid = blocksize
+			framesize = blocksize
 			images = 1
 		}
 		
+		// Flowing liquids use one quadrant of each frame
+		samplesize = framesize
+		if (aniname = "block/water_flow" || aniname = "block/lava_flow")
+			samplesize *= 0.5
+
 		// Total animation time (in frames)
 		if (framelist != null)
 			aniframes = ds_list_size(framelist)
@@ -360,10 +368,10 @@ function res_load_pack_block_sheet(type, suffix)
 					nextimage = floor(image) + 1
 					if (framelist != null)
 					{
-						var frame, framenext, framecount, framepos, nextpos;
-						framecount = ds_list_size(framelist)
-						framepos = floor(image) mod framecount
-						nextpos = nextimage mod framecount
+						var frame, framenext, framelistcount, framepos, nextpos;
+						framelistcount = ds_list_size(framelist)
+						framepos = floor(image) mod framelistcount
+						nextpos = nextimage mod framelistcount
 						frame = framelist[|framepos]
 						framenext = framelist[|nextpos]
 						
@@ -389,13 +397,13 @@ function res_load_pack_block_sheet(type, suffix)
 					//else if (type = "normal")
 					//	draw_box(dx, dy, blocksize, blocksize, false, c_normal, 1)
 					
-					var scale = blocksize / texwid;
-					draw_texture_part(tex, dx, dy, 0, floor(image) * texwid, texwid, texwid, scale, scale)
+					var scale = blocksize / samplesize;
+					draw_texture_part(tex, dx, dy, 0, floor(image) * framesize, samplesize, samplesize, scale, scale)
 					
 					if (opaque)
 					{
 						gpu_set_blendmode_ext_sepalpha(bm_src_color, bm_one, bm_one, bm_one)
-						draw_texture_part(tex, dx, dy, 0, floor(image) * texwid, texwid, texwid, scale, scale, c_black, 1)
+						draw_texture_part(tex, dx, dy, 0, floor(image) * framesize, samplesize, samplesize, scale, scale, c_black, 1)
 						gpu_set_blendmode_ext(bm_one, bm_inv_src_alpha)
 					}
 					
@@ -403,7 +411,7 @@ function res_load_pack_block_sheet(type, suffix)
 					if (framefade)
 					{
 						gpu_set_blendmode_ext_sepalpha(bm_src_alpha, bm_inv_src_alpha, bm_one, bm_inv_src_alpha) // Windows only
-						draw_texture_part(tex, dx, dy, 0, nextimage * texwid, texwid, texwid, scale, scale, c_white, frac(image))
+						draw_texture_part(tex, dx, dy, 0, nextimage * framesize, samplesize, samplesize, scale, scale, c_white, frac(image))
 						gpu_set_blendmode_ext(bm_one, bm_inv_src_alpha)
 					}
 				}

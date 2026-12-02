@@ -239,6 +239,7 @@ function view_build_hotbar_draw(view)
 	icony = yy + 4
 	prevmouseon = content_mouseon
 	content_mouseon = (view.hotbar_mouseon && !build_drag_active)
+	button_icon_bright = true
 	
 	tip_set_keybind(keybind_new(vk_up))
 	if (draw_button_icon("hotbar/previous", iconx, icony, 24, 24, false, icons.CHEVRON_UP, null, false, "tooltip/hotbar/previous_hotbar"))
@@ -270,6 +271,7 @@ function view_build_hotbar_draw(view)
 	}
 
 	content_mouseon = prevmouseon
+	button_icon_bright = false
 
 	// Show occupied slot names above the entire hotbar
 	if (!build_drag_active && hoverslot >= first && hoverslot < last && blocks[hoverslot][0] != null)

@@ -132,13 +132,6 @@ function render_world_block_meshes(obj, resdif, resnorm, resmat, meshoffset = 0,
 
 							if (hasnorm && resnorm.block_sheet_animated_normal)
 								texnorm = resnorm.block_sheet_texture_normal[e_block_sheet.ANIMATED][frame]
-
-							if (!hasmat || !resmat.block_sheet_animated_material)
-							{
-								roughness = 1
-								metallic = 0
-								emissive = 0
-							}
 						}
 						else
 						{
