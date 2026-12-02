@@ -4,7 +4,7 @@ function app_startup_interface_popups()
 	popup_welcome = new_popup("welcome", popup_welcome_draw, 420, 159, true, false, false, false)
 	
 	// Startup
-	popup_startup = new_popup("startup", popup_startup_draw, 760, 488, true, true, false, false)
+	popup_startup = new_popup("startup", popup_startup_draw, 760, 548, true, true, false, false)
 	with (popup_startup)
 	{
 		banner = null
@@ -14,6 +14,11 @@ function app_startup_interface_popups()
 		recent_scrollbar = new_obj(obj_scrollbar)
 	}
 
+	// Recent projects
+	popup_recent = new_popup("recent", popup_recent_draw, 640, null, true)
+	with (popup_recent)
+		recent_scrollbar = new_obj(obj_scrollbar)
+	
 	// About
 	popup_about = new_popup("about", popup_about_draw, 542, 480, true, true, true, true)
 	

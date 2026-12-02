@@ -2,21 +2,28 @@
 /// @arg y
 /// @arg width
 /// @arg height
-/// @desc Draws the recent projects list in the startup popup.
+/// @arg scrollbar
+/// @desc Draws a scrollable list of recent projects.
 
-function popup_startup_draw_recent(xx, yy, wid, hei)
+function draw_recent_list(xx, yy, wid, hei, sb)
 {
-	var itemheight, padding, thumbwidth, thumbheight, sb;
+	var itemheight, padding, thumbwidth, thumbheight;
 	itemheight = 72
 	padding = 8
 	thumbwidth = 128
 	thumbheight = 56
-	sb = popup_startup.recent_scrollbar
 	
-	// No recent projects
+	if (recent_list_update)
+	{
+		recent_update()
+		recent_save()
+		recent_list_update = false
+	}
+	
+	// No recent or searched projects
 	if (recent_list_amount_display = 0)
 	{
-		draw_label(text_get("recent/none"), floor(xx + wid / 2), floor(yy + hei / 2), fa_center, fa_middle, c_text_secondary, a_text_secondary, font_body_big)
+		draw_label(text_get(recent_list_amount = 0 ? "recent/none" : "recent/search_none"), floor(xx + wid / 2), floor(yy + hei / 2), fa_center, fa_middle, c_text_secondary, a_text_secondary, font_body_big)
 		return 0
 	}
 	
@@ -60,7 +67,7 @@ function popup_startup_draw_recent(xx, yy, wid, hei)
 		removey = itemy + (itemheight - 24) / 2
 		mouseon = hover && !app_mouse_box(removex, removey, 24, 24)
 		
-		microani_set("startup_recent" + string(item), null, hover, mouseon && mouse_left, false)
+		microani_set("recent_list" + string(sb) + "_" + string(item), null, hover, mouseon && mouse_left, false)
 		draw_box(xx, visy, wid, vish, false, c_overlay, a_overlay * microani_arr[e_microani.HOVER])
 		draw_box_hover(xx, visy, wid, vish, microani_arr[e_microani.HOVER])
 		draw_box(xx, visy, wid, vish, false, c_accent_overlay, a_accent_overlay * microani_arr[e_microani.PRESS])
@@ -98,7 +105,7 @@ function popup_startup_draw_recent(xx, yy, wid, hei)
 		// Remove
 		if (hover && removey >= yy)
 		{
-			if (draw_button_icon("startup_recent/remove" + string(item), removex, removey, 24, 24, false, icons.DELETE, null, false, "tooltip/remove"))
+			if (draw_button_icon("recent_list/remove" + string(sb) + "_" + string(item), removex, removey, 24, 24, false, icons.DELETE, null, false, "tooltip/remove"))
 				action_recent_remove(item)
 		}
 		
@@ -108,24 +115,23 @@ function popup_startup_draw_recent(xx, yy, wid, hei)
 			
 			if (mouse_left_released)
 			{
-				if (file_exists_lib(item.filename))
+				// Asks to save changes first, if a project is open
+				if (action_toolbar_open(item.filename))
 				{
-					project_load(item.filename)
 					window_state = ""
 					popup_close()
-					
 					return 0
 				}
-				else
-					error("error/open_project_exists")
 			}
 		}
 	}
 	
-	if (recent_list_update)
-	{
-		recent_update()
-		recent_save()
-		recent_list_update = false
 	}
+	var gradalpha, scrollleft;
+	gradalpha = .25 * percent(sb.value, 0, 25)
+	draw_gradient(xx, yy, wid, 16, c_black, gradalpha, gradalpha, 0, 0)
+	
+	scrollleft = max(0, recent_list_amount_display * itemheight - hei - sb.value)
+	gradalpha = .25 * percent(scrollleft, 0, 25)
+	draw_gradient(xx, yy + hei - 16, wid, 16, c_black, 0, 0, gradalpha, gradalpha)
 }

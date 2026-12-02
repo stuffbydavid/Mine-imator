@@ -238,8 +238,7 @@ function list_init_context_menu(name)
 		{
 			list_item_add(text_get("toolbar/file/new"), undefined, text_control_name(keybinds[e_keybind.PROJECT_NEW].keybind), null, icons.FILE, null, action_toolbar_new)
 			list_item_add(text_get("toolbar/file/open"), undefined, text_control_name(keybinds[e_keybind.PROJECT_OPEN].keybind), null, icons.FOLDER, null, action_toolbar_open)
-			list_item_add(text_get("toolbar/file/recent"), undefined, "", null, icons.FOLDER_RECENTS, icons.CHEVRON_RIGHT_TINY, null)
-			list_item_last.context_menu_name = "toolbar/file/recent"
+			list_item_add(text_get("toolbar/file/recent"), undefined, "", null, icons.FOLDER_RECENTS, null, action_toolbar_open_recent)
 			
 			list_item_add(text_get("toolbar/file/last_backup"), undefined, "", null, icons.RECENTS, null, action_toolbar_open_last_backup)
 			list_item_last.disabled = !file_exists(project_folder + "/" + filename_name(project_folder) + ".backup1")
@@ -251,17 +250,6 @@ function list_init_context_menu(name)
 			{
 				list_item_add(text_get("toolbar/file/import"), undefined, text_control_name(keybinds[e_keybind.IMPORT_ASSET].keybind), null, icons.ASSET_IMPORT, null, action_toolbar_import_asset, true)
 				list_item_add(text_get("toolbar/file/world_import"), undefined, "", null, icons.SCENERY, null, world_import_begin, false)
-			}
-			
-			break
-		}
-		
-		case "toolbar/file/recent":
-		{
-			for (var i = 0; i < min(ds_list_size(recent_list), 10); i++)
-			{
-				var recent = recent_list[|i];
-				list_item_add(recent.name, recent.filename, "", null, null, null, action_toolbar_open)
 			}
 			
 			break

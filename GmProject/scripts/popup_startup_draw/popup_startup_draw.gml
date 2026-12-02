@@ -3,7 +3,7 @@ function popup_startup_draw()
 	var bannerheight, panelwidth, panelheight, buttonwidth, buttonx;
 	bannerheight = 200
 	panelwidth = 240
-	panelheight = 288
+	panelheight = 348
 	buttonwidth = panelwidth - (36 * 2)
 	buttonx = dx + 36
 	
@@ -19,8 +19,37 @@ function popup_startup_draw()
 	gpu_set_tex_filter(false)
 	
 	// Recent projects
-	draw_box(dx + panelwidth, dy + bannerheight, dw - panelwidth, panelheight, false, c_level_middle, 1)
-	popup_startup_draw_recent(dx + panelwidth, dy + bannerheight, dw - panelwidth, panelheight)
+	var listx, listy, listwidth, listheight;
+	listx = dx + panelwidth
+	listy = dy + bannerheight + 12
+	listwidth = dw - panelwidth - 12
+	listheight = panelheight - 24
+	
+	if (recent_list_amount > 0)
+	{
+		var sortwid;
+		draw_textfield("startup/search", listx, listy, 200, 24, tbx_recent_search, action_recent_search, text_get("recent/search_caption"), "none")
+		
+		draw_set_font(font_button)
+		sortwid = string_width(text_get("startup/sort_by")) + button_icon_padding
+		
+		if (draw_button_label("startup/sort_by", listx + listwidth - sortwid, listy - 4, null, icons.SORT_DOWN, e_button.TERTIARY))
+		{
+			menu_settings_set(listx + listwidth - sortwid, listy - 4, "startup/sort_by", 32)
+			settings_menu_script = null
+		}
+		
+		if (settings_menu_name = "startup/sort_by" && settings_menu_ani_type != "hide")
+			current_microani.active.value = true
+		
+		listy += 24 + 12
+		listheight -= 24 + 12
+	}
+	
+	// List box
+	draw_box(listx, listy, listwidth, listheight, false, c_level_middle, 1)
+	draw_recent_list(listx, listy, listwidth, listheight, popup_startup.recent_scrollbar)
+	draw_outline(listx, listy, listwidth, listheight, 1, c_border, a_border, true)
 	
 	// Buttons
 	dy += bannerheight + 36
