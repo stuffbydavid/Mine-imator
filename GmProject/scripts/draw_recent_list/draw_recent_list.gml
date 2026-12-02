@@ -13,6 +13,7 @@ function draw_recent_list(xx, yy, wid, hei, sb)
 	thumbwidth = 128
 	thumbheight = 56
 	
+	// Apply search, sorting or removal
 	if (recent_list_update)
 	{
 		recent_update()
@@ -103,10 +104,16 @@ function draw_recent_list(xx, yy, wid, hei, sb)
 		clip_begin(content_x, content_y, content_width, content_height)
 		
 		// Remove
-		if (hover && removey >= yy)
+		if (hover)
 		{
+			clip_end()
+			clip_begin(xx, yy, wid, hei)
+			
 			if (draw_button_icon("recent_list/remove" + string(sb) + "_" + string(item), removex, removey, 24, 24, false, icons.DELETE, null, false, "tooltip/remove"))
 				action_recent_remove(item)
+			
+			clip_end()
+			clip_begin(content_x, content_y, content_width, content_height)
 		}
 		
 		if (mouseon)
@@ -125,13 +132,4 @@ function draw_recent_list(xx, yy, wid, hei, sb)
 			}
 		}
 	}
-	
-	}
-	var gradalpha, scrollleft;
-	gradalpha = .25 * percent(sb.value, 0, 25)
-	draw_gradient(xx, yy, wid, 16, c_black, gradalpha, gradalpha, 0, 0)
-	
-	scrollleft = max(0, recent_list_amount_display * itemheight - hei - sb.value)
-	gradalpha = .25 * percent(scrollleft, 0, 25)
-	draw_gradient(xx, yy + hei - 16, wid, 16, c_black, 0, 0, gradalpha, gradalpha)
 }
