@@ -105,9 +105,10 @@ function block_set_door()
 	block_state_id_current = block_set_state_id_value(block_current, block_state_id_current, "location", "north_west")
 	block_state_id_current = block_set_state_id_value(block_current, block_state_id_current, "direction", "north")
 
-	var bottommodel, topmodel;
-	bottommodel = block_current.state_id_model_obj[block_state_id_current]
-	topmodel = block_current.state_id_model_obj[block_set_state_id_value(block_current, block_state_id_current, "half", "upper")]
+	var statemodels, bottommodel, topmodel;
+	statemodels = block_get_state_models(block_current)
+	bottommodel = statemodels[block_state_id_current]
+	topmodel = statemodels[block_set_state_id_value(block_current, block_state_id_current, "half", "upper")]
 	if (is_undefined(bottommodel) || is_undefined(topmodel))
 		return null
 	

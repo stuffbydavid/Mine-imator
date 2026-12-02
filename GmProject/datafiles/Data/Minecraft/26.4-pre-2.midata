@@ -11019,7 +11019,7 @@
 		"entity/mineimator/cape_yearn",
 		"entity/mineimator/cape_zombie_horse"
 	],
-	"block_sheet_size": [ 32, 48 ],
+	"block_sheet_size": [ 48, 48 ],
 	"block_textures": [
 		"block/stone",
 		"block/grass_block_top",
@@ -12301,7 +12301,7 @@
 		"entity/cushion/red_cushion",
 		"entity/cushion/black_cushion"
 	],
-	"block_animated_sheet_size": [ 32, 2, 64 ],
+	"block_animated_sheet_size": [ 32, 4, 64 ],
 	"block_textures_animated": [
 		"block/water_still",
 		"block/water_flow",

@@ -1,4 +1,4 @@
-/// @desc Clears and fills the given map with vbuffers for the 3D shapes, bent by a rotation vector.
+/// @desc Clears and fills the given map with vertex buffers for the 3D shapes, bent by a rotation vector.
 /// @arg part
 /// @arg vertexbuffermap
 /// @arg alphamap

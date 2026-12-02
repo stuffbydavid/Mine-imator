@@ -15,7 +15,6 @@ namespace CppProject
 	QHash<StringType, obj_block*> Builder::mcBlockIdObjMap, Builder::filteredMcBlockIdObjMap;
 	QHash<StringType, ArrType> Builder::mcBlockIdStateVarsMap;
 	Heap<obj_block*> Builder::blocks;
-	Heap<obj_block_render_model*> Builder::renderModels;
 	obj_block* Builder::filteredMcLegacyBlockIdObj[256][16];
 
 	void builder_create_buffers(Scope<obj_builder> self)
@@ -514,10 +513,10 @@ namespace CppProject
 	IntType builder_get_render_model(Scope<obj_builder_thread> self, IntType x, IntType y, IntType z)
 	{
 		IntType index = builder_get_render_model_index(self, x, y, z);
-		if (index <= 0 || index >= Builder::renderModels.Size() || !Builder::renderModels[index])
+		if (index <= 0 || index >= global::block_rendermodels.Size())
 			return null_;
 
-		return Builder::renderModels[index]->id;
+		return global::block_rendermodels.IntValue(index);
 	}
 
 	ArrType builder_get_render_model_multipart(IntType x, IntType y, IntType z, IntType index)
@@ -581,7 +580,7 @@ namespace CppProject
 					break;
 			}
 		}
-		else if (models.Size() > 0 || randBlocks) // Pick first
+		else if (models.Size() > 0) // Pick first
 			model = ObjType(obj_block_render_model, models.Value(0));
 
 		if (model)

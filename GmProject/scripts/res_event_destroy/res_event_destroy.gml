@@ -6,42 +6,9 @@ function res_event_destroy()
 	if (model_texture != null)
 		texture_free(model_texture)
 	
-	// Free multiple model textures
-	if (model_texture_map != null)
-	{
-		var key = ds_map_find_first(model_texture_map);
-		while (!is_undefined(key))
-		{
-			texture_free(model_texture_map[?key])
-			key = ds_map_find_next(model_texture_map, key)
-		}
-		ds_map_destroy(model_texture_map)
-	}
-	
-	if (model_texture_material_map != null)
-	{
-		var key = ds_map_find_first(model_texture_material_map);
-		while (!is_undefined(key))
-		{
-			texture_free(model_texture_material_map[?key])
-			key = ds_map_find_next(model_texture_material_map, key)
-		}
-		ds_map_destroy(model_texture_material_map)
-	}
-	
-	if (model_texture_normal_map != null)
-	{
-		var key = ds_map_find_first(model_texture_normal_map);
-		while (!is_undefined(key))
-		{
-			if (model_texture_normal_map[?key] != null)
-				texture_free(model_texture_normal_map[?key])
-			key = ds_map_find_next(model_texture_normal_map, key)
-		}
-		ds_map_destroy(model_texture_normal_map)
-	}
-	
-	// Free shape vbuffers
+	res_clear_model_textures()
+
+	// Free shape vertex buffers
 	if (model_shape_vbuffer_map != null)
 	{
 		var key = ds_map_find_first(model_shape_vbuffer_map);
@@ -91,6 +58,38 @@ function res_event_destroy()
 	
 	if (block_preview_texture != null)
 		texture_free(block_preview_texture)
+
+	if (block_texture_custom_list != null)
+		ds_list_destroy(block_texture_custom_list)
+
+	if (block_texture_ani_custom_list != null)
+		ds_list_destroy(block_texture_ani_custom_list)
+
+	if (block_texture_slot_map != null)
+		ds_map_destroy(block_texture_slot_map)
+
+	if (block_json_map != null)
+		ds_map_destroy(block_json_map)
+
+	if (block_json_hash_map != null)
+		ds_map_destroy(block_json_hash_map)
+
+	res_clear_pack_block_models()
+
+	if (block_model_file_map != null)
+	{
+		var path = ds_map_find_first(block_model_file_map);
+		while (!is_undefined(path))
+		{
+			with (block_model_file_map[?path])
+				instance_destroy()
+			path = ds_map_find_next(block_model_file_map, path)
+		}
+		ds_map_destroy(block_model_file_map)
+	}
+
+	if (block_json_affected != null)
+		ds_map_destroy(block_json_affected)
 	
 	block_meshes_destroy()
 	

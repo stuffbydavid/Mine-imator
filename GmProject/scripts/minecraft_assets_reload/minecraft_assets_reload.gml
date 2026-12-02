@@ -17,8 +17,6 @@ function minecraft_assets_reload()
 		return false
 	}
 	
-	load_assets_model_file_map = ds_map_create() // filename -> model
-	
 	with (mc_assets)
 	{
 		ds_map_clear(model_name_map)
@@ -96,18 +94,8 @@ function minecraft_assets_reload()
 		
 		// Item place targets
 		minecraft_assets_load_item_place_target(map[?"item_place_target"])
-		
-		// Clear up loaded models
-		var key = ds_map_find_first(load_assets_model_file_map);
-		while (!is_undefined(key))
-		{
-			with (load_assets_model_file_map[?key])
-				instance_destroy()
-			key = ds_map_find_next(load_assets_model_file_map, key)
-		}
 	}
 	
-	ds_map_destroy(load_assets_model_file_map)
 	ds_map_destroy(map)
 	ds_map_destroy(typemap)
 	

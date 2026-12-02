@@ -2,7 +2,11 @@
 
 function block_set_big_dripleaf()
 {
-	var modelvariant = block_current.state_id_model_obj[block_state_id_current];
+	var statemodels = block_get_state_models(block_current);
+	if (statemodels = null)
+		return 0
+
+	var modelvariant = statemodels[block_state_id_current];
 	if (is_undefined(modelvariant) || modelvariant = null || modelvariant.model_amount = 0)
 		return 0
 
@@ -19,7 +23,7 @@ function block_set_big_dripleaf()
 		var stemstate, stemmodel;
 		stemstate = block_set_state_id_value(block_current, block_state_id_current, "type", "big_dripleaf_stem")
 		stemstate = block_set_state_id_value(block_current, stemstate, "tilt", "none")
-		stemmodel = block_current.state_id_model_obj[stemstate].model[0]
+		stemmodel = statemodels[stemstate].model[0]
 		model.offset[Z] = block_size
 		return [ stemmodel.rendermodel_id, model.rendermodel_id ]
 	}

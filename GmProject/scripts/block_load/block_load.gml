@@ -270,7 +270,7 @@ function block_load(map, typemap)
 			build_update = value_get_string(build_map[?"update"], "")
 		
 		// Pre-calculate the block variant to pick for each (numerical) state ID
-		state_id_model_obj = null
+		var stateidmodels = [];
 		state_id_emissive = null
 		state_id_random_offset = null
 		state_id_random_offset_xy = null
@@ -304,6 +304,7 @@ function block_load(map, typemap)
 						{
 							if (value_file[valid] = null)
 								value_file[valid] = block_load_state_file(value_filename[valid], other.id, [ name, value_name[valid] ])
+							
 							curfile = value_file[valid]
 						}
 						
@@ -321,7 +322,7 @@ function block_load(map, typemap)
 				}
 			}
 			
-			state_id_model_obj[sid] = null
+			stateidmodels[sid] = null
 
 			// Internal visibility and door placement states do not select different models
 			var modelstate = sid;
@@ -335,23 +336,23 @@ function block_load(map, typemap)
 			}
 			
 			// Open selected file and look for variant or array of multipart cases
-			with (curfile)
+			if (curfile != null)
 			{
-				var variant = state_id_map[?modelstate];
+				var variant = curfile.state_id_map[?modelstate];
 				if (is_undefined(variant))
-					variant = state_id_map[?0] // Only "normal" is available
+					variant = curfile.state_id_map[?0] // Only "normal" is available
 				
-				other.state_id_model_obj[sid] = variant
-				other.state_id_emissive[sid] = curemissive
-				other.state_id_random_offset[sid] = curoffset
-				other.state_id_random_offset_xy[sid] = curoffsetxy
+				stateidmodels[sid] = variant
+				state_id_emissive[sid] = curemissive
+				state_id_random_offset[sid] = curoffset
+				state_id_random_offset_xy[sid] = curoffsetxy
 			}
 
 			// Check all states until a visible model is found
 			if (!has_visible_model || (timeline && !ds_map_exists(mc_assets.block_tl_required_map, tl_type)))
 			{
 				var modelvariants, hasmesh;
-				modelvariants = state_id_model_obj[sid]
+				modelvariants = stateidmodels[sid]
 				if (!is_array(modelvariants))
 					modelvariants = [ modelvariants ]
 
@@ -363,11 +364,13 @@ function block_load(map, typemap)
 						continue
 
 					for (var m = 0; m < modelvariant.model_amount; m++)
+					{
 						if (modelvariant.model[m].element_amount > 0)
 						{
 							hasmesh = true
 							break
 						}
+					}
 				}
 
 				if (hasmesh)
@@ -376,6 +379,11 @@ function block_load(map, typemap)
 					mc_assets.block_tl_required_map[?tl_type] = true
 			}
 		}
+
+		if (mc_res.block_state_id_model_map = null)
+			mc_res.block_state_id_model_map = ds_int_map_create()
+		
+		mc_res.block_state_id_model_map[?block_id] = stateidmodels
 		
 		return id
 	}

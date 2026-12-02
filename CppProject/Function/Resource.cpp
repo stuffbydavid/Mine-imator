@@ -3,23 +3,475 @@
 
 #include "Asset/DataStructure.hpp"
 #include "Asset/Object.hpp"
-#include "Asset/Sprite.hpp"
-#include "Render/TexturePage.hpp"
 
-#include <QBuffer>
 #include <QCryptographicHash>
-#include <QDataStream>
-#include <QSaveFile>
-#include <QtGui/private/qpnghandler_p.h>
+#include <QDirIterator>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QStringBuilder>
+#include <QtEndian>
 
 #define ZIP_STATIC
 #include <zip.h>
 
 namespace CppProject
 {
-	static constexpr uchar PACK_CACHE_FORMAT = 1;
-	static constexpr qint64 PACK_CACHE_MAX_IMAGE_BYTES = 512LL * 1024 * 1024;
-	static constexpr qint32 PACK_CACHE_MAX_RECORDS = 100000;
+	// Resolve a Minecraft model reference to a path inside the asset tree
+	static QString PackModelPath(const QString& name, IntType packId, const Map* defaults = nullptr)
+	{
+		const int colon = name.indexOf(QLatin1Char(':'));
+		const QString vanilla = QStringLiteral("minecraft");
+		const QStringRef ns = colon < 0 ? QStringRef(&vanilla) : name.leftRef(colon);
+		const QStringRef model = name.midRef(colon + 1);
+
+		if (ns.isEmpty() || model.isEmpty() ||
+			ns.contains(QLatin1Char('/')) ||
+			name.contains(QLatin1Char('\\')) ||
+			model.contains(QLatin1Char(':')) ||
+			model.startsWith(QLatin1Char('/')))
+			return {};
+
+		// Keep model references inside their namespace
+		if (ns == QLatin1String("..") ||
+			model == QLatin1String("..") ||
+			model.startsWith(QLatin1String("../")) ||
+			model.endsWith(QLatin1String("/..")) ||
+			model.contains(QLatin1String("/../")))
+			return {};
+
+		const QString path = QLatin1String("assets/") % ns % QLatin1String("/models/") % model % QLatin1String(".json");
+		if (ns != QLatin1String("minecraft") || model.contains(QLatin1Char('/')))
+			return path;
+
+		// Older blockstates omit the block folder
+		const StringType key(path);
+		if (packId != null_)
+		{
+			const obj_resource* pack = ObjType(obj_resource, packId);
+			const Map* packJsons = FindMap(pack->block_json_map);
+			if (packJsons && packJsons->Contains(key))
+				return path;
+		}
+		
+		if (!defaults)
+			defaults = FindMap(ObjType(obj_resource, global::mc_res)->block_json_map);
+		
+		if (defaults && defaults->Contains(key))
+			return path;
+
+		return QLatin1String("assets/minecraft/models/block/") % model.toString().toLower() % QLatin1String(".json");
+	}
+
+	// Combine per-file hashes into a cache key for the pack's block JSON files
+	IntType BlockJsonHash(const Map* hashes)
+	{
+		if (!hashes || hashes->map.isEmpty())
+			return 0;
+
+		// Use path order for a stable hash regardless of file discovery order
+		QMap<QString, quint64> sorted;
+		for (auto it = hashes->map.constBegin(); it != hashes->map.constEnd(); ++it)
+			sorted.insert(it.key().ToStr().QStr(), quint64(it.value().value.ToInt()));
+
+		QCryptographicHash hash(QCryptographicHash::Sha256);
+		for (auto it = sorted.constBegin(); it != sorted.constEnd(); ++it)
+		{
+			const QByteArray path = it.key().toUtf8();
+			const quint32 length = qToBigEndian(quint32(path.size()));
+			const quint64 fileHash = qToBigEndian(it.value());
+			hash.addData(reinterpret_cast<const char*>(&length), sizeof(length));
+			hash.addData(path);
+			hash.addData(reinterpret_cast<const char*>(&fileHash), sizeof(fileHash));
+		}
+
+		return qFromBigEndian<quint64>(hash.result().constData());
+	}
+
+	// Accept normalized JSON paths under a namespace's model or blockstate directories
+	static bool BlockJsonPathValid(const QString& path)
+	{
+		if (!path.startsWith("assets/") || !path.endsWith(".json") || QDir::cleanPath(path) != path)
+			return false;
+
+		int separator = path.indexOf('/', 7);
+		if (separator <= 7)
+			return false;
+
+		const QString asset = path.mid(separator + 1);
+		return asset.startsWith("models/") ||
+			   asset.startsWith("blockstates/") ||
+			   asset.startsWith("blockstates_added/");
+	}
+
+	StringType block_get_model_path(StringType model, IntType packId)
+	{
+		return PackModelPath(model.QStr(), packId);
+	}
+
+	IntType res_get_pack_blockstates(Scope<obj_resource> self)
+	{
+		obj_resource* res = self.object;
+		obj_resource* mc = ObjType(obj_resource, global::mc_res);
+		const Map* packJsons = FindMap(res->block_json_map);
+		const Map* mcJsons = FindMap(mc->block_json_map);
+
+		Map* affected = new Map();
+		if (!packJsons || packJsons->map.isEmpty() || !mcJsons)
+			return affected->id;
+
+		// Reuse the default parent and blockstate references across pack imports
+		static QMultiHash<QString, QString> dependents;
+		static quint64 baselineHash = 0;
+		if (baselineHash != quint64(mc->block_json_hash))
+		{
+			dependents.clear();
+			baselineHash = quint64(mc->block_json_hash);
+
+			for (auto it = mcJsons->map.constBegin(); it != mcJsons->map.constEnd(); ++it)
+			{
+				const QString path = it.key().ToStr().QStr();
+				const QJsonObject json = QJsonDocument::fromJson(it.value().value.ToStr().ToUtf8()).object();
+
+				// Index each reference by the model it depends on
+				auto addModel = [&](const QString& model)
+				{
+					const QString modelPath = PackModelPath(model, null_, mcJsons);
+					if (!modelPath.isEmpty())
+						dependents.insert(modelPath, path);
+				};
+
+				auto addVariant = [&](const QJsonValue& variant)
+				{
+					if (variant.isArray())
+						for (const auto& option : variant.toArray())
+							addModel(option.toObject().value("model").toString());
+					else
+						addModel(variant.toObject().value("model").toString());
+				};
+
+				addModel(json.value("parent").toString());
+
+				const QJsonObject variants = json.value("variants").toObject();
+				for (const auto& variant : variants)
+					addVariant(variant);
+
+				for (const auto& part : json.value("multipart").toArray())
+					addVariant(part.toObject().value("apply"));
+			}
+		}
+
+		// Start with overrides and follow their dependents through the default assets
+		QStringList pending;
+		for (auto it = packJsons->map.constBegin(); it != packJsons->map.constEnd(); ++it)
+			pending.append(it.key().ToStr().QStr());
+
+		while (!pending.isEmpty())
+		{
+			QString path = pending.takeLast();
+			StringType key(path);
+			if (affected->Contains(key))
+				continue;
+
+			affected->Set(key, { true, 0 });
+			auto range = dependents.equal_range(path);
+			for (auto it = range.first; it != range.second; ++it)
+				pending.append(it.value());
+		}
+
+		return affected->id;
+	}
+
+	IntType JsonStringHash(const QByteArray& bytes);
+
+	void res_load_pack_block_jsons(Scope<obj_resource> self, StringType dir)
+	{
+		obj_resource* res = self.object;
+
+		if (res->block_json_map != null_)
+			ds_map_destroy(res->block_json_map);
+		
+		if (res->block_json_hash_map != null_)
+			ds_map_destroy(res->block_json_hash_map);
+
+		Map* jsonMap = new Map();
+		Map* hashMap = new Map();
+		res->block_json_map = jsonMap->id;
+		res->block_json_hash_map = hashMap->id;
+
+		Map* mcHashMap = nullptr;
+		if (res->id != global::mc_res)
+		{
+			obj_resource* mcRes = ObjType(obj_resource, global::mc_res);
+			if (mcRes->block_json_hash_map != null_)
+				mcHashMap = FindMap(mcRes->block_json_hash_map);
+		}
+
+		// Load block JSON files and their hashes from the extracted pack
+		const QDir assets(QDir(dir.QStr()).filePath("assets"));
+		for (const QString& ns : assets.entryList(QDir::Dirs | QDir::NoDotAndDotDot))
+		for (const QString& folder : { QString("blockstates"), QString("blockstates_added"), QString("models") })
+		{
+			const QString prefix = "assets/" + ns + "/" + folder + "/";
+			QDir root(assets.filePath(ns + "/" + folder));
+			QDirIterator it(root.path(), { "*.json" }, QDir::Files, QDirIterator::Subdirectories);
+			while (it.hasNext())
+			{
+				QFile file(it.next());
+				if (!file.open(QIODevice::ReadOnly))
+					continue;
+
+				QString key = prefix + root.relativeFilePath(file.fileName());
+				if (!BlockJsonPathValid(key))
+					continue;
+
+				QByteArray bytes = file.readAll();
+				if (bytes.startsWith("\xEF\xBB\xBF"))
+					bytes.remove(0, 3);
+				
+				bytes = bytes.trimmed();
+
+				// Skip files whose JSON matches Minecraft apart from formatting whitespace
+				IntType hash = JsonStringHash(bytes);
+				StringType relKey(key);
+				if (mcHashMap)
+				{
+					auto found = mcHashMap->map.constFind(relKey);
+					if (found != mcHashMap->map.constEnd() && found.value().value.ToInt() == hash)
+						continue;
+				}
+
+				hashMap->Set(relKey, { hash, 0 });
+				jsonMap->Set(relKey, { StringType(QString::fromUtf8(bytes)), 0 });
+			}
+		}
+
+		res->block_json_hash = BlockJsonHash(hashMap);
+
+		// Clear previous custom texture slots to rebuild from new models
+		if (res->block_texture_custom_list != null_)
+		{
+			ds_list_destroy(res->block_texture_custom_list);
+			res->block_texture_custom_list = null_;
+		}
+
+		if (res->block_texture_ani_custom_list != null_)
+		{
+			ds_list_destroy(res->block_texture_ani_custom_list);
+			res->block_texture_ani_custom_list = null_;
+		}
+
+		if (res->block_texture_slot_map != null_)
+		{
+			ds_map_destroy(res->block_texture_slot_map);
+			res->block_texture_slot_map = null_;
+		}
+	}
+
+	void res_load_pack_block_texture_slots(Scope<obj_resource> self, StringType dir)
+	{
+		obj_resource* res = self.object;
+		const List* models = FindList(res->block_model_load_list);
+		if (!models || models->vec.isEmpty())
+			return;
+
+		const QDir assets(QDir(dir.QStr()).filePath("assets"));
+
+		// Assign pack textures after the default slots in each sheet
+		const obj_minecraft_assets* mcAssets = ObjType(obj_minecraft_assets, global::mc_assets);
+		const Map* mcSlots = FindMap(mcAssets->block_texture_slot_map);
+		if (!mcSlots)
+			return;
+
+		QSet<QString> refTextures;
+
+		// Each queued variant starts with its parsed model ID
+		QSet<IntType> checkedModels;
+		for (const auto& entry : models->vec)
+		{
+			const IntType modelId = entry.value.Value(0).ToInt();
+			if (checkedModels.contains(modelId))
+				continue;
+
+			checkedModels.insert(modelId);
+
+			// Child texture keys take precedence and the first model with elements supplies the faces
+			QHash<QString, QString> textureNames;
+			const obj_block_load_model_file* elementModel = nullptr;
+			for (const auto* model = ObjTypeOpt(obj_block_load_model_file, modelId); model;
+				model = ObjTypeOpt(obj_block_load_model_file, model->parent))
+			{
+				if (!elementModel && model->element_amount > 0)
+					elementModel = model;
+
+				const Map* textures = FindMap(model->texture_map);
+				if (!textures)
+					continue;
+
+				for (auto it = textures->map.constBegin(); it != textures->map.constEnd(); ++it)
+				{
+					const QString key = it.key().ToStr().QStr();
+					if (!textureNames.contains(key))
+						textureNames.insert(key, it.value().value.ToStr().QStr());
+				}
+			}
+
+			if (!elementModel)
+				continue;
+
+			// Resolve texture references from the faces the model will render
+			for (IntType i = 0; i < elementModel->element_amount; i++)
+			{
+				const auto* element = ObjType(obj_block_load_element, elementModel->element.Value(i));
+				for (IntType face = 0; face < block_faces; face++)
+				{
+					if (!element->face_render.BoolValue(face))
+						continue;
+
+					const VarType& texture = element->face_texture.ValueRef(face);
+					if (!texture.IsString())
+						continue;
+
+					QString name = texture.Str().QStr();
+
+					// Limit reference lookups so circular texture keys terminate
+					for (int remaining = textureNames.size(); remaining > 0 && name.startsWith('#'); remaining--)
+						name = textureNames.value(name.mid(1));
+
+					if (name == "all")
+						name = textureNames.value(name);
+
+					if (!name.isEmpty() && !name.startsWith('#'))
+						refTextures.insert(name);
+				}
+			}
+		}
+
+		if (refTextures.isEmpty())
+			return;
+
+		// Slot indices follow the sorted texture names within each sheet
+		QStringList names = refTextures.values();
+		names.sort();
+
+		IntType nextSlot[e_block_sheet_amount] = {};
+		nextSlot[e_block_sheet_STATIC16] = FindList(mcAssets->block_texture_list.Value(e_block_sheet_STATIC16))->vec.size();
+		nextSlot[e_block_sheet_ANIMATED] = FindList(mcAssets->block_texture_ani_list)->vec.size();
+
+		IntType capacity[e_block_sheet_amount] = {};
+		for (IntType page : { e_block_sheet_STATIC16, e_block_sheet_ANIMATED })
+		{
+			const VarType size = global::minecraft_block_sheet_size.Value(page);
+			capacity[page] = size.Value(X_).ToInt() * size.Value(Y_).ToInt();
+		}
+
+		List* paths[e_block_sheet_amount] = {};
+		Map* slotMap = nullptr;
+		bool full = false;
+
+		for (const QString& name : names)
+		{
+			const StringType key(name);
+
+			// Reuse existing sheet slots for known texture names
+			if (mcSlots->Contains(key))
+				continue;
+
+			const int colon = name.indexOf(':');
+			const QString ns = (colon < 0) ? QStringLiteral("minecraft") : name.left(colon);
+			const QString path = name.mid(colon + 1);
+			if (ns.isEmpty() ||
+				ns == "." ||
+				ns == ".." ||
+				ns.contains('/') ||
+				ns.contains('\\') ||
+				path.isEmpty() ||
+				path.startsWith('#') ||
+				path.startsWith('/') ||
+				path.contains('\\') ||
+				path.contains(':') ||
+				QDir::cleanPath(path) != path ||
+				path == ".." ||
+				path.startsWith("../"))
+				continue;
+
+			const QString prefix = ns + "/textures/";
+			QString file = prefix + path;
+
+			// Older Minecraft packs store block textures under textures/blocks
+			if (!QFileInfo(assets.filePath(file + ".png")).isFile())
+			{
+				if (ns != "minecraft" || !path.startsWith("block/"))
+					continue;
+
+				file = prefix + "blocks/" + path.mid(6);
+				if (!QFileInfo(assets.filePath(file + ".png")).isFile())
+					continue;
+			}
+
+			// Animation metadata determines which sheet receives the texture
+			IntType page = e_block_sheet_STATIC16;
+			QFile meta(assets.filePath(file + ".png.mcmeta"));
+			if (meta.open(QIODevice::ReadOnly))
+			{
+				const QJsonObject metadata = QJsonDocument::fromJson(meta.readAll()).object();
+				if (metadata.value("animation").isObject())
+					page = e_block_sheet_ANIMATED;
+			}
+
+			if (nextSlot[page] >= capacity[page])
+			{
+				full = true;
+				continue;
+			}
+
+			if (!slotMap)
+				slotMap = new Map();
+			
+			if (!paths[page])
+				paths[page] = new List();
+
+			// Encode the sheet and slot together for the render model loader
+			const IntType index = nextSlot[page]++ * e_block_sheet_amount + page;
+			slotMap->Set(key, { index, 0 });
+			paths[page]->vec.append({ StringType("assets/" + file), 0 });
+		}
+
+		if (full)
+			WARNING("Resource pack exceeds the custom block texture sheet capacity");
+
+		if (paths[e_block_sheet_STATIC16])
+			res->block_texture_custom_list = paths[e_block_sheet_STATIC16]->id;
+		
+		if (paths[e_block_sheet_ANIMATED])
+			res->block_texture_ani_custom_list = paths[e_block_sheet_ANIMATED]->id;
+		
+		if (slotMap)
+			res->block_texture_slot_map = slotMap->id;
+	}
+
+	IntType res_load_pack_model_texture(StringType filename, IntType sharedTextures)
+	{
+		Map* textures = FindMap(sharedTextures);
+		QFile file(filename.QStr());
+		QCryptographicHash hash(QCryptographicHash::Sha256);
+		if (!textures || !file.open(QIODevice::ReadOnly) || !hash.addData(&file))
+			return texture_create_square(filename);
+
+		file.close();
+
+		// Load byte-identical model textures once per pack
+		const StringType key(QString::fromLatin1(hash.result().toHex()));
+		const auto existing = textures->map.constFind(key);
+		if (existing != textures->map.constEnd())
+			return existing.value().value.ToInt();
+
+		const IntType sprite = texture_create_square(filename);
+		if (sprite_exists(sprite))
+			textures->Set(key, { sprite, 0 });
+
+		return sprite;
+	}
 
 	BoolType zip_is_resource_pack(StringType filename)
 	{
@@ -38,6 +490,7 @@ namespace CppProject
 		}
 
 		zip_close(archive);
+
 		return found;
 	}
 
@@ -52,6 +505,7 @@ namespace CppProject
 		std::string entryStd = entry.ToStdString();
 		struct zip_file* fileIn = zip_fopen(archive, entryStd.c_str(), 0);
 		QFile fileOut(destination);
+
 		BoolType success = fileIn && fileOut.open(QFile::WriteOnly);
 		if (success)
 		{
@@ -72,650 +526,9 @@ namespace CppProject
 
 		if (fileIn)
 			zip_fclose(fileIn);
+
 		zip_close(archive);
+
 		return success;
-	}
-
-	struct PackCacheSource
-	{
-		qint64 size = -1;
-		qint64 modified = -1;
-	};
-
-	static BoolType PackCacheReject(const QString& reason)
-	{
-		DEBUG("Pack cache rejected: " + reason);
-		return false;
-	}
-
-	// Read source size and timestamp
-	static PackCacheSource PackCacheSourceInfo(const StringType& filename)
-	{
-		QFileInfo file(filename.QStr());
-		if (!file.exists() || !file.isFile())
-			return {};
-		
-		return { file.size(), file.lastModified().toMSecsSinceEpoch() };
-	}
-
-	static StringType PackCacheSourceFilename(Scope<obj_resource> self)
-	{
-		if (self->id == global::mc_res)
-			return global::load_assets_zip_file;
-		
-		return VarGetStr(global::save_folder) + "/" + self->filename.ToStr();
-	}
-
-	// Hash the current asset definitions
-	static QByteArray PackCacheMidataDigest()
-	{
-		QFile file(global::load_assets_file.QStr());
-		if (!file.open(QIODevice::ReadOnly))
-			return {};
-		
-		return QCryptographicHash::hash(file.readAll(), QCryptographicHash::Sha256);
-	}
-
-	static QImage PackCacheSpriteImage(IntType id)
-	{
-		Sprite* sprite = FindSprite(id);
-		if (!sprite || sprite->frames.isEmpty())
-			return {};
-
-		Sprite::Frame* frame = sprite->frames[0];
-		if (frame->pageLoc)
-		{
-			if (frame->pageLoc->page)
-				return frame->pageLoc->page->image.copy(frame->pageLoc->rect);
-			else
-				return QImage();
-		}
-		
-		return frame->image;
-	}
-
-	// Store a sprite as a PNG record
-	static BoolType PackCacheWriteSprite(QDataStream& out, IntType id)
-	{
-		QImage image = PackCacheSpriteImage(id);
-		QByteArray png;
-		if (!image.isNull())
-		{
-			QBuffer buffer(&png);
-			if (!buffer.open(QIODevice::WriteOnly))
-				return false;
-
-			// Preserve QImageWriter defaults without image plugin discovery
-			QPngHandler writer;
-			writer.setDevice(&buffer);
-			writer.setOption(QImageIOHandler::Quality, -1);
-			writer.setOption(QImageIOHandler::CompressionRatio, -1);
-			if (!writer.write(image))
-				return false;
-		}
-
-		out << (qint64)png.size();
-		if (!png.isEmpty() && out.writeRawData(png.constData(), png.size()) != png.size())
-			return false;
-
-		return out.status() == QDataStream::Ok;
-	}
-
-	static BoolType PackCacheReadSprite(QDataStream& in, IntType& id, QVector<Sprite*>& sprites)
-	{
-		qint64 size = 0;
-		in >> size;
-		if (in.status() != QDataStream::Ok || size < 0 || size > PACK_CACHE_MAX_IMAGE_BYTES)
-			return false;
-
-		id = null_;
-		if (!size)
-			return true;
-
-		QByteArray png((int)size, '\0');
-		if (in.readRawData(png.data(), (int)size) != size)
-			return false;
-
-		QBuffer buffer(&png);
-		if (!buffer.open(QIODevice::ReadOnly))
-			return false;
-
-		QPngHandler reader;
-		reader.setDevice(&buffer);
-		QImage image;
-		if (!reader.read(&image))
-			return false;
-
-		auto sprite = new Sprite(image, {});
-		sprites.append(sprite);
-		id = sprite->id;
-
-		return true;
-	}
-
-	// Store short UTF-8 keys
-	static BoolType PackCacheWriteString(QDataStream& out, const StringType& value)
-	{
-		QByteArray data = value.QStr().toUtf8();
-		if (data.size() > UINT16_MAX)
-			return false;
-
-		out << (quint16)data.size();
-		return data.isEmpty() || out.writeRawData(data.constData(), data.size()) == data.size();
-	}
-
-	static BoolType PackCacheReadString(QDataStream& in, StringType& value)
-	{
-		quint16 size = 0;
-		in >> size;
-		if (in.status() != QDataStream::Ok)
-			return false;
-
-		QByteArray data(size, '\0');
-		if (size && in.readRawData(data.data(), size) != size)
-			return false;
-
-		value = QString::fromUtf8(data);
-
-		return true;
-	}
-
-	// Store block texture depth values
-	static BoolType PackCacheWriteDepthList(QDataStream& out, IntType id)
-	{
-		List* list = FindList(id);
-		qint32 count = list ? list->vec.size() : 0;
-		out << count;
-		for (qint32 i = 0; i < count; i++)
-			out << (uchar)VarGetInt(list->Value(i));
-
-		return out.status() == QDataStream::Ok;
-	}
-
-	static BoolType PackCacheReadDepthList(QDataStream& in, List*& list)
-	{
-		qint32 count = 0;
-		in >> count;
-		if (in.status() != QDataStream::Ok || count < 0 || count > PACK_CACHE_MAX_RECORDS)
-			return false;
-
-		list = new List();
-		for (qint32 i = 0; i < count; i++)
-		{
-			uchar value = 0;
-			in >> value;
-			if (in.status() != QDataStream::Ok || value > e_block_depth_DEPTH2)
-				return false;
-
-			list->vec.append({ (IntType)value, 0 });
-		}
-
-		return true;
-	}
-
-	// Store texture and UV lookup maps
-	static BoolType PackCacheWriteSpriteMap(QDataStream& out, IntType id)
-	{
-		Map* map = FindMap(id);
-		if (!map)
-		{
-			out << (qint32)0;
-			return out.status() == QDataStream::Ok;
-		}
-
-		qint32 count = map->map.size();
-		out << count;
-		if (count < 0 || count > PACK_CACHE_MAX_RECORDS)
-			return false;
-
-		for (auto it = map->map.cbegin(); it != map->map.cend(); it++)
-			if (!PackCacheWriteString(out, it.key().ToStr()) || !PackCacheWriteSprite(out, it.value().value))
-				return false;
-
-		return true;
-	}
-
-	static BoolType PackCacheReadSpriteMap(QDataStream& in, Map*& map, QVector<Sprite*>& sprites)
-	{
-		qint32 count = 0;
-		in >> count;
-		if (in.status() != QDataStream::Ok || count < 0 || count > PACK_CACHE_MAX_RECORDS)
-			return false;
-
-		map = new Map();
-		for (qint32 i = 0; i < count; i++)
-		{
-			StringType key;
-			IntType value = null_;
-			if (!PackCacheReadString(in, key) || !PackCacheReadSprite(in, value, sprites))
-				return false;
-			
-			map->Set(key, { value, 0 });
-		}
-
-		return true;
-	}
-
-	static BoolType PackCacheWriteUvMap(QDataStream& out, IntType id)
-	{
-		Map* map = FindMap(id);
-		if (!map)
-		{
-			out << (qint32)0;
-			return out.status() == QDataStream::Ok;
-		}
-
-		qint32 count = map->map.size();
-		out << count;
-		if (count < 0 || count > PACK_CACHE_MAX_RECORDS)
-			return false;
-
-		for (auto it = map->map.cbegin(); it != map->map.cend(); it++)
-		{
-			if (!it.value().value.IsArray() || !PackCacheWriteString(out, it.key().ToStr()))
-				return false;
-
-			const ArrType& values = it.value().value.Arr();
-			if (values.Size() != 4)
-				return false;
-
-			for (IntType j = 0; j < 4; j++)
-				out << VarGetReal(values.Value(j));
-		}
-
-		return out.status() == QDataStream::Ok;
-	}
-
-	static BoolType PackCacheReadUvMap(QDataStream& in, Map*& map)
-	{
-		qint32 count = 0;
-		in >> count;
-		if (in.status() != QDataStream::Ok || count < 0 || count > PACK_CACHE_MAX_RECORDS)
-			return false;
-
-		map = new Map();
-		for (qint32 i = 0; i < count; i++)
-		{
-			StringType key;
-			ArrType values;
-			if (!PackCacheReadString(in, key))
-				return false;
-
-			for (IntType j = 0; j < 4; j++)
-			{
-				RealType value = 0;
-				in >> value;
-				values[j] = value;
-			}
-
-			if (in.status() != QDataStream::Ok)
-				return false;
-
-			map->Set(key, { values, 0 });
-		}
-
-		return true;
-	}
-
-	static void PackCacheDeleteSprites(const QVector<Sprite*>& sprites)
-	{
-		for (Sprite* sprite : sprites)
-			delete sprite;
-	}
-
-	void res_save_pack_cache(Scope<obj_resource> self, StringType filename)
-	{
-		obj_resource* res = self.object;
-		obj_minecraft_assets* assets = ObjType(obj_minecraft_assets, global::mc_assets);
-		List* modelTextures = FindList(assets->model_texture_list);
-
-		QByteArray midataDigest = PackCacheMidataDigest();
-		if (!modelTextures || midataDigest.isEmpty())
-			return;
-
-		QSaveFile file(filename.QStr());
-		if (!file.open(QIODevice::WriteOnly))
-			return;
-
-		QDataStream out(&file);
-		QByteArray assetsVersion = VarGetStr(global::_app->setting_minecraft_assets_version).QStr().toUtf8();
-		PackCacheSource sourceInfo = PackCacheSourceInfo(PackCacheSourceFilename(self));
-
-		// Write cache identity
-		out << PACK_CACHE_FORMAT;
-		out << (quint16)assetsVersion.size();
-		out.writeRawData(assetsVersion.constData(), assetsVersion.size());
-		out << (quint8)midataDigest.size();
-		out.writeRawData(midataDigest.constData(), midataDigest.size());
-		out << sourceInfo.size;
-		out << sourceInfo.modified;
-		out << (qint32)VarGetInt(res->pack_format);
-		out << (quint8)res->pack_has_materials;
-		out << (quint8)res->pack_has_normals;
-
-		// Write processed textures
-		auto writeSprite = [&out](IntType id) { return PackCacheWriteSprite(out, id); };
-		BoolType valid = writeSprite(res->block_preview_texture);
-
-		for (IntType i = 0; valid && i < modelTextures->vec.size(); i++)
-		{
-			VarType name = modelTextures->Value(i);
-			valid = writeSprite(DsMap(res->model_texture_map).Value(name))
-				&& writeSprite(DsMap(res->model_texture_material_map).Value(name))
-				&& writeSprite(DsMap(res->model_texture_normal_map).Value(name));
-		}
-
-		for (IntType size = 0; valid && size < e_block_sheet_static_amount; size++)
-			valid = writeSprite(res->block_sheet_texture[size])
-				&& writeSprite(res->block_sheet_texture_material[size])
-				&& writeSprite(res->block_sheet_texture_normal[size]);
-
-		qint32 animatedFrames = VarGetInt(global::minecraft_block_animated_sheet_frame_count);
-		out << animatedFrames;
-		if (!res->block_sheet_texture[e_block_sheet_ANIMATED].IsArray()
-			|| !res->block_sheet_texture_material[e_block_sheet_ANIMATED].IsArray()
-			|| !res->block_sheet_texture_normal[e_block_sheet_ANIMATED].IsArray())
-		{
-			valid = false;
-		}
-		else
-		{
-			const ArrType& diffuse = res->block_sheet_texture[e_block_sheet_ANIMATED].Arr();
-			const ArrType& material = res->block_sheet_texture_material[e_block_sheet_ANIMATED].Arr();
-			const ArrType& normal = res->block_sheet_texture_normal[e_block_sheet_ANIMATED].Arr();
-
-			if (diffuse.Size() != animatedFrames || material.Size() != animatedFrames || normal.Size() != animatedFrames)
-				valid = false;
-
-			for (IntType frame = 0; valid && frame < animatedFrames; frame++)
-				valid = writeSprite(diffuse.Value(frame)) && writeSprite(material.Value(frame)) && writeSprite(normal.Value(frame));
-		}
-
-		valid = valid && PackCacheWriteDepthList(out, res->block_sheet_depth_list)
-			&& PackCacheWriteDepthList(out, res->block_sheet_ani_depth_list);
-		valid = valid
-			&& writeSprite(res->colormap_grass_texture)
-			&& writeSprite(res->colormap_foliage_texture)
-			&& writeSprite(res->colormap_dry_foliage_texture);
-
-		for (IntType size = 0; valid && size < e_item_sheet_amount; size++)
-			valid = writeSprite(res->item_sheet_texture[size])
-				&& writeSprite(res->item_sheet_texture_material[size])
-				&& writeSprite(res->item_sheet_texture_normal[size]);
-
-		for (IntType i = 0; valid && i < 2; i++)
-			valid = writeSprite(res->particles_texture[i]);
-
-		valid = valid && PackCacheWriteSpriteMap(out, res->particle_texture_map)
-			&& PackCacheWriteSpriteMap(out, res->particle_texture_atlas_map)
-			&& PackCacheWriteUvMap(out, res->particle_texture_uvs_map)
-			&& PackCacheWriteUvMap(out, res->particle_texture_pixeluvs_map);
-
-		valid = valid && writeSprite(res->sun_texture);
-		for (IntType i = 0; valid && i < 8; i++)
-			valid = writeSprite(res->moon_textures[i]);
-
-		valid = valid
-			&& writeSprite(res->clouds_texture)
-			&& writeSprite(res->glint_armor_texture)
-			&& writeSprite(res->glint_item_texture);
-
-		if (!valid || out.status() != QDataStream::Ok || !file.commit())
-			file.cancelWriting();
-
-		DEBUG("Pack cache saved to " + filename.QStr());
-	}
-
-	BoolType res_load_pack_cache(Scope<obj_resource> self, StringType filename)
-	{
-		obj_resource* res = self.object;
-		obj_minecraft_assets* assets = ObjType(obj_minecraft_assets, global::mc_assets);
-		List* modelTextures = FindList(assets->model_texture_list);
-
-		DEBUG("Loading pack cache from " + filename.QStr());
-
-		QByteArray midataDigest = PackCacheMidataDigest();
-		if (!modelTextures || midataDigest.isEmpty())
-			return PackCacheReject("assets");
-
-		QFile file(filename.QStr());
-		if (!file.open(QIODevice::ReadOnly))
-			return PackCacheReject("file");
-
-		QDataStream in(&file);
-
-		// Read cache identity
-		uchar format = 0;
-		quint16 assetsVersionSize = 0;
-		quint8 digestSize = 0;
-		qint64 sourceSize = -1;
-		qint64 sourceModified = -1;
-		qint32 packFormat = 0;
-		quint8 hasMaterials = 0;
-		quint8 hasNormals = 0;
-		in >> format;
-		in >> assetsVersionSize;
-		if (in.status() != QDataStream::Ok || format != PACK_CACHE_FORMAT || !assetsVersionSize || assetsVersionSize > 64)
-			return PackCacheReject("header");
-
-		QByteArray assetsVersion(assetsVersionSize, '\0');
-		if (in.readRawData(assetsVersion.data(), assetsVersionSize) != assetsVersionSize
-			|| assetsVersion != VarGetStr(global::_app->setting_minecraft_assets_version).QStr().toUtf8())
-			return PackCacheReject("version");
-
-		in >> digestSize;
-		QByteArray digest(digestSize, '\0');
-		if (in.status() != QDataStream::Ok || !digestSize || in.readRawData(digest.data(), digestSize) != digestSize || digest != midataDigest)
-			return PackCacheReject("midata");
-
-		in >> sourceSize;
-		in >> sourceModified;
-		in >> packFormat;
-		in >> hasMaterials;
-		in >> hasNormals;
-		if (in.status() != QDataStream::Ok)
-			return PackCacheReject("sheet size");
-
-		PackCacheSource sourceInfo = PackCacheSourceInfo(PackCacheSourceFilename(self));
-		if (sourceInfo.size >= 0 && (sourceInfo.size != sourceSize || sourceInfo.modified != sourceModified))
-			return PackCacheReject("source changed");
-
-		// Read into temporary assets
-		QVector<Sprite*> sprites;
-		QVector<Map*> maps;
-		QVector<List*> lists;
-		QVector<ArrType> modelSprites;
-		ArrType blockDiffuse, blockMaterial, blockNormal;
-		ArrType animatedDiffuse, animatedMaterial, animatedNormal;
-		ArrType itemDiffuse, itemMaterial, itemNormal, particles, moons;
-		IntType packImage = null_, grass = null_, foliage = null_, dryFoliage = null_;
-		IntType sun = null_, clouds = null_, glintArmor = null_, glintItem = null_;
-		List* staticDepth = nullptr;
-		List* animatedDepth = nullptr;
-		Map* particleMap = nullptr;
-		Map* particleAtlasMap = nullptr;
-		Map* particleUvsMap = nullptr;
-		Map* particlePixelUvsMap = nullptr;
-
-		BoolType valid = PackCacheReadSprite(in, packImage, sprites);
-		for (IntType i = 0; valid && i < modelTextures->vec.size(); i++)
-		{
-			ArrType images;
-			IntType diffuse = null_, material = null_, normal = null_;
-			valid = PackCacheReadSprite(in, diffuse, sprites)
-				&& PackCacheReadSprite(in, material, sprites)
-				&& PackCacheReadSprite(in, normal, sprites);
-
-			images[0] = diffuse;
-			images[1] = material;
-			images[2] = normal;
-
-			modelSprites.append(images);
-		}
-
-		for (IntType size = 0; valid && size < e_block_sheet_static_amount; size++)
-		{
-			IntType diffuse = null_, material = null_, normal = null_;
-			valid = PackCacheReadSprite(in, diffuse, sprites)
-				&& PackCacheReadSprite(in, material, sprites)
-				&& PackCacheReadSprite(in, normal, sprites);
-
-			blockDiffuse[size] = diffuse;
-			blockMaterial[size] = material;
-			blockNormal[size] = normal;
-		}
-
-		qint32 animatedFrames = 0;
-		in >> animatedFrames;
-		if (in.status() != QDataStream::Ok ||
-			animatedFrames != VarGetInt(global::minecraft_block_animated_sheet_frame_count) ||
-			animatedFrames < 0 ||
-			animatedFrames > PACK_CACHE_MAX_RECORDS)
-			valid = false;
-
-		for (qint32 frame = 0; valid && frame < animatedFrames; frame++)
-		{
-			IntType diffuse = null_, material = null_, normal = null_;
-			valid = PackCacheReadSprite(in, diffuse, sprites)
-				 && PackCacheReadSprite(in, material, sprites)
-				 && PackCacheReadSprite(in, normal, sprites);
-			
-			animatedDiffuse[frame] = diffuse;
-			animatedMaterial[frame] = material;
-			animatedNormal[frame] = normal;
-		}
-
-		valid = valid && PackCacheReadDepthList(in, staticDepth);
-		if (staticDepth)
-			lists.append(staticDepth);
-
-		valid = valid && PackCacheReadDepthList(in, animatedDepth);
-		if (animatedDepth)
-			lists.append(animatedDepth);
-
-		valid = valid
-			&& PackCacheReadSprite(in, grass, sprites)
-			&& PackCacheReadSprite(in, foliage, sprites)
-			&& PackCacheReadSprite(in, dryFoliage, sprites);
-
-		for (IntType size = 0; valid && size < e_item_sheet_amount; size++)
-		{
-			IntType diffuse = null_, material = null_, normal = null_;
-			valid = PackCacheReadSprite(in, diffuse, sprites)
-				&& PackCacheReadSprite(in, material, sprites)
-				&& PackCacheReadSprite(in, normal, sprites);
-			
-			itemDiffuse[size] = diffuse;
-			itemMaterial[size] = material;
-			itemNormal[size] = normal;
-		}
-
-		for (IntType i = 0; valid && i < 2; i++)
-		{
-			IntType image = null_;
-			valid = PackCacheReadSprite(in, image, sprites);
-			particles[i] = image;
-		}
-
-		valid = valid && PackCacheReadSpriteMap(in, particleMap, sprites);
-		if (particleMap)
-			maps.append(particleMap);
-
-		valid = valid && PackCacheReadSpriteMap(in, particleAtlasMap, sprites);
-		if (particleAtlasMap)
-			maps.append(particleAtlasMap);
-
-		valid = valid && PackCacheReadUvMap(in, particleUvsMap);
-		if (particleUvsMap)
-			maps.append(particleUvsMap);
-
-		valid = valid && PackCacheReadUvMap(in, particlePixelUvsMap);
-		if (particlePixelUvsMap)
-			maps.append(particlePixelUvsMap);
-
-		valid = valid && PackCacheReadSprite(in, sun, sprites);
-
-		for (IntType i = 0; valid && i < 8; i++)
-		{
-			IntType image = null_;
-			valid = PackCacheReadSprite(in, image, sprites);
-			moons[i] = image;
-		}
-
-		valid = valid
-			&& PackCacheReadSprite(in, clouds, sprites)
-			&& PackCacheReadSprite(in, glintArmor, sprites)
-			&& PackCacheReadSprite(in, glintItem, sprites);
-
-		if (!valid || in.status() != QDataStream::Ok || !in.atEnd())
-		{
-			PackCacheDeleteSprites(sprites);
-
-			for (Map* map : maps)
-				delete map;
-			
-			for (List* list : lists)
-				delete list;
-
-			return PackCacheReject("payload");
-		}
-
-		auto diffuseMap = new Map();
-		auto materialMap = new Map();
-		auto normalMap = new Map();
-		for (IntType i = 0; i < modelTextures->vec.size(); i++)
-		{
-			VarType name = modelTextures->Value(i);
-			diffuseMap->Set(name, { modelSprites[i].Value(0), 0 });
-			materialMap->Set(name, { modelSprites[i].Value(1), 0 });
-			normalMap->Set(name, { modelSprites[i].Value(2), 0 });
-		}
-
-		// Apply fully validated assets
-		res->pack_format = (IntType)packFormat;
-		res->pack_has_materials = hasMaterials != 0;
-		res->pack_has_normals = hasNormals != 0;
-		res->block_preview_texture = packImage;
-
-		res->model_texture_map = diffuseMap->id;
-		res->model_texture_material_map = materialMap->id;
-		res->model_texture_normal_map = normalMap->id;
-
-		res->block_sheet_texture = blockDiffuse;
-		res->block_sheet_texture[e_block_sheet_ANIMATED] = animatedDiffuse;
-		res->block_sheet_texture_material = blockMaterial;
-		res->block_sheet_texture_material[e_block_sheet_ANIMATED] = animatedMaterial;
-		res->block_sheet_texture_normal = blockNormal;
-		res->block_sheet_texture_normal[e_block_sheet_ANIMATED] = animatedNormal;
-		res->block_sheet_animated_diffuse = true;
-		res->block_sheet_animated_material = true;
-		res->block_sheet_animated_normal = true;
-		res->block_sheet_depth_list = staticDepth->id;
-		res->block_sheet_ani_depth_list = animatedDepth->id;
-
-		res->colormap_grass_texture = grass;
-		res->colormap_foliage_texture = foliage;
-		res->colormap_dry_foliage_texture = dryFoliage;
-
-		res->item_sheet_texture = itemDiffuse;
-		res->item_sheet_texture_material = itemMaterial;
-		res->item_sheet_texture_normal = itemNormal;
-
-		res->particles_texture = particles;
-		res->particle_texture_map = particleMap->id;
-		res->particle_texture_atlas_map = particleAtlasMap->id;
-		res->particle_texture_uvs_map = particleUvsMap->id;
-		res->particle_texture_pixeluvs_map = particlePixelUvsMap->id;
-
-		res->sun_texture = sun;
-		res->moon_textures = moons;
-		res->clouds_texture = clouds;
-
-		res->glint_armor_texture = glintArmor;
-		res->glint_item_texture = glintItem;
-
-		DEBUG("Pack cache loaded");
-
-		return true;
 	}
 }

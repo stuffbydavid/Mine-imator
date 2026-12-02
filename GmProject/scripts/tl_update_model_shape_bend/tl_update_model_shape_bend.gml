@@ -29,7 +29,7 @@ function tl_update_model_shape_bend()
 		return 0
 	}
 
-	// Clear old vbuffers
+	// Clear old vertex buffers
 	if (model_shape_vbuffer_map != null && ds_map_size(model_shape_vbuffer_map) > 0)
 	{
 		var key = ds_map_find_first(model_shape_vbuffer_map);

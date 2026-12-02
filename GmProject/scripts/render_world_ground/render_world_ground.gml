@@ -25,9 +25,10 @@ function render_world_ground()
 	render_apply_res(res)
 	
 	// Blend
-	var blend, iswater;
+	var blend, iswater, waterreflections;
 	blend = block_texture_get_blend(env_ground_name, env_ground_tex)
 	iswater = (env_ground_name = "block/water_flow" || env_ground_name = "block/water_still")
+	waterreflections = (iswater && app.project_render_water_reflections)
 	
 	// Shading
 	render_set_uniform_int(e_uniform.IS_GROUND, 1)
@@ -35,21 +36,12 @@ function render_world_ground()
 	render_set_uniform_color(e_uniform.GLOW_COLOR, c_black, 1)
 	render_set_uniform_int(e_uniform.GLOW_TEXTURE, 0)
 	render_set_uniform_int(e_uniform.FOG_SHOW, app.env_fog_show)
-	render_set_uniform_int(e_uniform.IS_WATER, iswater && app.project_render_water_reflections)
+	render_set_uniform_int(e_uniform.IS_WATER, waterreflections)
 	render_set_uniform_int(e_uniform.MATERIAL_FORMAT, hasmat ? materialres.material_format : e_material.FORMAT_NONE)
-	
-	if (materialres = mc_res)
-	{
-		render_set_uniform(e_uniform.METALLIC, 0)
-		render_set_uniform(e_uniform.ROUGHNESS, (iswater && app.project_render_water_reflections ? app.project_render_water_roughness : 1))
-		render_set_uniform(e_uniform.EMISSIVE, 0)
-	}
-	else
-	{
-		render_set_uniform(e_uniform.METALLIC, 0)
-		render_set_uniform(e_uniform.ROUGHNESS, 0)
-		render_set_uniform(e_uniform.EMISSIVE, 0)
-	}
+
+	render_set_uniform(e_uniform.METALLIC, 0)
+	render_set_uniform(e_uniform.ROUGHNESS, waterreflections ? app.project_render_water_roughness : 1)
+	render_set_uniform(e_uniform.EMISSIVE, 0)
 	
 	// Texture
 	shader_texture_filter_mipmap = app.project_render_texture_filtering

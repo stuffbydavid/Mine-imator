@@ -67,8 +67,10 @@ function res_load(reload = false)
 			{
 				if (block_sheet_texture[size] != null)
 					texture_free(block_sheet_texture[size])
+				
 				if (block_sheet_texture_material[size] != null)
 					texture_free(block_sheet_texture_material[size])
+				
 				if (block_sheet_texture_normal[size] != null)
 					texture_free(block_sheet_texture_normal[size])
 
@@ -82,7 +84,9 @@ function res_load(reload = false)
 				block_sheet_texture[e_block_sheet.STATIC16] = res_load_legacy_block_sheet(fn, load_format)
 				if (load_folder = save_folder)
 					filename = filename_new_ext(filename_name(fn), "_converted" + filename_ext(fn))
+				
 				texture_export(block_sheet_texture[e_block_sheet.STATIC16], save_folder + "/" + filename)
+				
 				type = e_res_type.BLOCK_SHEET
 			}
 			else
@@ -106,14 +110,18 @@ function res_load(reload = false)
 		{
 			res_update_display_name()
 
+			var hassource, packready;
+			hassource = file_exists_lib(fn)
+			packready = (!is_cpp() || app.project_pack = mc_res || (app.project_pack.ready && app.project_pack.block_json_map != null))
+
 			scenery_instant = false
-			if (type = e_res_type.SCHEMATIC && file_exists_lib(fn))
+			if (packready && type = e_res_type.SCHEMATIC && hassource)
 				scenery_instant = (file_get_size(fn) < scenery_instant_threshold)
 			
 			// Load from cached mesh
 			var cachefn, loadcache;
 			cachefn = fn + ".meshcache"
-			loadcache = true
+			loadcache = (packready || !hassource)
 
 			// Missing cache
 			if (!file_exists_lib(cachefn))
@@ -124,14 +132,14 @@ function res_load(reload = false)
 				loadcache = false
 				
 			// Legacy .nbt without metadata
-			else if (file_exists_lib(fn) && filename_ext(fn) = ".nbt" && !scenery_structure)
+			else if (hassource && filename_ext(fn) = ".nbt" && !scenery_structure)
 				loadcache = false
 
 			// Rebuild missing metadata from the source
-			else if (file_exists_lib(fn) && (ds_map_size(scenery_block_map) = 0 || !scenery_tl_types_count_ready))
+			else if (hassource && (ds_map_size(scenery_block_map) = 0 || !scenery_tl_types_count_ready))
 				loadcache = false
 
-			if (loadcache && res_load_block_cache(cachefn))
+			if (loadcache && res_load_block_cache(cachefn, hassource))
 			{
 				res_load_scenery_filter_mask()
 
@@ -263,44 +271,9 @@ function res_load(reload = false)
 				model_block_map = null
 			}
 			
-			// Create texture map (file.png/jpg->texture)
-			if (model_texture_map != null)
-			{
-				var key = ds_map_find_first(model_texture_map);
-				while (!is_undefined(key))
-				{
-					texture_free(model_texture_map[?key])
-					key = ds_map_find_next(model_texture_map, key)
-				}
-				ds_map_destroy(model_texture_map)
-				model_texture_map = null
-			}
-			
-			if (model_texture_material_map != null)
-			{
-				var key = ds_map_find_first(model_texture_material_map);
-				while (!is_undefined(key))
-				{
-					texture_free(model_texture_material_map[?key])
-					key = ds_map_find_next(model_texture_material_map, key)
-				}
-				ds_map_destroy(model_texture_material_map)
-				model_texture_material_map = null
-			}
-			
-			if (model_texture_normal_map != null)
-			{
-				var key = ds_map_find_first(model_texture_normal_map);
-				while (!is_undefined(key))
-				{
-					if (model_texture_normal_map[?key] != null)
-						texture_free(model_texture_normal_map[?key])
-					key = ds_map_find_next(model_texture_normal_map, key)
-				}
-				ds_map_destroy(model_texture_normal_map)
-				model_texture_normal_map = null
-			}
-			
+			// Free model textures
+			res_clear_model_textures()
+
 			// Load model from .mimodel or block .json
 			if (filename_ext(fn) = ".mimodel")
 			{

@@ -37,7 +37,8 @@ function tab_build_tool()
 	dy += 32
 
 	// Block/special block picker
-	var picker, pickerh, settingsy, settingsh, listy, all, showstates, signtext, selectors, res, states, asset, script, selected;
+	var picker, pickerh, settingsy, settingsh, listy, listall, showstates;
+	var signtext, selectors, res, states, asset, script, selected;
 	res = project_pack_res
 	if (structurevalue != null)
 		res = structurevalue.render_res_diffuse
@@ -57,16 +58,16 @@ function tab_build_tool()
 		script = action_bench_block_state
 	}
 	
-	all = (picker.build_list_active = "all")
-	showstates = (selected != null && (all || ds_list_find_index(picker.display_list, selected) >= 0))
+	listall = (picker.build_list_active = "all")
+	showstates = (selected != null && (listall || ds_list_find_index(picker.display_list, selected) >= 0))
 	signtext = (showstates && asset.object_index = obj_block && asset.tl_has_text)
 	if (showstates)
 	{
 		selectors = []
-		if (!all)
+		if (!listall)
 			selectors = selected[1]
 
-		state_settings_load(asset, true, states, dw, all && picker.grid_view, 3, selectors)
+		state_settings_load(asset, true, states, dw, listall && picker.grid_view, 3, selectors)
 	}
 	else
 		state_settings_height = 0
@@ -85,7 +86,7 @@ function tab_build_tool()
 
 	// State settings
 	content_capwid = 0
-	if (showstates && all = (picker.build_list_active = "all"))
+	if (showstates && listall = (picker.build_list_active = "all"))
 	{
 		if (state_settings_height > 0)
 			dy += draw_state_settings(picker.search_tbx.text, script, dx, dy, dw, res, tab.state_picker)

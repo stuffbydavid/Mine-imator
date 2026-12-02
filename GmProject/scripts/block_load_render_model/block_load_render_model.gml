@@ -5,13 +5,20 @@
 /// @arg opaque
 /// @arg weight
 /// @arg [resource]
+/// @arg [previewcolors]
+/// @arg [packresource]
+/// @arg [fallbackcolor]
 
-function block_load_render_model(model, rot, uvlock, opaque, wei, res = null)
+function block_load_render_model(model, rot, uvlock, opaque, wei, res = null, previewcolors = true, packres = null, fallbackcolor = undefined)
 {
-	var rotmat, modelstate, coly, alphay, colz, alphaz;
+	var rotmat, modelstate, coly, alphay, colz, alphaz, customslots;
+
+	customslots = null
+	if (packres != null)
+		customslots = packres.block_texture_slot_map
 	
-	// Get 
-	if (res = null)
+	previewcolors = (res = null && previewcolors)
+	if (previewcolors)
 	{
 		modelstate = model_state_obj.id
 		coly = modelstate.model_preview_color[YP]
@@ -39,8 +46,14 @@ function block_load_render_model(model, rot, uvlock, opaque, wei, res = null)
 	
 	with (new_obj(obj_block_render_model))
 	{
-		rendermodel_id = array_length(block_rendermodels)
-		array_add(block_rendermodels, id)
+		if (ds_stack_empty(block_rendermodels_free_index))
+			rendermodel_id = array_length(block_rendermodels)
+		else
+			rendermodel_id = ds_stack_pop(block_rendermodels_free_index)
+		
+		block_rendermodels[@rendermodel_id] = id
+
+		self.opaque = null
 		
 		var elementmodel, texturemap;
 		elementmodel = null
@@ -59,6 +72,8 @@ function block_load_render_model(model, rot, uvlock, opaque, wei, res = null)
 			
 			model = model.parent
 		}
+
+		var texcount = ds_map_size(texturemap);
 		
 		// Reset emissive
 		emissive = 0
@@ -89,6 +104,7 @@ function block_load_render_model(model, rot, uvlock, opaque, wei, res = null)
 		
 		// Flag vertex buffers used
 		block_vbuffer_used = array_create(e_block_depth.amount * e_block_vbuffer.amount, false)
+		block_mesh_has_faces = false
 		
 		if (elementmodel != null)
 		{
@@ -409,22 +425,25 @@ function block_load_render_model(model, rot, uvlock, opaque, wei, res = null)
 						}
 						
 						// Texture
-						var texname, texpos, texsize, uvscale;
+						var texface, texname, texpos, texsize, uvscale;
+						texface = f
 						if (uvlock && elem.face_render[nd]) // Keep texture on UV lock
-							texname = elem.face_texture[nd]
-						else
-							texname = elem.face_texture[f]
+							texface = nd
 						
+						texname = elem.face_texture[texface]
+						
+						var refcount = 0;
 						while (string_char_at(texname, 1) = "#") // Fetch from map
 						{
 							texname = string_delete(texname, 1, 1)
-							if (is_undefined(texturemap[?texname]))
+							if (refcount >= texcount || is_undefined(texturemap[?texname]))
 							{
 								log("Could not find block texture", texname)
 								texname = ""
 								break
 							}
 							texname = texturemap[?texname]
+							refcount++
 						}
 						
 						// All?
@@ -469,27 +488,34 @@ function block_load_render_model(model, rot, uvlock, opaque, wei, res = null)
 						else
 						{
 							// Apply UVs to block sheet/texture
-							var slot, slotcode, texturepage, sheetwidth, sheetheight, sheetblocksize;
+							var slot, index, texturepage, sheetwidth, sheetheight, sheetblocksize, depthres;
 
 							face_vbuffer[nd] = null
 							
 							if (opaque)
-								slotcode = mc_assets.block_texture_opaque_slot_map[?texname]
+								index = mc_assets.block_texture_opaque_slot_map[?texname]
 							else
-								slotcode = mc_assets.block_texture_slot_map[?texname]
+								index = mc_assets.block_texture_slot_map[?texname]
+
+							depthres = mc_res
+							if (is_undefined(index) && customslots != null)
+							{
+								index = customslots[?texname]
+								depthres = packres
+							}
 							
-							if (is_undefined(slotcode)) // Missing texture, skip face
+							if (is_undefined(index)) // Missing texture, skip face
 							{
 								face_render[nd] = false
 								continue
 							}
 
-							texturepage = slotcode mod e_block_sheet.amount
-							slot = slotcode div e_block_sheet.amount
+							texturepage = index mod e_block_sheet.amount
+							slot = index div e_block_sheet.amount
 
 							if (texturepage = e_block_sheet.ANIMATED)
 							{
-								face_depth[nd] = mc_res.block_sheet_ani_depth_list[|slot]
+								face_depth[nd] = depthres.block_sheet_ani_depth_list[|slot]
 								face_block_vbuffer[nd] = e_block_vbuffer.ANIMATED
 								
 								// Check color
@@ -506,7 +532,7 @@ function block_load_render_model(model, rot, uvlock, opaque, wei, res = null)
 							}
 							else if (texturepage = e_block_sheet.STATIC16)
 							{
-								face_depth[nd] = mc_res.block_sheet_depth_list[|slot]
+								face_depth[nd] = depthres.block_sheet_depth_list[|slot]
 								face_block_vbuffer[nd] = e_block_vbuffer.STATIC16
 								
 								sheetwidth = minecraft_block_sheet_size[e_block_sheet.STATIC16][X]
@@ -515,6 +541,9 @@ function block_load_render_model(model, rot, uvlock, opaque, wei, res = null)
 								
 								// Check color
 								var col = mc_assets.block_texture_color_map[?texname];
+								if (is_undefined(col) && depthres = packres && elem.face_tint_index[texface] = 0) 
+									col = fallbackcolor
+
 								if (!is_undefined(col))
 								{
 									if (is_real(col))
@@ -550,7 +579,7 @@ function block_load_render_model(model, rot, uvlock, opaque, wei, res = null)
 							uvscale = sheetblocksize / block_size
 							
 							// Get preview color for world importer
-							if (res = null)
+							if (previewcolors)
 							{
 								if ((nd = ZP && other.preview_color[ZP] = null && alphaz != 0) ||
 									(nd = YP && other.preview_color[YP] = null && alphay != 0))
@@ -737,6 +766,7 @@ function block_load_render_model(model, rot, uvlock, opaque, wei, res = null)
 						{
 							var bufferindex = face_depth[f] * e_block_vbuffer.amount + face_block_vbuffer[f];
 							other.block_vbuffer_used[@bufferindex] = true
+							other.block_mesh_has_faces = true
 						}
 					}
 					

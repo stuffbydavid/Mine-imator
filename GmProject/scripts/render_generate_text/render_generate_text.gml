@@ -125,7 +125,7 @@ function render_generate_text(str, res, is3d, halign = "center", valign = "cente
 		texture_free(text_texture[1])
 	text_texture[1] = texture_surface(outlinesurf)
 	
-	// Create vbuffers
+	// Create vertex buffers
 	text_vbuffer[0] = render_generate_text_buffer(is3d, surf, xx, zz, wid, hei)
 	text_vbuffer[1] = render_generate_text_buffer(is3d, outlinesurf, xx, zz, wid, hei)
 	

@@ -255,10 +255,14 @@ namespace CppProject
 			WorldVec otherPos = WorldVec(BLOCK_BOX_RADIUS, BLOCK_BOX_RADIUS, BLOCK_BOX_RADIUS) + WorldVec(offset);
 			BuilderState otherState = section->GetBuilderState(otherPos);
 			obj_block* otherBlock = otherState.blockId ? ObjTypeOpt(obj_block, global::block_objs.Value(otherState.blockId)) : nullptr;
-			if (!otherBlock || !otherBlock->state_id_model_obj.IsArray())
+			if (!otherBlock)
 				continue;
 
-			VarType value = otherBlock->state_id_model_obj.Arr().Value(otherState.stateId);
+			VarType modelObjs = block_get_state_models(otherBlock->id);
+			if (!modelObjs.IsArray())
+				continue;
+
+			VarType value = modelObjs.Arr().Value(otherState.stateId);
 			if (value.IsArray() || value.IsUndefined() || value == null_)
 				continue;
 

@@ -6,7 +6,7 @@ function res_update_model_shape()
 	if (model_shape_alpha_map != null)
 		ds_map_clear(model_shape_alpha_map)
 	
-	// Clear old vbuffers
+	// Clear old vertex buffers
 	if (model_shape_vbuffer_map != null && ds_map_size(model_shape_vbuffer_map) > 0)
 	{
 		var key = ds_map_find_first(model_shape_vbuffer_map);

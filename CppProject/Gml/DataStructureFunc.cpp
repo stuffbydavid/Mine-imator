@@ -93,6 +93,12 @@ namespace CppProject
 			list->vec.insert(std::min((IntType)list->vec.size(), index), { value, 0 });
 	}
 
+	BoolType ds_list_is_map(IntType id, IntType index)
+	{
+		const List* list = FindList(id);
+		return list && index >= 0 && index < list->vec.size() && list->vec[index].dsType == ds_type_map;
+	}
+
 	IntType ds_list_mark_as_list(IntType id, IntType index)
 	{
 		if (List* list = FindList(id))

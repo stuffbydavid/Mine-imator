@@ -1,15 +1,17 @@
-function block_load_variant_model(map, block)
+/// @arg map
+/// @arg block
+/// @arg packresource
+
+function block_load_variant_model(map, block, packres = null)
 {
-	if (is_undefined(map[?"model"]))
+	if (!ds_map_valid(map) || !is_string(map[?"model"]))
 	{
 		log("Missing parameter \"model\"")
 		return false
 	}
 	
 	// Model
-	var blockname, blockmodel;
-	blockname = string_replace(map[?"model"], "minecraft:", "")
-	blockmodel = block_load_model_file(load_assets_dir + mc_models_directory + blockname + ".json")
+	var blockmodel = block_load_model_file(block_get_model_path(map[?"model"], packres), null, packres);
 	
 	if (!blockmodel)
 		return false
@@ -17,11 +19,11 @@ function block_load_variant_model(map, block)
 	// Rotation
 	var rot = vec3(0, 0, 0);
 	if (!is_undefined(map[?"x"]))
-		rot[X] = clamp(snap(map[?"x"], 90), 0, 270)
+		rot[X] = mod_fix(snap(map[?"x"], 90) mod 360, 360)
 	if (!is_undefined(map[?"y"]))
-		rot[Z] = clamp(snap(map[?"y"], 90), 0, 270)
+		rot[Z] = mod_fix(snap(map[?"y"], 90) mod 360, 360)
 	if (!is_undefined(map[?"z"]))
-		rot[Y] = clamp(snap(map[?"z"], 90), 0, 270)
+		rot[Y] = mod_fix(snap(map[?"z"], 90) mod 360, 360)
 	
 	// UV lock
 	var uvlock = false;
@@ -42,12 +44,26 @@ function block_load_variant_model(map, block)
 	
 	model_state_obj = other
 	
-	// Create model for rendering
-	model[model_amount] = block_load_render_model(blockmodel, rot, uvlock, false, weight)
-	
-	if (block.type = "leaves") // For "Opaque leaves" setting
-		model[model_amount].opaque = block_load_render_model(blockmodel, rot, uvlock, true, weight)
-	
+	var fallbackcolor = undefined;
+	if (packres != null)
+		fallbackcolor = mc_assets.block_texture_color_map[?"block/" + filename_new_ext(other.name, "")]
+
+	var leaves = (block.type = "leaves");
+	if (packres != null && packres.block_model_load_list != null) // Queue model for loading
+		ds_list_add(packres.block_model_load_list, [ blockmodel, id, model_amount, rot, uvlock, weight, leaves, fallbackcolor ])
+	else
+	{
+		// Create model for rendering
+		var previewcolors, rendermodel;
+		previewcolors = (packres = null)
+		rendermodel = block_load_render_model(blockmodel, rot, uvlock, false, weight, null, previewcolors, packres, fallbackcolor)
+
+		if (leaves)
+			rendermodel.opaque = block_load_render_model(blockmodel, rot, uvlock, true, weight, null, previewcolors, packres, fallbackcolor)
+
+		model[model_amount] = rendermodel
+	}
+
 	model_amount++
 	
 	return true

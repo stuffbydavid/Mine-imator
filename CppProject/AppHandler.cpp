@@ -44,6 +44,8 @@ namespace CppProject
 	Random::ThreadData Random::threadData[OPENMP_MAX_THREADS];
 	IntType Printer::indent = 0;
 
+	void PackCacheFinishWrites();
+
 	AppHandler::AppHandler(int& argc, char* argv[])
 	{
 		handler = this;
@@ -296,6 +298,8 @@ namespace CppProject
 	int AppHandler::Run()
 	{
 		int result = qApp->exec();
+
+		PackCacheFinishWrites();
 
 		// Wait for all threads to finish
 		for (QThread* thread : threads)

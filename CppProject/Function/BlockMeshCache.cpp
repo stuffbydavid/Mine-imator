@@ -1,19 +1,70 @@
 #include "Generated/Scripts.hpp"
 
+#include "Asset/DataStructure.hpp"
 #include "Asset/VertexBuffer.hpp"
 #include "Compress.hpp"
 
+#include <QCryptographicHash>
 #include <QDataStream>
+#include <QtEndian>
 
 #define BLOCK_MESH_CACHE_ENABLED 1
 
 namespace CppProject
 {
-	static constexpr uchar BLOCK_MESH_CACHE_FORMAT = 7;
+	static constexpr uchar BLOCK_MESH_CACHE_FORMAT = 9;
 
-	// 2.0 mesh cache uses untransformed vertices and a 32x32 static block sheet
+	// 2.0 mesh cache uses untransformed vertices and the original block sheets
 	static constexpr uchar BLOCK_MESH_CACHE_FORMAT_LEGACY = 2;
 	static constexpr IntType BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE = 32;
+	static constexpr IntType BLOCK_MESH_CACHE_LEGACY_ANIMATED_HEIGHT = 2;
+
+	// Returns the active pack's block model and texture hash
+	static quint64 BlockMeshCachePackHash()
+	{
+		IntType packId = res_eval(project_pack_res);
+		if (packId == global::mc_res)
+			return 0;
+
+		obj_resource* pack = ObjTypeOpt(obj_resource, packId);
+		if (!pack)
+			return 0;
+
+		Map* models = FindMap(pack->block_state_id_model_map);
+		if (!models || !models->GetSize())
+			return 0;
+
+		const quint64 jsonHash = quint64(pack->block_json_hash);
+		const Map* slotMap = FindMap(pack->block_texture_slot_map);
+		if (!slotMap || slotMap->map.isEmpty())
+			return jsonHash;
+
+		// Construct hash byte array
+		QByteArray data;
+		QDataStream out(&data, QIODevice::WriteOnly);
+		out << jsonHash;
+
+		// Create ordered map to ensure consistent hash
+		QMap<qint32, QString> texturesBySlot;
+		for (auto it = slotMap->map.constBegin(); it != slotMap->map.constEnd(); ++it)
+			texturesBySlot.insert(qint32(it.value().value.ToInt()), it.key().ToStr().QStr());
+
+		// Add texture slot depths to hash
+		for (auto it = texturesBySlot.constBegin(); it != texturesBySlot.constEnd(); ++it)
+		{
+			const qint32 index = it.key();
+			const IntType sheet = index % e_block_sheet_amount;
+			const IntType slot = index / e_block_sheet_amount;
+
+			const List* depths = FindList(pack->block_sheet_depth_list);
+			if (sheet == e_block_sheet_ANIMATED)
+				depths = FindList(pack->block_sheet_ani_depth_list);
+
+			out << it.value() << index << uchar(depths->Value(slot).ToInt());
+		}
+
+		return qFromBigEndian<quint64>(QCryptographicHash::hash(data, QCryptographicHash::Sha256).constData());
+	}
 
 	void res_save_block_cache(Scope<obj_resource> self, StringType filename)
 	{
@@ -26,7 +77,7 @@ namespace CppProject
 			return;
 
 		QByteArray assetsVersion = VarGetStr(global::_app->setting_minecraft_assets_version).QStr().toUtf8();
-		qint64 totalBytes = sizeof(uchar) + sizeof(quint16) + assetsVersion.size() + sizeof(qint64) * 3 + sizeof(qint32) * 3;
+		qint64 totalBytes = sizeof(uchar) + sizeof(quint16) + assetsVersion.size() + sizeof(quint64) + sizeof(qint64) * 3 + sizeof(qint32) * 3;
 
 		for (IntType s = 0; s < res->block_meshes.Size(); s++)
 		{
@@ -71,6 +122,10 @@ namespace CppProject
 		out << (quint16)assetsVersion.size();
 		out.writeRawData(assetsVersion.constData(), assetsVersion.size());
 
+		// Save active pack model hash
+		const quint64 currentPackHash = BlockMeshCachePackHash();
+		out << currentPackHash;
+
 		// Save size
 		out << (qint64)res->scenery_size.Value(X_).ToInt();
 		out << (qint64)res->scenery_size.Value(Y_).ToInt();
@@ -107,12 +162,13 @@ namespace CppProject
 			return;
 		}
 
+		// Asyncronous Zstd compression
 		Zstd::WriteAsync(std::move(data), filename.QStr(), "Block mesh cache", 3);
 	}
 
 	static BoolType LoadLegacyBlockCache(Scope<obj_resource> self, QDataStream& in);
 
-	BoolType res_load_block_cache(Scope<obj_resource> self, StringType filename)
+	BoolType res_load_block_cache(Scope<obj_resource> self, StringType filename, BoolType hasSource)
 	{
 	#if !BLOCK_MESH_CACHE_ENABLED
 		return false;
@@ -125,17 +181,19 @@ namespace CppProject
 		if (!file.open(QIODevice::ReadOnly))
 			return false;
 
-		BoolType legacy = file.peek(2) == QByteArray::fromHex("1f8b");
+		BoolType legacy = (file.peek(2) == QByteArray::fromHex("1f8b"));
 		file.close();
 
+		// Legacy mesh cache is Gzip compressed, modern uses Zstd
 		QByteArray data;
-		BoolType decompressed = legacy ? Gzip::Decompress(filename, data) : Zstd::Decompress(filename.QStr(), data);
+		BoolType decompressed = (legacy ? Gzip::Decompress(filename, data) : Zstd::Decompress(filename.QStr(), data));
 		if (!decompressed)
 			return false;
 
 		tmr.Reset();
 
 		QDataStream in(&data, QIODevice::ReadOnly);
+		const quint64 currentPackHash = BlockMeshCachePackHash();
 
 		uchar format = 0;
 		in >> format;
@@ -145,6 +203,10 @@ namespace CppProject
 		// Legacy file
 		if (legacy && format == BLOCK_MESH_CACHE_FORMAT_LEGACY)
 		{
+			// Reject if non-default pack is selected and source is available
+			if (hasSource && currentPackHash)
+				return false;
+
 			BoolType loaded = LoadLegacyBlockCache(self, in);
 			if (loaded)
 				tmr.Print("Load legacy block mesh cache");
@@ -152,7 +214,7 @@ namespace CppProject
 			return loaded;
 		}
 
-		if (in.status() != QDataStream::Ok || legacy || format != BLOCK_MESH_CACHE_FORMAT)
+		if (legacy || format != BLOCK_MESH_CACHE_FORMAT)
 			return false;
 
 		quint16 assetsVersionSize = 0;
@@ -163,6 +225,15 @@ namespace CppProject
 		QByteArray assetsVersion(assetsVersionSize, '\0');
 		if (in.readRawData(assetsVersion.data(), assetsVersionSize) != assetsVersionSize
 			|| assetsVersion != VarGetStr(global::_app->setting_minecraft_assets_version).QStr().toUtf8())
+			return false;
+
+		quint64 packHash = 0;
+		in >> packHash;
+		if (in.status() != QDataStream::Ok)
+			return false;
+
+		// Reject mismatching pack hash if source is available
+		if (hasSource && packHash != currentPackHash)
 			return false;
 
 		// Load size
@@ -212,6 +283,7 @@ namespace CppProject
 			}
 
 			meshVbuffers[s].resize(vbufCount);
+
 			for (IntType i = 0; i < vbufCount; i++)
 			{
 				if (!(mask & (quint64(1) << i)))
@@ -219,6 +291,7 @@ namespace CppProject
 
 				VertexBuffer* vbuf = new VertexBuffer(in);
 				meshVbuffers[s][i] = vbuf;
+
 				if (!vbuf->valid || !vbuf->numIndices)
 				{
 					valid = false;
@@ -259,16 +332,22 @@ namespace CppProject
 					blockMesh->block_vbuffer_render_offsets[i / e_block_vbuffer_amount] = blockMesh->block_vbuffer_render_order.Size();
 
 				VertexBuffer* vbuf = meshVbuffers[s][i];
-				buffers[i] = (vbuf ? vbuf->id : null_);
-				active[i] = (vbuf != nullptr);
 				if (vbuf)
 				{
+					buffers[i] = vbuf->id;
+					active[i] = true;
+
 					IntType depth = i / e_block_vbuffer_amount;
 					depths[depth] = true;
 					if (depth != e_block_depth_DEPTH0)
 						transparent = true;
 
 					blockMesh->block_vbuffer_render_order.Append(i);
+				}
+				else
+				{
+					buffers[i] = null_;
+					active[i] = false;
 				}
 			}
 
@@ -311,10 +390,14 @@ namespace CppProject
 		if (meshCount > std::numeric_limits<int>::max())
 			return false;
 
-		VarType sheetSize = global::minecraft_block_sheet_size.Value(e_block_sheet_STATIC16);
-		const RealType staticUvScaleX = BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE / sheetSize.Value(X_).ToReal();
-		const RealType staticUvScaleY = BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE / sheetSize.Value(Y_).ToReal();
+		const VarType sheetSize = global::minecraft_block_sheet_size.Value(e_block_sheet_STATIC16);
+		const VarType animatedSize = global::minecraft_block_sheet_size.Value(e_block_sheet_ANIMATED);
+		const IntType sheetWidth = sheetSize.Value(X_).ToInt();
+		const RealType sheetHeight = sheetSize.Value(Y_).ToReal();
+		const RealType animatedUvScaleX = BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE / animatedSize.Value(X_).ToReal();
+		const RealType animatedUvScaleY = BLOCK_MESH_CACHE_LEGACY_ANIMATED_HEIGHT / animatedSize.Value(Y_).ToReal();
 		const RealType legacyBlockWidth = (RealType)sizeY * block_size_;
+
 		const IntType vbufCount = e_block_depth_amount * e_block_vbuffer_amount;
 		QVector<QVector<VertexBuffer*>> meshVbuffers((int)meshCount);
 
@@ -452,8 +535,18 @@ namespace CppProject
 
 					if (staticSheet)
 					{
-						vertex.u *= staticUvScaleX;
-						vertex.v *= staticUvScaleY;
+						const RealType u = old.u * BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE;
+						const RealType v = old.v * BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE;
+						const IntType col = std::floor(u);
+						const IntType row = std::floor(v);
+						const IntType slot = row * BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE + col;
+						vertex.u = (slot % sheetWidth + u - col) / sheetWidth;
+						vertex.v = (slot / sheetWidth + v - row) / sheetHeight;
+					}
+					else
+					{
+						vertex.u *= animatedUvScaleX;
+						vertex.v *= animatedUvScaleY;
 					}
 				}
 
@@ -553,17 +646,21 @@ namespace CppProject
 
 				VertexBuffer* vbuf = meshVbuffers[s][i];
 				if (vbuf)
-					vbuf->Complete(false);
-
-				buffers[i] = (vbuf ? vbuf->id : null_);
-				active[i] = (vbuf != nullptr);
-				if (vbuf)
 				{
+					vbuf->Complete(false);
+					buffers[i] = vbuf->id;
+					active[i] = true;
+
 					IntType depth = i / e_block_vbuffer_amount;
 					depths[depth] = true;
 					blockMesh->block_vbuffer_render_order.Append(i);
 					if (depth != e_block_depth_DEPTH0)
 						transparent = true;
+				}
+				else
+				{
+					buffers[i] = null_;
+					active[i] = false;
 				}
 			}
 

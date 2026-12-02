@@ -442,8 +442,7 @@
 		"unlimited_values": "WARNING: Values will be able to be set outside of their normal limits, which could crash the program, cause project corruption or other undefined behaviour depending on the value being changed.\nContinue?",
 		"restore_controls": "Are you sure you want to restore all controls?",
 		"set_as_default": "Are you sure you want to set these settings as the default? This cannot be undone.",
-		"reset_render": "Are you sure you want to reset all render settings?",
-		"project_pack": "Set this resource pack as the project pack?"
+		"reset_render": "Are you sure you want to reset all render settings?"
 	},
 	"file_dialog/": {
 		"open/": {

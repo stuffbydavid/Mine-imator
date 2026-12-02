@@ -116,7 +116,15 @@ function preview_draw(preview, xx, yy, width, height)
 		m = (1 - 0.25 * mouse_wheel * !preview.xy_lock * !keyboard_check(vk_control))
 		if (m != 1)
 		{
-			preview.goalzoom = clamp(preview.goalzoom * m, 0.1, 100)
+			var zoommin = 0.1;
+			
+			// Adjust zoom bounds by texture size
+			if (!is3d && sprite_exists(preview.texture))
+				zoommin = min(zoommin,
+					max(1, width) / (2 * texture_width(preview.texture)),
+					max(1, height) / (2 * texture_height(preview.texture)))
+
+			preview.goalzoom = clamp(preview.goalzoom * m, zoommin, 100)
 			preview.goalxoff = preview.xoff + (mouse_x - (xx + width / 2)) / preview.zoom - (mouse_x - (xx + width / 2)) / preview.goalzoom
 			preview.goalyoff = preview.yoff + (mouse_y - (yy + height / 2)) / preview.zoom - (mouse_y - (yy + height / 2)) / preview.goalzoom
 		}

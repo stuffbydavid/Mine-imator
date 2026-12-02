@@ -96,7 +96,8 @@ function minecraft_assets_load_startup_version()
 	load_assets_startup_dir = mc_file_directory + version + (patch > 1 ? "_" + string(patch) : "") + "/"
 	load_assets_dir = load_assets_startup_dir
 	load_assets_state_file_map = ds_map_create() // filename -> model
-	load_assets_model_file_map = ds_map_create() // filename -> model
+	
+	mc_res.block_model_file_map = ds_map_create()
 	
 	return true
 }

@@ -1,16 +1,18 @@
 /// @desc Returns a texture name without a trailing render tag, if it has one.
+/// @arg texturename
+/// @arg tag
 
-function minecraft_assets_block_texture_tag_base(texturename, tag)
+function minecraft_assets_block_texture_tag_base(texname, tag)
 {
-	var taglength, namelength, tagstart;
-	taglength = string_length(tag)
-	namelength = string_length(texturename)
-	if (namelength <= taglength)
+	var taglen, namelen, tagstart;
+	taglen = string_length(tag)
+	namelen = string_length(texname)
+	if (namelen <= taglen)
 		return undefined
 
-	tagstart = namelength - taglength + 1
-	if (string_copy(texturename, tagstart, taglength) != tag)
+	tagstart = namelen - taglen + 1
+	if (string_copy(texname, tagstart, taglen) != tag)
 		return undefined
 
-	return string_delete(texturename, tagstart, taglength)
+	return string_delete(texname, tagstart, taglen)
 }

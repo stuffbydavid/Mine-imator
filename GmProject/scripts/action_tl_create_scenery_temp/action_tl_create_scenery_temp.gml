@@ -118,12 +118,17 @@ function action_tl_create_scenery_temp()
 			with (save_id_find(exporting[1][i]))
 			{
 				// Read the block or entity timeline type
-				var data, tltype;
+				var data, block, tltype;
 				data = tl_get_block_build()
+				block = null
 				tltype = ""
 				
 				if (data != null)
-					tltype = block_objs[data[0]].tl_type
+				{
+					block = block_objs[data[0]]
+					if (block.timeline)
+						tltype = block.tl_type
+				}
 				else if (type = e_tl_type.SPECIAL_BLOCK)
 				{
 					var model = mc_assets.model_name_map[?temp.model_name];
@@ -139,7 +144,7 @@ function action_tl_create_scenery_temp()
 					continue
 
 				// Blocks without scenery timelines use hidden mesh cells instead
-				if (data = null || block_objs[data[0]].timeline)
+				if (block = null || block.timeline)
 					array_add(parts, id)
 			}
 		}

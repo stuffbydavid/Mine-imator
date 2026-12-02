@@ -98,11 +98,12 @@ function block_set_chest()
 							continue
 						
 						block = builder_get_block(xx, yy, pos[Z])
-						if (block = null || block.state_id_model_obj = null)
+						var statemodels = block_get_state_models(block);
+						if (block = null || statemodels = null)
 							continue
 						
 						state = builder_get_state_id(xx, yy, pos[Z])
-						model = block.state_id_model_obj[state]
+						model = statemodels[state]
 						if (is_undefined(model) || model = null || is_array(model))
 							continue
 						

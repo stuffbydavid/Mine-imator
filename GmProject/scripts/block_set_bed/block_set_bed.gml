@@ -75,10 +75,11 @@ function block_set_bed()
 		return pos
 	}
 
+	var statemodels = block_get_state_models(block_current);
 	if (builder_scenery || build_edit)
 	{
 		// Cull each half against its own neighbors, without the standalone bed's offset
-		var model = block_current.state_id_model_obj[block_state_id_current].model[0];
+		var model = statemodels[block_state_id_current].model[0];
 		model.offset[X] = 0
 		model.offset[Y] = 0
 		return 0
@@ -89,8 +90,8 @@ function block_set_bed()
 	
 	// Pick models
 	var headmodel, footmodel;
-	headmodel = block_current.state_id_model_obj[block_state_id_current].model[0]
-	footmodel = block_current.state_id_model_obj[connected[1]].model[0]
+	headmodel = statemodels[block_state_id_current].model[0]
+	footmodel = statemodels[connected[1]].model[0]
 	
 	footmodel.offset[X] = offset[X] * block_size
 	footmodel.offset[Y] = offset[Y] * block_size
