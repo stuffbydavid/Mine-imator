@@ -39,6 +39,7 @@ function render_world_sky_clouds()
 	render_set_uniform(e_uniform.METALLIC, 0)
 	render_set_uniform(e_uniform.ROUGHNESS, 1)
 	render_set_uniform(e_uniform.EMISSIVE, 0)
+	render_set_uniform(e_uniform.NORMAL_STRENGTH, 1)
 	render_set_uniform(e_uniform.LIGHT_SPECULAR, 0)
 	
 	// Texture

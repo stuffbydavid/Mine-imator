@@ -32,7 +32,7 @@ function render_world_block_meshes(obj, resdif, resnorm, resmat, meshoffset = 0,
 
 	// Cache submissions across all meshes using the same resources
 	var texlast, matlast, normlast, formatlast, colorlast, waterlast;
-	var roughlast, metallast, emissivelast, framelast, vbufprev, filterprev, meshend, mesheditcount;
+	var roughlast, metallast, emissivelast, normstrlast, framelast, vbufprev, filterprev, meshend, mesheditcount;
 	texlast = null
 	matlast = null
 	normlast = null
@@ -42,6 +42,7 @@ function render_world_block_meshes(obj, resdif, resnorm, resmat, meshoffset = 0,
 	roughlast = null
 	metallast = null
 	emissivelast = null
+	normstrlast = null
 	framelast = null
 	vbufprev = null
 	filterprev = null
@@ -158,13 +159,14 @@ function render_world_block_meshes(obj, resdif, resnorm, resmat, meshoffset = 0,
 						if (opaquepass)
 							gpu_set_opaque_pass(vb = e_block_vbuffer.STATIC16 || vb = e_block_vbuffer.ANIMATED)
 
-						var tex, texmat, texnorm, col, roughness, metallic, emissive, waterreflections;
+						var tex, texmat, texnorm, col, roughness, metallic, emissive, normal_strength, waterreflections;
 						texmat = 0
 						texnorm = 0
 						col = shader_blend_color
 						roughness = shader_uniform_roughness
 						metallic = shader_uniform_metallic
 						emissive = shader_uniform_emissive
+						normal_strength = shader_uniform_normal_strength
 						waterreflections = (water && app.project_render_water_reflections)
 
 						if (vb = e_block_vbuffer.ANIMATED || water)
@@ -275,6 +277,12 @@ function render_world_block_meshes(obj, resdif, resnorm, resmat, meshoffset = 0,
 								render_set_uniform(e_uniform.EMISSIVE, emissive)
 								emissivelast = emissive
 							}
+
+							if (normstrlast != normal_strength)
+							{
+								render_set_uniform(e_uniform.NORMAL_STRENGTH, normal_strength)
+								normstrlast = normal_strength
+							}
 						}
 
 						if (texlast != tex)
@@ -307,6 +315,7 @@ function render_world_block_meshes(obj, resdif, resnorm, resmat, meshoffset = 0,
 		render_set_uniform(e_uniform.ROUGHNESS, shader_uniform_roughness)
 		render_set_uniform(e_uniform.METALLIC, shader_uniform_metallic)
 		render_set_uniform(e_uniform.EMISSIVE, shader_uniform_emissive)
+		render_set_uniform(e_uniform.NORMAL_STRENGTH, shader_uniform_normal_strength)
 	}
 	
 	if (filterprev != null)

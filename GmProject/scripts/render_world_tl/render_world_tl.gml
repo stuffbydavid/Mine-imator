@@ -146,6 +146,12 @@ function render_world_tl()
 		shader_uniform_roughness = value_inherit[e_value.ROUGHNESS]
 		render_set_uniform(e_uniform.ROUGHNESS, shader_uniform_roughness)
 	}
+
+	if (value_inherit[e_value.NORMAL_STRENGTH] != shader_uniform_normal_strength)
+	{
+		shader_uniform_normal_strength = value_inherit[e_value.NORMAL_STRENGTH]
+		render_set_uniform(e_uniform.NORMAL_STRENGTH, shader_uniform_normal_strength)
+	}
 	
 	if (wind != shader_uniform_wind)
 	{

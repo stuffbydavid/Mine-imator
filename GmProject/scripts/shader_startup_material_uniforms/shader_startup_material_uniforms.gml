@@ -18,6 +18,7 @@ function shader_startup_material_uniforms()
 	new_shader_uniform(e_uniform.ROUGHNESS)
 	new_shader_uniform(e_uniform.METALLIC)
 	new_shader_uniform(e_uniform.EMISSIVE)
+	new_shader_uniform(e_uniform.NORMAL_STRENGTH)
 	
 	// Subsurface
 	new_shader_uniform(e_uniform.SSS)

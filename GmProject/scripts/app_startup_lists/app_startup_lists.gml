@@ -45,6 +45,7 @@ function app_startup_lists()
 		"EMISSIVE",
 		"METALLIC",
 		"ROUGHNESS",
+		"NORMAL_STRENGTH",
 		"SUBSURFACE",
 		"SUBSURFACE_RADIUS_RED",
 		"SUBSURFACE_RADIUS_GREEN",

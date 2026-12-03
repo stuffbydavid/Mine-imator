@@ -13,6 +13,7 @@ function shader_use()
 	
 	render_set_uniform(e_uniform.METALLIC, 0)
 	render_set_uniform(e_uniform.ROUGHNESS, 1)
+	render_set_uniform(e_uniform.NORMAL_STRENGTH, 1)
 	
 	render_set_uniform(e_uniform.AA_MATRIX, aa_matrix)
 	render_set_uniform(e_uniform.TAA_MATRIX, aa_matrix)
