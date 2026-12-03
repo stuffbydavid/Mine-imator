@@ -80,6 +80,6 @@ For debugging a rendering issue in the pipeline, use `--pass <pass>` to save a h
 
 `depth`, `normal`, and `material` are available in the `all` grid but are not accepted as individual `--pass` values. To debug the generated HLSL/GLSL code from GML shaders, pass in `--saveShaders` to save the converted output into ShaderConverted/ in the build folder.
 
-To test render settings, use `--set "<settings>"` and pass in a comma-separated list of values, such as `"shadows=true,samples=64"`. You are advised to combine settings using spaces to perform multiple tests if needed, rather than multiple runs, for example `"shadows=true,samples=8 samples=16 samples=32"`. Consult RENDER.md for the full list of render and camera settings. For each frame, settings are restored to the defaults in `test_base.mirender`, if available.
+To test render settings, use `--set "<settings>"` and pass in a comma-separated list of values, such as `"shadows=true,samples=64"`. You are advised to combine settings using spaces to perform multiple tests if needed, rather than multiple runs, for example `"shadows=true,samples=8 samples=16 samples=32"`. Consult RENDER.md for the full list of render and camera settings.
 
 Agents must include `--agent <agent-name>` in benchmark invocations, such as `--agent Codex` or `--agent Gemini`, so the run directory identifies its producer.

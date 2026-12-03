@@ -533,17 +533,7 @@ namespace CppProject
 					vertex.SetColorIndex(colorIndex);
 					vertex.tangent = rotateDirection(vertex.tangent);
 
-					if (staticSheet)
-					{
-						const RealType u = old.u * BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE;
-						const RealType v = old.v * BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE;
-						const IntType col = std::floor(u);
-						const IntType row = std::floor(v);
-						const IntType slot = row * BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE + col;
-						vertex.u = (slot % sheetWidth + u - col) / sheetWidth;
-						vertex.v = (slot / sheetWidth + v - row) / sheetHeight;
-					}
-					else
+					if (!staticSheet)
 					{
 						vertex.u *= animatedUvScaleX;
 						vertex.v *= animatedUvScaleY;
@@ -567,16 +557,34 @@ namespace CppProject
 					if (!valid)
 						break;
 
-					RealType pos[3] = { 0, 0, 0 };
+					Vertex face[4];
+					RealType pos[3] = { 0, 0, 0 }, u = 0, v = 0;
 					for (IntType c = 0; c < count; c++)
 					{
-						const Vertex& vertex = vertices[corners[c]];
+						face[c] = vertices[corners[c]];
+						const Vertex& vertex = face[c];
 						pos[X_] += vertex.x;
 						pos[Y_] += vertex.y;
 						pos[Z_] += vertex.z;
+						u += vertex.u;
+						v += vertex.v;
 					}
 
-					const uint32_t normal = vertices[corners[0]].data1;
+					// Use the face center to keep rounded UV edges in the same texture slot
+					if (staticSheet)
+					{
+						const IntType col = std::floor(u * BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE / count);
+						const IntType row = std::floor(v * BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE / count);
+						const IntType slot = row * BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE + col;
+						for (IntType c = 0; c < count; c++)
+						{
+							Vertex& vertex = face[c];
+							vertex.u = (slot % sheetWidth + vertex.u * BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE - col) / sheetWidth;
+							vertex.v = (slot / sheetWidth + vertex.v * BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE - row) / sheetHeight;
+						}
+					}
+
+					const uint32_t normal = face[0].data1;
 					const uint8_t packedNormal[3] = { uint8_t(normal), uint8_t(normal >> 8), uint8_t(normal >> 16) };
 					IntType axis = 0;
 					for (IntType a = 1; a < 3; a++)
@@ -600,9 +608,9 @@ namespace CppProject
 						vbuf = new VertexBuffer;
 
 					if (quad)
-						vbuf->AddFace(vertices[corners[0]], vertices[corners[1]], vertices[corners[2]], vertices[corners[3]]);
+						vbuf->AddFace(face[0], face[1], face[2], face[3]);
 					else
-						vbuf->AddTriangle(vertices[corners[0]], vertices[corners[1]], vertices[corners[2]]);
+						vbuf->AddTriangle(face[0], face[1], face[2]);
 
 					i += quad ? 6 : 3;
 				}

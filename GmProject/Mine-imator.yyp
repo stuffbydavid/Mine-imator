@@ -2545,6 +2545,7 @@
     {"id":{"name":"render_update_frustum","path":"scripts/render_update_frustum/render_update_frustum.yy",},},
     {"id":{"name":"render_update_item","path":"scripts/render_update_item/render_update_item.yy",},},
     {"id":{"name":"render_update_text","path":"scripts/render_update_text/render_update_text.yy",},},
+    {"id":{"name":"render_wait_gpu","path":"scripts/render_wait_gpu/render_wait_gpu.yy",},},
     {"id":{"name":"render_watermark_image","path":"scripts/render_watermark_image/render_watermark_image.yy",},},
     {"id":{"name":"render_world_background","path":"scripts/render_world_background/render_world_background.yy",},},
     {"id":{"name":"render_world_block_map","path":"scripts/render_world_block_map/render_world_block_map.yy",},},

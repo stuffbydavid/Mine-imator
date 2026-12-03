@@ -60,6 +60,9 @@ function tests_run()
 	if (test_agent != "")
 		log("Test project agent", test_agent)
 	
+	if (test_no_export)
+		log("Test project export disabled")
+
 	// Run the queued resource loaders without drawing their loading popup
 	while (popup_loading.load_script != null)
 	{
@@ -69,23 +72,22 @@ function tests_run()
 	startup_error = false
 	log("Test project resources loaded")
 	
-	// Load base render preset, to be modified by text keyframes or program arguments
-	var mirenderfile, renderpreset;
-	mirenderfile = project_folder + "/test_base.mirender"
+	// Capture loaded project settings before applying test overrides
+	json_save_start(temp_file)
+	json_save_object_start()
+	project_save_render()
+	json_save_object_done()
+	json_save_done()
+
+	var basesettings, renderpreset;
+	basesettings = json_load(temp_file)
 	renderpreset = new_obj(obj_render_preset)
 	render_preset_map[?"test"] = renderpreset
-
-	with (render_default_settings)
-		if (file_exists_lib(mirenderfile))
-			render_preset_load(mirenderfile, false)
 	
 	// Argument settings are applied at the start of each frame after the current camera is resolved
 	if (test_render_settings != "")
 		argssettingsqueue = string_split_escaped(test_render_settings, " ")
 
-	with (render_default_settings)
-		render_preset_copy(renderpreset)
-	
 	// Show objects under "TestEnabled" folder
 	with (obj_timeline)
 		if (parent != app && string_contains(parent.name, "TestEnabled"))
@@ -157,8 +159,9 @@ function tests_run()
 				continue
 				
 			// Restore settings and camera to the base state for each renderer
-			with (render_default_settings)
-				render_preset_copy(renderpreset)
+			with (renderpreset)
+				render_preset_load_settings(basesettings[?"render"])
+			
 			render_apply_settings(renderpreset, e_renderer.COMMON)
 
 			if (timeline_camera)
@@ -225,61 +228,113 @@ function tests_run()
 				}
 
 				// Create filename from frame, renderer and current settings
-				var exportbasename = testdir + "/" + string(timeline_marker) + "_" + renderername;
-				if (cursetting != "")
-					exportbasename += "_" + filename_get_valid(cursetting)
-				
-				export_filename = exportbasename + ".png"
-			
+				var exportbasename;
+				if (!test_no_export)
+				{
+					exportbasename = testdir + "/" + string(timeline_marker) + "_" + renderername
+					if (cursetting != "")
+						exportbasename += "_" + filename_get_valid(cursetting)
+
+					export_filename = exportbasename + ".png"
+					popup_exportimage.renderer = renderer_current
+				}
+
 				render_lights = (renderer_current != e_renderer.QUICK || setting_quick_mode_shading)
-				popup_exportimage.renderer = renderer_current
 			
 				benchmark_render_total_time = 0
 				benchmark_surface_total_time = 0
 				benchmark_export_total_time = 0
 
-				var renderstarttime, exporttime, othertime;
+				var renderstarttime, testtime, othertime, rendersurf, waitstart;
 				renderstarttime = get_timer()
+				rendersurf = null
+				
+				render_active = "image"
+				render_effects = true
+				render_samples = -1
 				
 				// Render all samples
-				export_start("export_image")
-				while (export_update()) {}
+				do
+				{
+					render_start(rendersurf, timeline_camera, render_active, project_video_width, project_video_height)
+					if (renderer_current = e_renderer.QUICK)
+						render_low()
+					else
+						render_high()
 
-				exporttime = get_timer() - renderstarttime
-				othertime = exporttime - benchmark_render_total_time - benchmark_surface_total_time - benchmark_export_total_time
+					rendersurf = render_done()
+				}
+				until (renderer_current != e_renderer.REALISTIC || render_samples_done || render_samples >= project_render_samples)
+
+				// Count GPU completion as rendering time rather than image export
+				waitstart = get_timer()
+				render_wait_gpu()
+				benchmark_render_total_time += get_timer() - waitstart
+
+				if (!test_no_export)
+				{
+					var exportstart = get_timer();
+					surface_save_lib(rendersurf, export_filename, !render_background)
+					benchmark_export_total_time = get_timer() - exportstart
+				}
+
+				// Release the completed render after optional image export
+				render_active = null
+				render_samples = -1
+				render_free()
+				surface_free(rendersurf)
+
+				testtime = get_timer() - renderstarttime
+				othertime = testtime - benchmark_render_total_time - benchmark_surface_total_time - benchmark_export_total_time
 			
 				// Create CSV row with data
 				csv += string(timeline_marker) + ","
 				csv += renderername + ","
 				csv += string_replace_all(cursetting, ",", " ") + ","
+				
 				if (renderer_current = e_renderer.REALISTIC)
 					csv += string(project_render_samples) + ",,"
 				else
 					csv += "1,,"
-				csv += string_format((exporttime + benchmark_animate_total_time) / 1000, 0, 3) + ","
+					
+				csv += string_format((testtime + benchmark_animate_total_time) / 1000, 0, 3) + ","
 				csv += string_format(benchmark_render_total_time / 1000, 0, 3) + ","
 				csv += string_format(benchmark_surface_total_time / 1000, 0, 3) + ","
-				csv += string_format(benchmark_export_total_time / 1000, 0, 3) + ","
-				csv += string_format(othertime / 1000, 0, 3) + ","
+				
+				if (test_no_export)
+					csv += "N/A,N/A,"
+				else
+				{
+					csv += string_format(benchmark_export_total_time / 1000, 0, 3) + ","
+					csv += string_format(othertime / 1000, 0, 3) + ","
+				}
+				
 				csv += string(render_world_count) + ","
 				csv += string(get_vbuffer_triangles()) + ","
 				csv += string(get_vbuffer_render_calls()) + "\n"
 			
-				log("Test image", export_filename, string_format(exporttime / 1000, 0, 3) + " msec")
-				if (renderer_current = e_renderer.REALISTIC) // != e_renderer.QUICK later on
+				if (test_no_export)
+					log("Test render", timeline_marker, renderername, string_format(testtime / 1000, 0, 3) + " msec")
+				else
 				{
-					if (debugpassall)
+					log("Test image", export_filename, string_format(testtime / 1000, 0, 3) + " msec")
+					if (renderer_current = e_renderer.REALISTIC) // != e_renderer.QUICK later on
 					{
-						for (var pass = e_render_pass.DIFFUSE; pass < e_render_pass.amount; pass++)
-							tests_export_pass(exportbasename, pass)
+						if (debugpassall)
+						{
+							for (var pass = e_render_pass.DIFFUSE; pass < e_render_pass.amount; pass++)
+								tests_export_pass(exportbasename, pass)
+						}
+						else if (debugpass >= e_render_pass.DIFFUSE)
+							tests_export_pass(exportbasename, debugpass)
 					}
-					else if (debugpass >= e_render_pass.DIFFUSE)
-						tests_export_pass(exportbasename, debugpass)
 				}
 			}
 			until (array_length(settingsqueue) = 0)
 		}
 	}
+
+	ds_map_destroy(basesettings)
 
 	// Save run data
 	var totaltime = get_timer() - starttime;

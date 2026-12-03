@@ -19,6 +19,7 @@ function render_high_shadows_sun()
 	}
 
 	// Depth
+	gpu_set_zwriteenable(true)
 	cam_far = cam_far_prev
 	
 	aa_matrix = MAT_IDENTITY

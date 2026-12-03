@@ -7,6 +7,31 @@
 
 namespace CppProject
 {
+	void render_wait_gpu()
+	{
+		GFX->SubmitBatch();
+	#if OS_WINDOWS
+		if (IS_D3D11)
+		{
+			D3D11_QUERY_DESC desc = { D3D11_QUERY_EVENT, 0 };
+			ID3D11Query* query = nullptr;
+			if (D3DCheckError(D3DDevice->CreateQuery(&desc, &query)))
+				return;
+
+			D3DContext->End(query);
+			D3DContext->Flush();
+			HRESULT result;
+			while ((result = D3DContext->GetData(query, nullptr, 0, D3D11_ASYNC_GETDATA_DONOTFLUSH)) == S_FALSE)
+				QThread::yieldCurrentThread();
+
+			query->Release();
+			D3DCheckError(result);
+		}
+	#endif
+		if (IS_OPENGL)
+			GFX->glFinish();
+	}
+
 	void render_update_frustum()
 	{
 		GFX->UpdateFrustum();
