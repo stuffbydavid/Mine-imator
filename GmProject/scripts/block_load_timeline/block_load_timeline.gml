@@ -45,10 +45,7 @@ function block_load_timeline(map, typemap)
 					value = string_get_state_vars(modelvalue)
 					
 					// Apply to matching state IDs
-					state_id = []
-					for (var i = 0; i < other.state_id_amount; i++)
-						if (state_vars_match_state_id(vars, other.id, i))
-							array_add(state_id, i)
+					state_id = block_get_matching_state_ids(other.id, [vars])
 					
 					// Choose the default block state for model-to-block lookups
 					state_id_default = 0

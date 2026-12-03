@@ -290,16 +290,15 @@ function block_load_state_file(fn, block, state, packres = null, alias = false)
 									cond = ds_map_find_next(curcondmap, cond)
 								}
 								
-								// Apply to matching state IDs
-								for (var i = 0; i < block.state_id_amount; i++)
+								// Apply to matching state IDs, only with this file's state value
+								var stateids = block_get_matching_state_ids(block, [condvars, state]);
+								for (var s = 0; s < array_length(stateids); s++)
 								{
-									if (state_vars_match_state_id(condvars, block, i))
-									{
-										if (!is_array(other.state_id_map[?i]))
-											other.state_id_map[?i] = []
-										
-										array_add(other.state_id_map[?i], id)
-									}
+									var i = stateids[s];
+									if (!is_array(other.state_id_map[?i]))
+										other.state_id_map[?i] = []
+									
+									array_add(other.state_id_map[?i], id)
 								}
 							}
 						}
@@ -330,28 +329,17 @@ function block_load_state_file(fn, block, state, packres = null, alias = false)
 								
 								array_add(condarr, condvars, false)
 							}
+							array_add(condarr, state, false)
 							
-							// Apply to matching state IDs
-							for (var i = 0; i < block.state_id_amount; i++)
+							// Apply to matching state IDs, only with this file's state value
+							var stateids = block_get_matching_state_ids(block, condarr);
+							for (var s = 0; s < array_length(stateids); s++)
 							{
-								var match = true;
+								var i = stateids[s];
+								if (!is_array(other.state_id_map[?i]))
+									other.state_id_map[?i] = []
 								
-								for (var j = 0; j < array_length(condarr); j++)
-								{
-									if (!match)
-										continue
-									
-									if (!state_vars_match_state_id(condarr[j], block, i))
-										match = false
-								}
-								
-								if (match)
-								{
-									if (!is_array(other.state_id_map[?i]))
-										other.state_id_map[?i] = []
-									
-									array_add(other.state_id_map[?i], id)
-								}
+								array_add(other.state_id_map[?i], id)
 							}
 						}
 						
@@ -376,30 +364,31 @@ function block_load_state_file(fn, block, state, packres = null, alias = false)
 								cond = ds_map_find_next(whenmap, cond)
 							}
 							
-							// Apply to matching state IDs
-							for (var i = 0; i < block.state_id_amount; i++)
+							// Apply to matching state IDs, only with this file's state value
+							var stateids = block_get_matching_state_ids(block, [condvars, state]);
+							for (var s = 0; s < array_length(stateids); s++)
 							{
-								if (state_vars_match_state_id(condvars, block, i))
+								var i = stateids[s];
+								if (!is_array(other.state_id_map[?i]))
+									other.state_id_map[?i] = []
+								
+								array_add(other.state_id_map[?i], id)
+								
+								if (firststate)
 								{
-									if (!is_array(other.state_id_map[?i]))
-										other.state_id_map[?i] = []
-									
-									array_add(other.state_id_map[?i], id)
-									
-									if (firststate)
-									{
-										other.state_default_variant_id = i
-										firststate = false
-									}
+									other.state_default_variant_id = i
+									firststate = false
 								}
 							}
 						}
 					}
 					else
 					{
-						// Always applies
-						for (var i = 0; i < block.state_id_amount; i++)
+						// Always applies, to every state ID with this file's state value
+						var stateids = block_get_matching_state_ids(block, [state]);
+						for (var s = 0; s < array_length(stateids); s++)
 						{
+							var i = stateids[s];
 							if (!is_array(other.state_id_map[?i]))
 								other.state_id_map[?i] = []
 							
