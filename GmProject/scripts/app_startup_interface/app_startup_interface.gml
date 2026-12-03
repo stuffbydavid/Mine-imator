@@ -44,7 +44,7 @@ function app_startup_interface()
 	}
 	
 	// Shortcut to a debugging project
-	else if (debug_mode && false)
+	else if (debug_mode)
 	{
 		popup_newproject_clear()
 		
