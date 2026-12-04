@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"shader_high_dof_coc_set",
   "parent":{
-    "name":"Mine-imator",
-    "path":"Mine-imator.yyp",
+    "name":"High quality",
+    "path":"folders/Scripts/Render/Shaders/Set/High quality.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

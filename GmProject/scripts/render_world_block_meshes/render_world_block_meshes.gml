@@ -159,14 +159,14 @@ function render_world_block_meshes(obj, resdif, resnorm, resmat, meshoffset = 0,
 						if (opaquepass)
 							gpu_set_opaque_pass(vb = e_block_vbuffer.STATIC16 || vb = e_block_vbuffer.ANIMATED)
 
-						var tex, texmat, texnorm, col, roughness, metallic, emissive, normal_strength, waterreflections;
+						var tex, texmat, texnorm, col, roughness, metallic, emissive, normalstrength, waterreflections;
 						texmat = 0
 						texnorm = 0
 						col = shader_blend_color
 						roughness = shader_uniform_roughness
 						metallic = shader_uniform_metallic
 						emissive = shader_uniform_emissive
-						normal_strength = shader_uniform_normal_strength
+						normalstrength = shader_uniform_normal_strength
 						waterreflections = (water && app.project_render_water_reflections)
 
 						if (vb = e_block_vbuffer.ANIMATED || water)
@@ -278,10 +278,10 @@ function render_world_block_meshes(obj, resdif, resnorm, resmat, meshoffset = 0,
 								emissivelast = emissive
 							}
 
-							if (normstrlast != normal_strength)
+							if (normstrlast != normalstrength)
 							{
-								render_set_uniform(e_uniform.NORMAL_STRENGTH, normal_strength)
-								normstrlast = normal_strength
+								render_set_uniform(e_uniform.NORMAL_STRENGTH, normalstrength)
+								normstrlast = normalstrength
 							}
 						}
 
