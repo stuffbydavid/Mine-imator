@@ -5,8 +5,8 @@ function macros()
 	// Versions
 	#macro mineimator_version			"2.1"				// Base Mine-imator version
 	#macro mineimator_version_sub		""					// Mod name and version (e.g. "Community Build 1.0.0")
-	#macro mineimator_version_extra		"WIP"				// Additional suffix (e.g. "Alpha 1" or "Pre-Release 2")
-	#macro mineimator_version_date		"2026.11.XX"
+	#macro mineimator_version_extra		"Pre-release 1"				// Additional suffix (e.g. "Alpha 1" or "Pre-release 2")
+	#macro mineimator_version_date		"2026.12.12"
 	#macro minecraft_assets_version		"26.4-pre-2"
 	
 	// File formats

@@ -3352,7 +3352,6 @@
     {"id":{"name":"spr_arrow_ani","path":"sprites/spr_arrow_ani/spr_arrow_ani.yy",},},
     {"id":{"name":"spr_arrow_small_ani","path":"sprites/spr_arrow_small_ani/spr_arrow_small_ani.yy",},},
     {"id":{"name":"spr_arrow_up_down_ani","path":"sprites/spr_arrow_up_down_ani/spr_arrow_up_down_ani.yy",},},
-    {"id":{"name":"spr_bench_example_old","path":"sprites/spr_bench_example_old/spr_bench_example_old.yy",},},
     {"id":{"name":"spr_bench_example","path":"sprites/spr_bench_example/spr_bench_example.yy",},},
     {"id":{"name":"spr_bench","path":"sprites/spr_bench/spr_bench.yy",},},
     {"id":{"name":"spr_blue_noise","path":"sprites/spr_blue_noise/spr_blue_noise.yy",},},

@@ -29,7 +29,7 @@ function project_reset_environment()
 	env_sky_clouds_mode = "normal"
 	env_sky_clouds_speed = 1
 	env_sky_clouds_offset_y = 0
-	env_sky_clouds_offset_z = 1024
+	env_sky_clouds_offset_z = 2048
 	env_sky_clouds_size_xy = 192
 	env_sky_clouds_size_z = 64
 	env_sky_update_clouds()
