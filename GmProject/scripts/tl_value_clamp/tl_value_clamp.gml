@@ -20,9 +20,6 @@ function tl_value_clamp(vid, val)
 	
 	switch (vid)
 	{
-		case e_value.POS_X:
-		case e_value.POS_Y:
-		case e_value.POS_Z: return clamp(val, -app.project_render_distance, app.project_render_distance)
 		case e_value.SCA_X:
 		case e_value.SCA_Y:
 		case e_value.SCA_Z: return max(val, 0.0001)

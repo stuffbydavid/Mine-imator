@@ -194,16 +194,27 @@ namespace CppProject
         {
             // Texture2D function to sample using UvRect uniform
             if (code.contains("texture2D("))
-                code = "\n"
+            {
+                // Sun-depth textures use the base mip throughout the pass
+                const bool baseMip = depthOnly && !isVertex;
+                QString header = "\n"
                     "float4 _sampleUvRect(Texture2D tex, SamplerState s, float4 uvRect, bool repeat, float2 uv)\n"
-                    "{\n"
-                    "\tfloat2 lodUv = uvRect.xy + uv * uvRect.zw;\n"
-                    "\tfloat2 derivX = ddx(lodUv);\n"
-                    "\tfloat2 derivY = ddy(lodUv);\n"
-                    "\tif (repeat) uv = mod(uv, float2(1.0, 1.0));\n"
-                    "\tuv = uvRect.xy + uv * uvRect.zw;\n"
-                    "\treturn tex.SampleGrad(s, uv, derivX, derivY);\n"
-                    "}\n\n"
+                    "{\n";
+
+                if (!baseMip)
+                    header += "\tfloat2 lodUv = uvRect.xy + uv * uvRect.zw;\n"
+                        "\tfloat2 derivX = ddx(lodUv);\n"
+                        "\tfloat2 derivY = ddy(lodUv);\n";
+
+                header += "\tif (repeat) uv = mod(uv, float2(1.0, 1.0));\n"
+                    "\tuv = uvRect.xy + uv * uvRect.zw;\n";
+
+                if (baseMip)
+                    header += "\treturn tex.SampleLevel(s, uv, 0.0);\n";
+                else
+                    header += "\treturn tex.SampleGrad(s, uv, derivX, derivY);\n";
+
+                header += "}\n\n"
                     "// Optimized depth lookup\n"
                     "float4 _sampleDepth(Texture2D tex, SamplerState s, bool repeat, float2 uv)\n"
                     "{\n"
@@ -211,7 +222,10 @@ namespace CppProject
                     "\tfloat2 derivY = ddy(uv);\n"
                     "\tif (repeat) uv = mod(uv, float2(1.0, 1.0));\n"
                     "\treturn tex.SampleGrad(s, uv, derivX, derivY);\n"
-                    "}\n\n" + code;
+                    "}\n\n";
+
+                code.prepend(header);
+            }
 
             // Pro RegEx hacker way to replace M * expr with mul(M, expr), beats writing a GLSL parser
             QStringList matrices = gmMatrixUniformName;

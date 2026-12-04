@@ -240,7 +240,11 @@ namespace CppProject
 		// Depth output only
 		depthOnly = fsCode.contains("#define CPP_DEPTH_ONLY");
 		if (depthOnly)
-			fsCode.remove(GetRegex("#ifndef CPP_DEPTH_ONLY[\\s\\S]*?#endif"));
+		{
+			const QRegularExpression gmOnly = GetRegex("#ifndef CPP_DEPTH_ONLY[\\s\\S]*?#endif");
+			vsCode.remove(gmOnly);
+			fsCode.remove(gmOnly);
+		}
 
 		// Point light shader
 		pointShader = vsCode.contains("#define CPP_POINT_MULTIVIEW");
@@ -868,13 +872,20 @@ namespace CppProject
 		if (matrix == M && useBatching) // Submit world matrix to SSBO
 		{
 			float m[16];
-			value.Copy(m);
-			WriteUniformValue(state.uniform, m);
+			if (state.active)
+			{
+				value.Copy(m);
+				WriteUniformValue(state.uniform, m);
+			}
 
 			// Send in MVP (better precision to multiply on CPU)
-			Matrix objMvp = value * GFX->matrixVP;
-			objMvp.Copy(m);
-			WriteUniformValue(matrixState[MVP].uniform, m);
+			const MatrixState& mvp = matrixState[MVP];
+			if (mvp.active)
+			{
+				const Matrix objMvp = value * GFX->matrixVP;
+				objMvp.Copy(m);
+				WriteUniformValue(mvp.uniform, m);
+			}
 		}
 
 		state.current = value;

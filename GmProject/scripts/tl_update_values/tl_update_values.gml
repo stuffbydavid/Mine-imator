@@ -40,7 +40,7 @@ function tl_update_values()
 	keyframe_progress = tl_update_values_progress(app.timeline_marker)
 	keyframe_animate = (keyframe_current && keyframe_next && keyframe_current != keyframe_next)
 	
-	var cachevalues = (app.timeline_playing && app.window_busy = "" && !app.history_resource_update);
+	var cachevalues = (app.window_busy = "" && !app.history_resource_update && (app.timeline_playing || keyframes <= 1));
 	keyframe_value_cache_reuse = (cachevalues && keyframe_value_cache_valid && !update_matrix &&
 		keyframe_value_cache_current = keyframe_current && keyframe_value_cache_next = keyframe_next &&
 		keyframe_value_cache_animate = keyframe_animate && keyframe_value_cache_start = app.timeline_playing_start_time)

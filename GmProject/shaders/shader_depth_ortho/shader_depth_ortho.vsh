@@ -1,4 +1,5 @@
 /// @desc Renders to a depth buffer for orthographic rendering.
+/// CppOnly #define CPP_DEPTH_ONLY 1
 
 attribute vec3 in_Position;
 attribute vec3 in_Normal;
@@ -20,14 +21,20 @@ uniform vec4 uBlendColor;
 uniform vec2 uTextureOffset;
 
 #pragma shady: inline(common_position.WORLD_POSITION_LIB)
-#pragma shady: inline(common_position.CLIP_POSITION_LIB)
+
+#ifndef CPP_DEPTH_ONLY
+	#pragma shady: inline(common_position.CLIP_POSITION_LIB)
+#endif
 
 void main()
 {
 	vPosition = getWorldPosition(in_Position, in_Custom);
 	vTexCoord = in_TextureCoord + uTextureOffset;
 	
-	gl_Position = getClipPosition(vPosition);
+	/// CppOnly gl_Position = gm_Matrices[MATRIX_VIEW_PROJECTION] * vec4(vPosition, 1.0);
+	#ifndef CPP_DEPTH_ONLY
+		gl_Position = getClipPosition(vPosition);
+	#endif
 	vDepth = gl_Position.z;
 	
 	vColor = uBlendColor * getVertexColor(in_Custom);

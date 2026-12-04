@@ -1,4 +1,4 @@
-function tl_value_set_start(script, combine)
+function tl_value_set_start(script, combine, refreshscene = true)
 {
 	with (app)
 	{
@@ -32,7 +32,7 @@ function tl_value_set_start(script, combine)
 	}
 	
 	// Register history
-	history_pop()
+	history_pop(refreshscene)
 
 	if (combine && !history_separate && history_amount > 0 &&
 		history[0].par_script = script &&
@@ -89,7 +89,4 @@ function tl_value_set_start(script, combine)
 	}
 	
 	history_data.par_set_n = 0
-	history_resource_update = true
-
-	render_samples = -1
 }

@@ -119,10 +119,13 @@ function camera_control_move(cam, lockx, locky, lockmouse = true)
 		zd += (-dsin(cam.value[e_value.ROT_X])) * (keybinds[e_keybind.CAM_FORWARD].active - keybinds[e_keybind.CAM_BACK].active) * move
 		
 		// Roll
+		var resetroll = keybinds[e_keybind.CAM_ROLL_RESET].active;
 		roll = (keybinds[e_keybind.CAM_ROLL_FORWARD].active - keybinds[e_keybind.CAM_ROLL_BACK].active) * 4 * spdm * elapsed
+		if (xd = 0 && yd = 0 && zd = 0 && mx = 0 && my = 0 && roll = 0 && !resetroll)
+			return 0
 		
 		// Set
-		tl_value_set_start(camera_control_move, true)
+		tl_value_set_start(camera_control_move, true, false)
 		tl_value_set(e_value.POS_X, xd * spdm, true)
 		tl_value_set(e_value.POS_Y, yd * spdm, true)
 		tl_value_set(e_value.POS_Z, zd * spdm, true)
@@ -130,7 +133,7 @@ function camera_control_move(cam, lockx, locky, lockmouse = true)
 		tl_value_set(e_value.ROT_Y, roll, true)
 		tl_value_set(e_value.ROT_Z, mx, true)
 		
-		if (keybinds[e_keybind.CAM_ROLL_RESET].active)
+		if (resetroll)
 			tl_value_set(e_value.ROT_Y, 0, false)
 		
 		tl_value_set_done()

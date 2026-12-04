@@ -119,6 +119,9 @@ function tl_value_set(vid = undefined, val = undefined, add = false, mul = false
 		// Save and modify keyframes
 		for (var k = 0; k < history_data.kf_set_amount; k++)
 		{
+			with (save_id_find(history_data.kf_set_tl_save_id[k]))
+				keyframe_value_cache_valid = false
+
 			with (save_id_find(history_data.kf_set_tl_save_id[k]).keyframe_list[|history_data.kf_set_index[k]])
 			{
 				if (history_data.par_set_n = history_data.par_set_amount)
@@ -155,6 +158,7 @@ function tl_value_set(vid = undefined, val = undefined, add = false, mul = false
 	with (obj_timeline)
 	{
 		cam_goalzoom = null
+		keyframe_value_cache_valid = false
 		tl_update_values()
 	}
 		

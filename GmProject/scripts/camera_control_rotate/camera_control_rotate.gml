@@ -33,7 +33,10 @@ function camera_control_rotate(cam, lockx, locky, lockmouse = true)
 	}
 	else
 	{
-		tl_value_set_start(camera_control_rotate, true)
+		if (mx = 0 && my = 0)
+			return 0
+
+		tl_value_set_start(camera_control_rotate, true, false)
 		tl_value_set(e_value.CAM_ROTATE_ANGLE_XY, mx, true)
 		tl_value_set(e_value.CAM_ROTATE_ANGLE_Z, my, true)
 		
