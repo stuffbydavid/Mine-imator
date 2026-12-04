@@ -58,6 +58,12 @@ function render_world_item(vbuf, resdif, resnorm, resmat, sheet, is3d, facecamer
 			render_set_uniform(e_uniform.EMISSIVE, shader_uniform_emissive)
 		}
 		
+		if (shader_uniform_normal_strength != 0)
+		{
+			shader_uniform_normal_strength = 0
+			render_set_uniform(e_uniform.NORMAL_STRENGTH, shader_uniform_normal_strength)
+		}
+		
 		render_set_texture(resmat, texmat, e_texture_channel.MATERIAL)
 		
 		render_set_uniform_int(e_uniform.MATERIAL_FORMAT, resmat.material_format)

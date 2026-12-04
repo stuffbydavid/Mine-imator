@@ -110,4 +110,12 @@ function tab_frame_editor_texture_normal()
 	tab_control_menu(ui_large_height)
 	draw_button_menu(content_name, e_menu.LIST, dx, dy, dw, ui_large_height, tl_edit.value[e_value.TEXTURE_NORMAL_OBJ], content_text, action_tl_frame_texture_normal_obj, false, tex)
 	tab_next()
+	
+	if (tl_edit.value[e_value.TEXTURE_NORMAL_OBJ] != null)
+	{
+		// Strength
+		tab_control_dragger()
+		draw_dragger("frame_editor/normal_strength", dx, dy, dragger_width, round(tl_edit.value[e_value.NORMAL_STRENGTH] * 100), .1, -no_limit, no_limit, 100, 1, tab.material.tbx_normal_strength, action_tl_frame_normal_strength)
+		tab_next()
+	}
 }

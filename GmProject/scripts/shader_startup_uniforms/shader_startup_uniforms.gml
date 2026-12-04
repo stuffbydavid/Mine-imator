@@ -111,6 +111,7 @@ function shader_startup_uniforms()
 		"uMixColor",
 		"uNear",
 		"uNoiseSize",
+		"uNormalStrength",
 		"uOnlyRenderGlow",
 		"uOutlineSize",
 		"uPCSSKernel",

@@ -150,6 +150,7 @@ function tl_update_matrix(usepaths = false, updateik = true, updatepose = false)
 				value_inherit[e_value.EMISSIVE] = value[e_value.EMISSIVE] // Added
 				value_inherit[e_value.METALLIC] = value[e_value.METALLIC] // Added
 				value_inherit[e_value.ROUGHNESS] = value[e_value.ROUGHNESS] // Added
+				value_inherit[e_value.NORMAL_STRENGTH] = value[e_value.NORMAL_STRENGTH] // Added
 				value_inherit[e_value.SUBSURFACE] = value[e_value.SUBSURFACE] // Added
 				value_inherit[e_value.SUBSURFACE_RADIUS_RED] = value[e_value.SUBSURFACE_RADIUS_RED] // Multiplied
 				value_inherit[e_value.SUBSURFACE_RADIUS_GREEN] = value[e_value.SUBSURFACE_RADIUS_GREEN] // Multiplied
@@ -251,6 +252,7 @@ function tl_update_matrix(usepaths = false, updateik = true, updatepose = false)
 				{
 					value_inherit[e_value.TEXTURE_MATERIAL_OBJ] = par.value[e_value.TEXTURE_MATERIAL_OBJ]
 					value_inherit[e_value.TEXTURE_NORMAL_OBJ] = par.value[e_value.TEXTURE_NORMAL_OBJ]
+					value_inherit[e_value.NORMAL_STRENGTH] = par.value[e_value.NORMAL_STRENGTH]
 					value_inherit[e_value.METALLIC] = clamp(value_inherit[e_value.METALLIC] + par.value[e_value.METALLIC], 0, 1)
 					value_inherit[e_value.ROUGHNESS] = clamp(value_inherit[e_value.ROUGHNESS] * par.value[e_value.ROUGHNESS], 0, 1)
 					value_inherit[e_value.EMISSIVE] = (value_inherit[e_value.EMISSIVE] + par.value[e_value.EMISSIVE])

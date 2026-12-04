@@ -5275,6 +5275,7 @@
 		"emissive_tip": "Brightens the object independently of scene lighting.",
 		"metallic": "Metallic",
 		"roughness": "Roughness",
+		"normal_strength": "Normal strength",
 		"color": "Color properties",
 		"surface": "Surface properties",
 		"subsurface": "Subsurface properties",

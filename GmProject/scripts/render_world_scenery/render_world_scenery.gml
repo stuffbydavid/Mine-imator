@@ -81,6 +81,12 @@ function render_world_scenery(scenery, resdif, resnorm, resmat, repeatenable = n
 					shader_uniform_emissive = value_inherit[e_value.EMISSIVE]
 					render_set_uniform(e_uniform.EMISSIVE, shader_uniform_emissive)
 				}
+
+				if (value_inherit[e_value.NORMAL_STRENGTH] != shader_uniform_normal_strength)
+				{
+					shader_uniform_normal_strength = value_inherit[e_value.NORMAL_STRENGTH]
+					render_set_uniform(e_uniform.NORMAL_STRENGTH, shader_uniform_normal_strength)
+				}
 			}
 		}
 	}

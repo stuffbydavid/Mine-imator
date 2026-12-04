@@ -1308,6 +1308,7 @@
     {"id":{"name":"action_tl_frame_mix_color","path":"scripts/action_tl_frame_mix_color/action_tl_frame_mix_color.yy",},},
     {"id":{"name":"action_tl_frame_mix_percent","path":"scripts/action_tl_frame_mix_percent/action_tl_frame_mix_percent.yy",},},
     {"id":{"name":"action_tl_frame_next","path":"scripts/action_tl_frame_next/action_tl_frame_next.yy",},},
+    {"id":{"name":"action_tl_frame_normal_strength","path":"scripts/action_tl_frame_normal_strength/action_tl_frame_normal_strength.yy",},},
     {"id":{"name":"action_tl_frame_path_obj","path":"scripts/action_tl_frame_path_obj/action_tl_frame_path_obj.yy",},},
     {"id":{"name":"action_tl_frame_path_offset_set_length","path":"scripts/action_tl_frame_path_offset_set_length/action_tl_frame_path_offset_set_length.yy",},},
     {"id":{"name":"action_tl_frame_path_offset","path":"scripts/action_tl_frame_path_offset/action_tl_frame_path_offset.yy",},},
