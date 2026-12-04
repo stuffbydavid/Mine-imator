@@ -241,14 +241,35 @@ function res_load_pack_block_sheet(type, suffix)
 		}
 	
 		if (type = "diffuse")
+		{
 			block_sheet_texture[size] = texture_surface(surf[size])
+			
+			if (is_cpp() && size = e_block_sheet.STATIC16)
+			{
+				var staticlist, staticcount;
+				block_sheet_depth_list = ds_list_create()
+				for (var slot = 0; slot < ds_list_size(texlist[size]); slot++)
+					ds_list_add(block_sheet_depth_list, e_block_depth.DEPTH0)
+
+				res_load_pack_block_sheet_depths(block_sheet_texture[size], blocksize, block_sheet_depth_list)
+
+				// Keep leaves and nocull slots in the cutout group
+				staticlist = mc_assets.block_texture_list[size]
+				staticcount = ds_list_size(staticlist)
+				for (var slot = 0; slot < staticcount; slot++)
+				{
+					var name = staticlist[|slot];
+					if (string_contains(name, "leaves") || string_contains(name, " nocull"))
+						block_sheet_depth_list[|slot] = e_block_depth.DEPTH1
+				}
+			}
+		}
 		else if (type = "material")
 			block_sheet_texture_material[size] = texture_surface(surf[size])
 		else if (type = "normal")
 			block_sheet_texture_normal[size] = texture_surface(surf[size])
 
-		// Keep the diffuse sheet until its alpha has been sampled
-		if (type != "diffuse" || size != e_block_sheet.STATIC16)
+		if (is_cpp() || type != "diffuse" || size != e_block_sheet.STATIC16)
 		{
 			surface_free(surf[size])
 			surf[size] = null
@@ -467,125 +488,134 @@ function res_load_pack_block_sheet(type, suffix)
 		//surface_free(previewanisurf)
 	}
 	
-	// Depth
 	if (type = "diffuse")
 	{
-		// Setup texture sample positions
-		var samplepos, sampleposamount;
-		samplepos = [
-			point2D(blocksize / 2, blocksize / 2),
-			point2D(0, blocksize / 2),
-			point2D(blocksize / 2, 0),
-			point2D(blocksize - 1, blocksize / 2),
-			point2D(blocksize / 2, blocksize - 1),
-			point2D(blocksize / 4, blocksize / 4),
-			point2D(0, 0),
-			point2D(blocksize- 1, blocksize - 1)
-		]
-		sampleposamount = 8
-	
-		// Find block depths (static)
-		log("Block textures", "find static block depths")
-		block_sheet_depth_list = ds_list_create()
-		
-		buffer_current = buffer_create(surface_get_width(surf[e_block_sheet.STATIC16]) * surface_get_height(surf[e_block_sheet.STATIC16]) * 4, buffer_fixed, 4)
-		buffer_get_surface(buffer_current, surf[e_block_sheet.STATIC16], 0)
-		
-		var wid, staticlist, staticbasecount;
-		wid = surface_get_width(surf[e_block_sheet.STATIC16])
-		staticlist = mc_assets.block_texture_list[e_block_sheet.STATIC16]
-		staticbasecount = ds_list_size(staticlist)
-
-		for (var t = 0; t < ds_list_size(texlist[e_block_sheet.STATIC16]); t++)
+		if (is_cpp())
 		{
-			if (texlist[e_block_sheet.STATIC16][|t] = null)
-			{
-				ds_list_add(block_sheet_depth_list, e_block_depth.DEPTH0)
-				continue
-			}
-		
-			// Leaves are always treated as transparent (opaque or not) to fix wind issues
-			var opaque = (t < staticbasecount && string_contains(staticlist[|t], "leaves"));
-			if (opaque)
-			{
-				ds_list_add(block_sheet_depth_list, e_block_depth.DEPTH1)
-				continue
-			}
-			
-			// 'nocull' tag to prevent culling of blocks in case alpha sampling fails for transparent textures
-			var nocull = (t < staticbasecount && string_contains(staticlist[|t], " nocull"));
-			if (nocull)
-			{
-				ds_list_add(block_sheet_depth_list, e_block_depth.DEPTH1)
-				continue
-			}
-		
-			var bx, by, dep;
-			bx = (t mod minecraft_block_sheet_size[e_block_sheet.STATIC16][X]) * blocksize
-			by = (t div minecraft_block_sheet_size[e_block_sheet.STATIC16][X]) * blocksize
-			dep = e_block_depth.DEPTH0
-		
-			// Sample pixels
-			for (var s = 0; s < sampleposamount; s++)
-			{
-				var spos, alpha;
-				spos = samplepos[s]
-				alpha = buffer_read_alpha(bx + spos[@ X], by + spos[@ Y], wid)
-			
-				if (alpha < 1) // Transparent
-					dep = e_block_depth.DEPTH1
-			
-				if (alpha > 0 && alpha < 1) // Semi-transparent
-				{
-					dep = e_block_depth.DEPTH2
-					break
-				}
-			}
-		
-			ds_list_add(block_sheet_depth_list, dep)
-		}
-		buffer_delete(buffer_current)
-	
-		// Find block depths (animated)
-		log("Block textures", "find animated block depths")
-		buffer_current = buffer_create(surface_get_width(anisurf[0]) * surface_get_height(anisurf[0]) * 4, buffer_fixed, 4)
-		buffer_get_surface(buffer_current, anisurf[0], 0)
-		wid = surface_get_width(anisurf[0])
-	
-		block_sheet_ani_depth_list = ds_list_create()
-		for (var t = 0; t < ds_list_size(texanilist); t++)
-		{
-			if (texanilist[|t] = null)
-			{
+			// A slot must stay opaque throughout the entire animation
+			block_sheet_ani_depth_list = ds_list_create()
+			for (var slot = 0; slot < ds_list_size(texanilist); slot++)
 				ds_list_add(block_sheet_ani_depth_list, e_block_depth.DEPTH0)
-				continue
-			}
-		
-			var bx, by, dep;
-			bx = (t mod minecraft_block_sheet_size[e_block_sheet.ANIMATED][X]) * blocksize
-			by = (t div minecraft_block_sheet_size[e_block_sheet.ANIMATED][X]) * blocksize
-			dep = e_block_depth.DEPTH0
-		
-			// Sample
-			for (var s = 0; s < sampleposamount; s++)
-			{
-				var spos, alpha;
-				spos = samplepos[s]
-				alpha = buffer_read_alpha(bx + spos[@ X], by + spos[@ Y], wid)
-			
-				if (alpha < 1) // Transparent
-					dep = e_block_depth.DEPTH1
-			
-				if (alpha > 0 && alpha < 1) // Semi-transparent
-				{
-					dep = e_block_depth.DEPTH2
-					break
-				}
-			}
-		
-			ds_list_add(block_sheet_ani_depth_list, dep)
 		}
-		buffer_delete(buffer_current)
+		else
+		{
+			// Setup texture sample positions
+			var samplepos, sampleposamount;
+			samplepos = [
+				point2D(blocksize / 2, blocksize / 2),
+				point2D(0, blocksize / 2),
+				point2D(blocksize / 2, 0),
+				point2D(blocksize - 1, blocksize / 2),
+				point2D(blocksize / 2, blocksize - 1),
+				point2D(blocksize / 4, blocksize / 4),
+				point2D(0, 0),
+				point2D(blocksize- 1, blocksize - 1)
+			]
+			sampleposamount = 8
+	
+			// Find block depths (static)
+			log("Block textures", "find static block depths")
+			block_sheet_depth_list = ds_list_create()
+		
+			buffer_current = buffer_create(surface_get_width(surf[e_block_sheet.STATIC16]) * surface_get_height(surf[e_block_sheet.STATIC16]) * 4, buffer_fixed, 4)
+			buffer_get_surface(buffer_current, surf[e_block_sheet.STATIC16], 0)
+		
+			var wid, staticlist, staticbasecount;
+			wid = surface_get_width(surf[e_block_sheet.STATIC16])
+			staticlist = mc_assets.block_texture_list[e_block_sheet.STATIC16]
+			staticbasecount = ds_list_size(staticlist)
+
+			for (var t = 0; t < ds_list_size(texlist[e_block_sheet.STATIC16]); t++)
+			{
+				if (texlist[e_block_sheet.STATIC16][|t] = null)
+				{
+					ds_list_add(block_sheet_depth_list, e_block_depth.DEPTH0)
+					continue
+				}
+		
+				// Leaves are always treated as transparent (opaque or not) to fix wind issues
+				var opaque = (t < staticbasecount && string_contains(staticlist[|t], "leaves"));
+				if (opaque)
+				{
+					ds_list_add(block_sheet_depth_list, e_block_depth.DEPTH1)
+					continue
+				}
+			
+				// 'nocull' tag to prevent culling of blocks in case alpha sampling fails for transparent textures
+				var nocull = (t < staticbasecount && string_contains(staticlist[|t], " nocull"));
+				if (nocull)
+				{
+					ds_list_add(block_sheet_depth_list, e_block_depth.DEPTH1)
+					continue
+				}
+		
+				var bx, by, dep;
+				bx = (t mod minecraft_block_sheet_size[e_block_sheet.STATIC16][X]) * blocksize
+				by = (t div minecraft_block_sheet_size[e_block_sheet.STATIC16][X]) * blocksize
+				dep = e_block_depth.DEPTH0
+		
+				// Sample pixels
+				for (var s = 0; s < sampleposamount; s++)
+				{
+					var spos, alpha;
+					spos = samplepos[s]
+					alpha = buffer_read_alpha(bx + spos[@ X], by + spos[@ Y], wid)
+			
+					if (alpha < 1) // Transparent
+						dep = e_block_depth.DEPTH1
+			
+					if (alpha > 0 && alpha < 1) // Semi-transparent
+					{
+						dep = e_block_depth.DEPTH2
+						break
+					}
+				}
+		
+				ds_list_add(block_sheet_depth_list, dep)
+			}
+			buffer_delete(buffer_current)
+	
+			// Find block depths (animated)
+			log("Block textures", "find animated block depths")
+			buffer_current = buffer_create(surface_get_width(anisurf[0]) * surface_get_height(anisurf[0]) * 4, buffer_fixed, 4)
+			buffer_get_surface(buffer_current, anisurf[0], 0)
+			wid = surface_get_width(anisurf[0])
+	
+			block_sheet_ani_depth_list = ds_list_create()
+			for (var t = 0; t < ds_list_size(texanilist); t++)
+			{
+				if (texanilist[|t] = null)
+				{
+					ds_list_add(block_sheet_ani_depth_list, e_block_depth.DEPTH0)
+					continue
+				}
+		
+				var bx, by, dep;
+				bx = (t mod minecraft_block_sheet_size[e_block_sheet.ANIMATED][X]) * blocksize
+				by = (t div minecraft_block_sheet_size[e_block_sheet.ANIMATED][X]) * blocksize
+				dep = e_block_depth.DEPTH0
+		
+				// Sample
+				for (var s = 0; s < sampleposamount; s++)
+				{
+					var spos, alpha;
+					spos = samplepos[s]
+					alpha = buffer_read_alpha(bx + spos[@ X], by + spos[@ Y], wid)
+			
+					if (alpha < 1) // Transparent
+						dep = e_block_depth.DEPTH1
+			
+					if (alpha > 0 && alpha < 1) // Semi-transparent
+					{
+						dep = e_block_depth.DEPTH2
+						break
+					}
+				}
+		
+				ds_list_add(block_sheet_ani_depth_list, dep)
+			}
+			buffer_delete(buffer_current)
+		}
 	}
 	
 	// Store the animated frames, sharing the texture when all frames are identical
@@ -593,8 +623,13 @@ function res_load_pack_block_sheet(type, suffix)
 	for (var f = 0; f < framecount; f++)
 	{
 		frames[f] = texture_surface(anisurf[f])
+		
+		if (type = "diffuse" && is_cpp())
+			res_load_pack_block_sheet_depths(frames[f], blocksize, block_sheet_ani_depth_list)
+
 		surface_free(anisurf[f])
 	}
+	
 	if (!animate)
 		frames = array_create(minecraft_block_animated_sheet_frame_count, frames[0])
 

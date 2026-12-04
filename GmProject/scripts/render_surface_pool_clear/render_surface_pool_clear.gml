@@ -1,6 +1,6 @@
 function render_surface_pool_clear()
 {
-	render_surface = array_create(3, null)
+	render_surface = array_create(5, null)
 	render_surface_hdr = array_create(2, null)
 	render_surface_hdr_post = array_create(3, null)
 	render_surface_blur = array_create(6, null)

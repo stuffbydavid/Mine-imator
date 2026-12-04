@@ -214,7 +214,7 @@ function app_place_update()
 	with (place_tl)
 		tl_set_parent(newparent, newparentindex, true)
 
-	if (parentchanged || blockchanged)
+	if (parentchanged)
 		tl_update_list()
 	tl_update_matrix()
 		

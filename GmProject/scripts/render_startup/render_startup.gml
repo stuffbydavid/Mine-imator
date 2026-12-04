@@ -19,7 +19,7 @@ function render_startup()
 			  render_camera_vignette, render_overlay, render_camera_lens_dirt, render_camera_lens_dirt_bloom, render_camera_lens_dirt_glow,
 			  render_ssao, render_shadows, render_indirect, render_reflections, render_resolution_factors, render_pass,
 			  render_tonemapper, render_tonemapper_names, render_exposure, render_gamma, render_auxiliary, render_auxiliary_material,
-			  render_fog_combined, render_sun_combined, render_color_combined, render_place_parent_list;
+			  render_fog_combined, render_sun_combined, render_color_combined, render_custom_blend_mode, render_place_parent_list;
 	
 	globalvar render_matrix, render_samples, render_sample_current, render_samples_done, render_target_size, render_use_samples;
 	
@@ -76,6 +76,7 @@ function render_startup()
 	render_camera_dof = false
 	render_glow = false
 	render_glint = false
+	render_custom_blend_mode = false
 	render_camera_ca = false
 	render_camera_distort = false
 	render_camera_cc = false
@@ -146,6 +147,8 @@ function render_startup()
 	render_surface[0] = null
 	render_surface[1] = null
 	render_surface[2] = null
+	render_surface[3] = null
+	render_surface[4] = null
 	
 	render_surface_hdr[0] = null
 	render_surface_hdr[1] = null

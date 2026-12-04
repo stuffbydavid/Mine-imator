@@ -4,12 +4,41 @@
 #include "Asset/Shader.hpp"
 #include "Asset/Surface.hpp"
 #include "Render/GraphicsApiHandler.hpp"
+#include "Render/GpuProfiler.hpp"
 
 namespace CppProject
 {
+	void gpu_profile_frame(BoolType start)
+	{
+	#if OS_WINDOWS
+		auto& profiler = GpuProfiler::Get();
+		if (!profiler.enabled)
+			return;
+
+		if (start)
+			profiler.BeginFrame();
+		else
+			profiler.EndFrame(global::_app ? global::_app->timeline_marker.Real() : -1);
+	#endif
+	}
+
+	void gpu_profile_collect()
+	{
+	#if OS_WINDOWS
+		GpuProfiler::Get().Collect();
+	#endif
+	}
+
+	void gpu_set_opaque_pass(BoolType enable)
+	{
+		if (GFX->shader)
+			GFX->shader->SetOpaquePass(enable);
+	}
+
 	void render_wait_gpu()
 	{
 		GFX->SubmitBatch();
+
 	#if OS_WINDOWS
 		if (IS_D3D11)
 		{

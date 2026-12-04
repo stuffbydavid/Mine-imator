@@ -141,4 +141,8 @@ function tl_apply_place_block(data, hobj, resolved)
 		temp_update_rot_point()
 
 	tl_update_display_name()
+
+	// Refresh the timeline list before parenting can update matrices
+	with (app)
+		tl_update_list()
 }

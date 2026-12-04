@@ -3,6 +3,8 @@
 
 #include "Asset/DataStructure.hpp"
 #include "Asset/Object.hpp"
+#include "Asset/Sprite.hpp"
+#include "Render/TexturePage.hpp"
 
 #include <QCryptographicHash>
 #include <QDirIterator>
@@ -448,6 +450,50 @@ namespace CppProject
 		
 		if (slotMap)
 			res->block_texture_slot_map = slotMap->id;
+	}
+
+	void res_load_pack_block_sheet_depths(IntType texture, IntType tileSize, IntType list)
+	{
+		const Sprite* sprite = FindSprite(texture);
+		List* depths = FindList(list);
+		if (!sprite || sprite->frames.isEmpty() || !depths)
+			return;
+
+		const auto* frame = sprite->frames[0];
+		const auto* location = frame->pageLoc;
+		const QImage& image = (location && location->page) ? location->page->image : frame->image;
+		const QPoint origin = location ? location->rect.topLeft() : QPoint();
+		const IntType tilesWide = sprite->size.width() / tileSize;
+
+		for (IntType slot = 0; slot < depths->vec.size(); slot++)
+		{
+			VarType& value = (*depths)[slot];
+			IntType depth = value.ToInt();
+			if (depth == e_block_depth_DEPTH2)
+				continue;
+
+			const IntType x = origin.x() + slot % tilesWide * tileSize;
+			const IntType y = origin.y() + slot / tilesWide * tileSize;
+			for (IntType row = y; row < y + tileSize && depth != e_block_depth_DEPTH2; row++)
+			{
+				const uchar* alpha = image.constScanLine(row) + x * 4 + 3;
+				for (IntType col = 0; col < tileSize; col++, alpha += 4)
+				{
+					if (*alpha == 255)
+						continue;
+
+					if (*alpha != 0)
+					{
+						depth = e_block_depth_DEPTH2;
+						break;
+					}
+
+					depth = e_block_depth_DEPTH1;
+				}
+			}
+
+			value = depth;
+		}
 	}
 
 	IntType res_load_pack_model_texture(StringType filename, IntType sharedTextures)

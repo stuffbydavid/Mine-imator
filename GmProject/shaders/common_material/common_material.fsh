@@ -74,19 +74,6 @@ vec3 getMaterialNormal(vec2 uv, vec3 position, mat3 tbn)
 	return getMappedNormal(uv, tbn);
 }
 
-vec3 transformMaterialNormal(vec3 normal, mat3 sourceTbn, mat3 targetTbn)
-{
-	vec3 sourceTangent = sourceTbn * vec3(1.0, 0.0, 0.0);
-	vec3 sourceBitangent = sourceTbn * vec3(0.0, 1.0, 0.0);
-	vec3 sourceNormal = sourceTbn * vec3(0.0, 0.0, 1.0);
-	vec3 normalTangent = vec3(
-		dot(normal, sourceTangent),
-		dot(normal, sourceBitangent),
-		dot(normal, sourceNormal)
-	);
-	return normalize(targetTbn * normalTangent);
-}
-
 #pragma shady: macro_end
 #endregion
 
@@ -220,19 +207,23 @@ float hash(vec2 c)
 
 void handleAlphaDiscard(vec3 pos, inout vec4 col)
 {
-	if (col.a > .99)
-		col.a = 1.0;
-	
-	if (col.a < 0.001)
-		discard;
-	
-	if (uAlphaHash > 0)
-	{
-		if (col.a < hash(vec2(hash(pos.xy + (uSampleIndex / 255.0)), pos.z + (uSampleIndex / 255.0))))
-			discard;
-		else
+	#ifndef CPP_OPAQUE
+		if (col.a > .99)
 			col.a = 1.0;
-	}
+		
+		if (col.a < 0.001)
+			discard;
+		
+		if (uAlphaHash > 0)
+		{
+			if (col.a < hash(vec2(hash(pos.xy + (uSampleIndex / 255.0)), pos.z + (uSampleIndex / 255.0))))
+				discard;
+			else
+				col.a = 1.0;
+		}
+	#else
+		col.a = 1.0;
+	#endif
 }
 
 #pragma shady: macro_end

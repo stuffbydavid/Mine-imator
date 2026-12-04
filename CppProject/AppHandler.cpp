@@ -9,6 +9,7 @@
 #include "Generated/Scripts.hpp"
 #include "Render/GLWidget.hpp"
 #include "Render/GraphicsApiHandler.hpp"
+#include "Render/GpuProfiler.hpp"
 #include "Render/PrimitiveRenderer.hpp"
 #include "Render/Raycast.hpp"
 #include "Render/TexturePage.hpp"
@@ -85,6 +86,13 @@ namespace CppProject
 				else if (arg == "--saveShaders" && !RELEASE_MODE)
 				{
 					Shader::saveConverted = true;
+					continue;
+				}
+				else if (arg == "--gpuProfile")
+				{
+				#if OS_WINDOWS
+					GpuProfiler::Get().enabled = true;
+				#endif
 					continue;
 				}
 				else if (arg == "--test" && !RELEASE_MODE)
@@ -299,6 +307,11 @@ namespace CppProject
 	{
 		int result = qApp->exec();
 
+	#if OS_WINDOWS
+		if (!result)
+			GpuProfiler::Get().Finish();
+	#endif
+
 		PackCacheFinishWrites();
 
 		// Wait for all threads to finish
@@ -385,6 +398,11 @@ namespace CppProject
 	void AppHandler::timerEvent(QTimerEvent* event)
 	{
 		stepTimer.stop();
+
+	#if OS_WINDOWS
+		GpuProfiler::Get().Collect();
+	#endif
+
 		auto stepStart = std::chrono::steady_clock::now();
 		BoolType loading = (!headless && global::_app && load_active());
 		BoolType drawFrame = (!loading || stepStart >= loadDrawDeadline);

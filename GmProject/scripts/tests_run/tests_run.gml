@@ -286,6 +286,8 @@ function tests_run()
 
 				testtime = get_timer() - renderstarttime
 				othertime = testtime - benchmark_render_total_time - benchmark_surface_total_time - benchmark_export_total_time
+
+				gpu_profile_collect()
 			
 				// Create CSV row with data
 				csv += string(timeline_marker) + ","

@@ -68,6 +68,9 @@ namespace CppProject
 		bool BeginUse();
 		bool EndUse();
 
+		// Switches between the regular and opaque Direct3D pixel shaders when available.
+		void SetOpaquePass(BoolType opaque);
+
 		// Returns the index of an uniform with the given name.
 		IntType GetUniformIndex(StringType name) { return uniformNameMap.value(name, -1); }
 
@@ -160,6 +163,7 @@ namespace CppProject
 	#if OS_WINDOWS
 		ID3D11VertexShader* d3dVertexShader = nullptr;
 		ID3D11PixelShader* d3dPixelShader = nullptr;
+		ID3D11PixelShader* d3dPixelShaderOpaque = nullptr;
 		ID3D11GeometryShader* d3dPointShader = nullptr;
 		ID3D11Buffer* d3dPointBuffer = nullptr;
 		ID3D11Buffer* d3dObjectBuffer = nullptr;
@@ -227,6 +231,7 @@ namespace CppProject
 		BoolType useBaseTexture = false;
 		BoolType samplersChanged = true, samplerUniformsChanged = true;
 		BoolType depthOnly = false;
+		BoolType opaquePass = false;
 		BoolType pointShader = false;
 		UniformState uvRectUniform;
 		UniformState texRepeatUniform;

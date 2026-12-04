@@ -6,7 +6,7 @@ function render_surface_pool_event_create()
 	width = 0
 	height = 0
 
-	surface = array_create(3, null)
+	surface = array_create(5, null)
 	surface_hdr = array_create(2, null)
 	surface_hdr_post = array_create(3, null)
 	surface_blur = array_create(6, null)

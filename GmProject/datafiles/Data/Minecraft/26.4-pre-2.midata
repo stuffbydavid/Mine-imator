@@ -4309,7 +4309,7 @@
 			"default_state": "layers=1",
 			"id": "minecraft:snow",
 			"build": {
-				"use": "layers"
+				"use_shift": "layers"
 			}
 		},
 		{

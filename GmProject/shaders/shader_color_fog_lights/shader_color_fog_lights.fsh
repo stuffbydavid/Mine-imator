@@ -36,8 +36,12 @@ void main()
 	
 	bool isSky = vDiffuse.r < 0.0;
 	
-	if (baseColor.a == 0.0)
-		discard;
+	#ifndef CPP_OPAQUE
+		if (baseColor.a == 0.0)
+			discard;
+	#else
+		baseColor.a = 1.0;
+	#endif
 	
 	// Get material data
 	float roughness, metallic, emissive, F0, sss;

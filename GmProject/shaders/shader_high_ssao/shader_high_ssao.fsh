@@ -23,11 +23,9 @@ uniform vec4 uColor;
 #pragma shady: inline(common_util.NORMAL_BUFFER_LIB)
 #pragma shady: inline(common_util.DEPTH_RECONSTRUCT_LIB)
 
-float getSSAOstrength(vec2 uv)
+float getSSAOstrength(vec2 uv, float emissive)
 {
-	float emissive = texture2D(uNormalBuffer, uv).a;
-	float mask = texture2D(uMaterialBuffer, uv).a;
-	return (1.0 - clamp(emissive, 0.0, 1.0)) * mask;
+	return (1.0 - clamp(emissive, 0.0, 1.0)) * texture2D(uMaterialBuffer, uv).a;
 }
 
 void main()
@@ -40,11 +38,20 @@ void main()
 	// Get view space origin
 	vec3 origin = posFromBuffer(vTexCoord, originDepth);
 	
+	// Get normal and origin strength
+	vec4 originNormalData = texture2D(uNormalBuffer, vTexCoord);
+	float originStrength = getSSAOstrength(vTexCoord, originNormalData.a);
+	if (originStrength <= 0.0)
+	{
+		gl_FragColor = vec4(1.0);
+		return;
+	}
+	
 	// Get scaled radius
 	float sampleRadius = uRadius * (1.0 - originDepth);
 	
 	// Get normal
-	vec3 normal = normalize(unpackNormal(texture2D(uNormalBuffer, vTexCoord)));
+	vec3 normal = normalize(unpackNormal(originNormalData));
 	
 	// Random angle from noise
 	vec2 noiseScale = uScreenSize / uNoiseSize;
@@ -58,6 +65,8 @@ void main()
 	
 	// Calculate occlusion factor
 	float occlusion = 0.0;
+	float bias = originDepth * 50.0;
+	float depthRange = uFar - uNear;
 	for (int i = 0; i < SAMPLES; i++)
 	{
 		// Get sample position
@@ -68,17 +77,15 @@ void main()
 		vec2 sampleCoord = (sampleScreen.xy / sampleScreen.w) * 0.5 + 0.5;
 		sampleCoord.y = 1.0 - sampleCoord.y;
 		
-		// Get sample depth
-		float sampleDepth = posFromBuffer(sampleCoord, readDepth(sampleCoord)).z;
+		// Get linear view-space sample depth directly without inverse projection
+		float sampleDepth = uNear + readDepth(sampleCoord) * depthRange;
 		
-		// Get sample strength
-		float sampleStrength = getSSAOstrength(sampleCoord);
-		
-		// Sample normal
-		vec3 sampleNormal = unpackNormal(texture2D(uNormalBuffer, sampleCoord));
+		// Sample normal and strength with one normal buffer fetch
+		vec4 sampleNormalData = texture2D(uNormalBuffer, sampleCoord);
+		float sampleStrength = getSSAOstrength(sampleCoord, sampleNormalData.a);
+		vec3 sampleNormal = unpackNormal(sampleNormalData);
 		
 		// Add occlusion if checks succeed
-		float bias = originDepth * 50.0;
 		float depthCheck = (sampleDepth <= (samplePos.z - bias)) ? 1.0 : 0.0;
 		float rangeCheck = smoothstep(0.0, 1.0, sampleRadius / abs(origin.z - sampleDepth));
 		float angleCheck = clamp((1.0 - dot(sampleNormal, normal)) * 2.0, 0.0, 1.0);
@@ -89,7 +96,7 @@ void main()
 	occlusion = clamp(1.0 - pow(max(0.0, 1.0 - occlusion / float(SAMPLES)), uPower), 0.0, 1.0);
 	
 	// Apply strength
-	occlusion *= getSSAOstrength(vTexCoord);
+	occlusion *= originStrength;
 	occlusion = clamp(occlusion, 0.0, 1.0);
 	
 	// Mix

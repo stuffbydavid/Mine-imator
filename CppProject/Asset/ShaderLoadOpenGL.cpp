@@ -30,7 +30,7 @@ namespace CppProject
 			QString header = "";
 
 			// Move preprocessor declarations to header
-			const QStringList preprocessorExceptions = { "#if", "#endif", "#ifndef", "#ifdef" };
+			const QStringList preprocessorExceptions = { "#if", "#else", "#endif", "#ifndef", "#ifdef" };
 			for (QString line : code.split("\n"))
 			{
 				QString declaration = line.section(" ", 0, 0);

@@ -4,6 +4,7 @@
 #include "AppHandler.hpp"
 #include "AppWindow.hpp"
 #include "Render/GLWidget.hpp"
+#include "Render/GpuProfiler.hpp"
 #include "Render/GraphicsApiHandler.hpp"
 #include "Render/Texture.hpp"
 #include "Render/TexturePage.hpp"
@@ -448,6 +449,12 @@ namespace CppProject
 			return false;
 
 	#if OS_WINDOWS
+		GpuProfiler::Get().BeginSpan(name);
+	#endif
+
+		opaquePass = false;
+
+	#if OS_WINDOWS
 		if (IS_D3D11)
 		{
 			D3DContext->VSSetShader(d3dVertexShader, 0, 0);
@@ -544,6 +551,11 @@ namespace CppProject
 		if (!IsLoaded())
 			return false;
 
+	#if OS_WINDOWS
+		GpuProfiler::Get().EndSpan();
+	#endif
+
+		opaquePass = false;
 		GFX->ResetTextureBindings();
 
 		if (IS_OPENGL)
@@ -554,6 +566,21 @@ namespace CppProject
 		}
 
 		return true;
+	}
+
+	void Shader::SetOpaquePass(BoolType opaque)
+	{
+	#if OS_WINDOWS
+		if (!IS_D3D11 || !d3dPixelShaderOpaque || opaque == opaquePass || !IsLoaded())
+			return;
+
+		GFX->SubmitBatch();
+
+		opaquePass = opaque;
+
+		GpuProfiler::Get().BeginSpan(opaque ? (name + "_opaque") : name);
+		D3DContext->PSSetShader(opaque ? d3dPixelShaderOpaque : d3dPixelShader, 0, 0);
+	#endif
 	}
 
 	void Shader::SubmitInt(IntType index, int32_t in)

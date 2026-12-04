@@ -71,8 +71,56 @@ function render_world_block_meshes(obj, resdif, resnorm, resmat, meshoffset = 0,
 			gpu_set_tex_mip_bias(-16)
 		}
 
-		for (var s = meshoffset; s < meshend; s++)
+		var opaquepass = (!render_depth_pass && d = e_block_depth.DEPTH0 && shader_blend_alpha >= 1 && !render_alpha_hash);
+
+		// Traverse opaque chunks front-to-back along the view forward axis for Early-Z
+		var totalmeshes, nx, ny, nz, nxy, reversex, reversey, reversez, usefronttoback;
+		totalmeshes = meshend - meshoffset
+		nx = obj.block_meshes_num[X]
+		ny = obj.block_meshes_num[Y]
+		nz = obj.block_meshes_num[Z]
+		nxy = nx * ny
+		reversex = false
+		reversey = false
+		reversez = false
+		usefronttoback = (d = e_block_depth.DEPTH0 && totalmeshes > 1 && nxy * nz = totalmeshes)
+		
+		if (usefronttoback)
 		{
+			var mv, mw, fx, fy, fz;
+			mv = matrix_get(matrix_view)
+			mw = matrix_get(matrix_world)
+			fx = mv[2]
+			fy = mv[6]
+			fz = mv[10]
+			
+			reversex = (mw[0] * fx + mw[1] * fy + mw[2] * fz) < 0
+			reversey = (mw[4] * fx + mw[5] * fy + mw[6] * fz) < 0
+			reversez = (mw[8] * fx + mw[9] * fy + mw[10] * fz) < 0
+		}
+
+		for (var step = 0; step < totalmeshes; step++)
+		{
+			var s;
+			if (usefronttoback)
+			{
+				var ix, iy, iz;
+				ix = step mod nx
+				iy = (step div nx) mod ny
+				iz = step div nxy
+				
+				if (reversex)
+					ix = nx - 1 - ix
+				if (reversey)
+					iy = ny - 1 - iy
+				if (reversez)
+					iz = nz - 1 - iz
+				
+				s = meshoffset + (iz * ny + iy) * nx + ix
+			}
+			else
+				s = meshoffset + step
+
 			var source, mesh;
 			source = obj.block_meshes[s]
 			mesh = null
@@ -106,6 +154,10 @@ function render_world_block_meshes(obj, resdif, resnorm, resmat, meshoffset = 0,
 
 					if (vbufprev != vb)
 					{
+						// Only STATIC16/ANIMATED sheets classify mesh depth by texture alpha
+						if (opaquepass)
+							gpu_set_opaque_pass(vb = e_block_vbuffer.STATIC16 || vb = e_block_vbuffer.ANIMATED)
+
 						var tex, texmat, texnorm, col, roughness, metallic, emissive, waterreflections;
 						texmat = 0
 						texnorm = 0
@@ -243,6 +295,9 @@ function render_world_block_meshes(obj, resdif, resnorm, resmat, meshoffset = 0,
 				}
 			}
 		}
+
+		if (opaquepass)
+			gpu_set_opaque_pass(false)
 	}
 
 	if (!render_fast_pass)
