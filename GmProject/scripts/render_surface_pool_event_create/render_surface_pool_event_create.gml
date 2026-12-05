@@ -35,11 +35,6 @@ function render_surface_pool_event_create()
 	surface_grain_noise = null
 	gbuffers_cache_ready = false
 
-	sun_shadow_distance = 0
-	sun_shadow_far = 0
-	sun_shadow_camera = null
-	sun_shadow_bounds = []
-	
 	sun_cascades = array_create(3, null)
 	for (var i = 0; i < 3; i++)
 		sun_cascades[i] = new frustum()
