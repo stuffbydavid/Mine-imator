@@ -9,7 +9,7 @@ function minecraft_assets_load()
 			// Unzip archive
 			case "unzip":
 			{
-				if (current_step < 5)
+				if (current_step < 2)
 					break
 				
 				// Check already unzipped
@@ -576,7 +576,9 @@ function minecraft_assets_load()
 					return false
 				}
 				
-				repeat (20)
+				// Load in batches of ~0.2 seconds to stay responsive
+				var batchtimer = get_timer();
+				while (get_timer() - batchtimer < 200000)
 				{
 					if (load_assets_block_index = ds_list_size(blocklist))
 					{

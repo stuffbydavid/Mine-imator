@@ -1658,6 +1658,7 @@
     {"id":{"name":"block_get_render_model","path":"scripts/block_get_render_model/block_get_render_model.yy",},},
     {"id":{"name":"block_get_state_id_state_vars","path":"scripts/block_get_state_id_state_vars/block_get_state_id_state_vars.yy",},},
     {"id":{"name":"block_get_state_id_value","path":"scripts/block_get_state_id_value/block_get_state_id_value.yy",},},
+    {"id":{"name":"block_get_matching_state_ids","path":"scripts/block_get_matching_state_ids/block_get_matching_state_ids.yy",},},
     {"id":{"name":"block_get_state_id","path":"scripts/block_get_state_id/block_get_state_id.yy",},},
     {"id":{"name":"block_get_state_models","path":"scripts/block_get_state_models/block_get_state_models.yy",},},
     {"id":{"name":"block_get_state_path","path":"scripts/block_get_state_path/block_get_state_path.yy",},},
