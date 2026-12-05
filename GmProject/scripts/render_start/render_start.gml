@@ -15,6 +15,7 @@ function render_start(target, camera, owner, wid = null, hei = null)
 	render_camera = camera
 	render_camera_effects = null
 	render_camera_effect_enabled = null
+	render_camera_aperture = null
 	
 	render_pack_current = res_eval(project_pack_res)
 	
@@ -25,6 +26,7 @@ function render_start(target, camera, owner, wid = null, hei = null)
 			render_camera_effects = tl_camera_effects_get()
 		
 		render_camera_effect_enabled = fxscope.camera_effect_enabled
+		render_camera_aperture = fxscope.camera_effect_aperture
 	}
 	
 	render_width = project_video_width

@@ -19,6 +19,7 @@ function view_build_hotbar_draw(view)
 
 	var blocks, amount, slotsize, gap, spacing, padding, xx, yy, wid, hei, res;
 	var fullwid, arrowwid, gridx, gridwid, maxscroll, first, last, busy, hoverslot;
+	var areax, areawid, secondwid;
 	blocks = build_hotbar_current.blocks
 	amount = array_length(blocks)
 
@@ -26,8 +27,25 @@ function view_build_hotbar_draw(view)
 	gap = 4
 	spacing = slotsize + gap
 	padding = 8
+
+	// Keep bottom-corner views clear of the hotbar
+	areax = content_x
+	areawid = content_width
+	if (view_second.show && !window_exists(e_window.VIEW_SECOND))
+	{
+		secondwid = min(view_area_width, view_second.width)
+		if (view_second.location = "left_bottom")
+		{
+			secondwid = clamp(view_area_x + secondwid - areax, 0, areawid)
+			areax += secondwid
+			areawid -= secondwid
+		}
+		else if (view_second.location = "right_bottom")
+			areawid = clamp(view_area_x + view_area_width - secondwid - areax, 0, areawid)
+	}
+
 	fullwid = amount * spacing - gap + padding * 2 + 56
-	wid = min(fullwid, content_width - 32)
+	wid = min(fullwid, areawid - 32)
 	hei = slotsize + padding * 2
 	arrowwid = (fullwid > wid ? 24 : 0)
 	gridwid = wid - padding * 2 - 56 - arrowwid * 2
@@ -35,7 +53,7 @@ function view_build_hotbar_draw(view)
 	if (gridwid <= 0 || content_height < hei + 8)
 		return 0
 
-	xx = floor(content_x + (content_width - wid) / 2)
+	xx = floor(areax + (areawid - wid) / 2)
 	yy = content_y + content_height - hei - 8
 	view.hotbar_x = xx
 	gridx = xx + padding + 28 + arrowwid
@@ -125,17 +143,17 @@ function view_build_hotbar_draw(view)
 	{
 		fullwid += (array_length(blocks) - amount) * spacing
 		amount = array_length(blocks)
-		wid = min(fullwid, content_width - 32)
+		wid = min(fullwid, areawid - 32)
 		arrowwid = (fullwid > wid ? 24 : 0)
 		gridwid = wid - padding * 2 - 56 - arrowwid * 2
-		xx = floor(content_x + (content_width - wid) / 2)
+		xx = floor(areax + (areawid - wid) / 2)
 		view.hotbar_x = xx
 		gridx = xx + padding + 28 + arrowwid
 		maxscroll = max(0, amount * spacing - gap - gridwid)
 	}
 
 	// Reveal selections made with the mouse wheel, number keys or block picking
-	if (view.hotbar_selected != build_hotbar_current || view.hotbar_slot != build_hotbar_slot)
+	if (view.hotbar_selected != build_hotbar_current || view.hotbar_slot != build_hotbar_slot || view.hotbar_grid_width != gridwid)
 	{
 		if (view.hotbar_selected != build_hotbar_current)
 		{
@@ -152,6 +170,7 @@ function view_build_hotbar_draw(view)
 		view.hotbar_offset_goal = clamp(view.hotbar_offset_goal, 0, maxscroll)
 		view.hotbar_selected = build_hotbar_current
 		view.hotbar_slot = build_hotbar_slot
+		view.hotbar_grid_width = gridwid
 	}
 
 	view.hotbar_offset += (view.hotbar_offset_goal - view.hotbar_offset) / max(1, 4 / delta)
@@ -290,6 +309,32 @@ function view_build_hotbar_draw(view)
 	}
 
 	clip_end()
+
+	// Show the hotbar name briefly and clip it to the animated header
+	var namehei, namewid, namex, namey, nametext, goalhei;
+	goalhei = (view.hotbar_name_time > 0 && current_time - view.hotbar_name_time < 2000 ? ui_small_height : 0)
+	if (setting_reduced_motion)
+		view.hotbar_name_height = goalhei
+	else
+		view.hotbar_name_height += (goalhei - view.hotbar_name_height) / max(1, 4 / delta)
+
+	if (abs(goalhei - view.hotbar_name_height) < .5)
+		view.hotbar_name_height = goalhei
+
+	namehei = min(round(view.hotbar_name_height), max(0, yy - content_y - padding))
+	if (namehei > 0)
+	{
+		draw_set_font(font_label)
+		nametext = sortlist_column_get(build_hotbars.list, view.hotbar_selected, 0)
+		namewid = min(wid, string_width(nametext) + padding * 4)
+		namex = floor(xx + (wid - namewid) / 2)
+		namey = yy - namehei
+
+		clip_begin(namex, namey, namewid, namehei)
+		draw_box_rounded(namex, namey, namewid, namehei, c_toolbar, a_toolbar, true, true, false, false)
+		draw_label(nametext, namex + namewid / 2, namey + 4, fa_center, fa_top, theme_darker.text_secondary, a_text_secondary)
+		clip_end()
+	}
 
 	// Draw selected slot outline
 	if (build_hotbar_slot >= first && build_hotbar_slot < last)

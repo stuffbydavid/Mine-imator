@@ -2,7 +2,11 @@ function tab_properties_resources_edit()
 {
 	if (res_edit.filename != "") // Filename
 	{
-		var wid;
+		var wid, fn;
+		fn = project_folder + "/" + res_edit.filename
+		if ((res_edit.type = e_res_type.PACK || res_edit.type = e_res_type.PACK_UNZIPPED) && !file_exists_lib(fn))
+			fn = packs_directory_get() + res_edit.filename
+
 		content_capwid = text_caption_width("resources/filename")
 		
 		// Model
@@ -12,7 +16,7 @@ function tab_properties_resources_edit()
 		wid = string_width(text_get("resources/filename") + ":")
 		
 		tip_wrap = false
-		tip_set(string_remove_newline(project_folder + "/" + res_edit.filename), dx, dy, dw - wid, 24)
+		tip_set(string_remove_newline(fn), dx, dy, dw - wid, 24)
 		tip_wrap = true
 		
 		draw_label(text_get("resources/filename") + ":", dx, dy + 14, fa_left, fa_middle, c_text_secondary, a_text_secondary)
@@ -20,7 +24,7 @@ function tab_properties_resources_edit()
 		
 		// Open in external program
 		if (draw_button_icon("resources/filename_open", dx + dw - 24, dy, 24, 24, false, icons.EXTERNAL, null, res_edit.type = e_res_type.SCHEMATIC || res_edit.type = e_res_type.FROM_WORLD, "tooltip/resource/open"))
-			open_url(project_folder + "/" + res_edit.filename)
+			open_url(fn)
 		
 		tab_next()
 	}

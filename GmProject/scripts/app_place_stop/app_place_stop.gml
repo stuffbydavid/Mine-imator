@@ -8,6 +8,11 @@ function app_place_stop(keep = false, clearmouse = true)
 
 	if (place_build)
 	{
+		// Restore second view
+		if (build_second_show)
+			view_second.show = true
+
+		build_second_show = false
 		action_build_structure(null, false)
 			
 		place_build = false

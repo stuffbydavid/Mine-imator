@@ -127,7 +127,7 @@ function popup_about_draw()
 		draw_label(list[i], dx, dy, fa_left, fa_bottom, c_text_secondary, a_text_secondary, font_label)
 		dy += 19
 		
-		if (i = 8)
+		if (i = 9)
 		{
 			dx += 130 + 24
 			dy = content_y + 176 + 12 + 26

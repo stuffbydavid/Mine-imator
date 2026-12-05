@@ -9,6 +9,9 @@ function action_build_hotbars_list(hotbar)
 	if (index < 0)
 		return 0
 
+	if (place_build && build_hotbar_current != hotbar)
+		view_main.hotbar_name_time = current_time
+
 	build_hotbars.selected = index
 	build_hotbar_current = hotbar
 	build_hotbar_slot = clamp(build_hotbar_slot, 0, max(0, array_length(hotbar.blocks) - 1))

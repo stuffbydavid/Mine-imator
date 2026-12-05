@@ -6,7 +6,10 @@ function tl_update_display_name()
 	{
 		display_name = text_get("type/" + tl_type_name_list[|type])
 		
-		if (part_of != null)
+		if (type = e_tl_type.TEXT)
+			display_name = string_remove_newline(value[e_value.TEXT])
+
+		else if (part_of != null)
 		{
 			if (type = e_tl_type.MODEL_PART)
 			{

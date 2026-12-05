@@ -374,7 +374,7 @@ function preview_surface_update(xx, yy, width, height, is3d, mouseon, isplaying)
 				case e_res_type.FONT:
 				{
 					if (select.type = e_temp_type.TEXT)
-						draw_set_font(res_eval(select.text_font).font_preview)
+						draw_set_font(res_eval_font(select.text_font).font_preview)
 					else
 						draw_set_font(select.font_preview)
 							

@@ -60,6 +60,9 @@ function tl_update_matrix(usepaths = false, updateik = true, updatepose = false)
 		{
 			matrixchanged = true
 
+			if (type = e_tl_type.TEXT && name = "")
+				tl_update_display_name()
+
 			// A camera used as a texture affects every view
 			if (type = e_tl_type.CAMERA && cam_surf = null && !cam_surf_required)
 			{

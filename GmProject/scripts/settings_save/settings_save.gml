@@ -198,7 +198,7 @@ function settings_save()
 		json_save_var_bool("view_main_transparent_background", view_main.transparent_background)
 		json_save_var("view_main_location", view_main.location)
 		
-		json_save_var_bool("view_second_show", view_second.show)
+		json_save_var_bool("view_second_show", view_second.show || (place_build && (build_second_show || build_first_person_second)))
 		json_save_var_bool("view_second_overlays", view_second.overlays)
 		json_save_var_bool("view_second_aspect_ratio", view_second.aspect_ratio)
 		json_save_var_bool("view_second_grid", view_second.grid)

@@ -109,7 +109,7 @@ function tl_event_create()
 	camera_effect_value = null
 	camera_effect_enabled = null
 	camera_effect_scope = null
-	camera_effect_aperture_scope = null
+	camera_effect_aperture = null
 	
 	for (var v = 0; v < e_value.amount; v++)
 	{

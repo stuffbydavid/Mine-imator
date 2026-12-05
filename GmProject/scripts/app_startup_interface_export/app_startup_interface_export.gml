@@ -12,6 +12,8 @@ function app_startup_interface_export()
 	export_render_time = 0
 	
 	exportmovie_format = ""
+	exportmovie_width = 0
+	exportmovie_height = 0
 	exportmovie_marker_previous = 0
 	exportmovie_marker_start = 0
 	exportmovie_marker_end = 0

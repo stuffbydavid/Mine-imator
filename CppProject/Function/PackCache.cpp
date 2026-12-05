@@ -233,9 +233,12 @@ namespace CppProject
 	{
 		StringType filename = global::load_assets_zip_file;
 		if (res->id != global::mc_res)
-			filename = VarGetStr(global::save_folder) + "/" + res->filename.ToStr();
+			filename = VarGetStr(global::load_folder) + "/" + res->filename.ToStr();
 
 		QFileInfo file(filename.QStr());
+		if (res->id != global::mc_res && !file.exists())
+			file.setFile(packs_directory_get().QStr() + res->filename.ToStr().QStr());
+
 		if (!file.exists() || !file.isFile())
 			return {};
 
@@ -1121,6 +1124,9 @@ namespace CppProject
 	// Encode the captured PNGs between metadata records and commit the completed file
 	BoolType PackCacheWrite::Write()
 	{
+		if (!QDir().mkpath(QFileInfo(filename).absolutePath()))
+			return false;
+
 		QSaveFile file(filename);
 		if (!file.open(QIODevice::WriteOnly))
 			return false;

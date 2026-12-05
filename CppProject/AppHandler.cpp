@@ -246,28 +246,7 @@ namespace CppProject
 				GFX->Init();
 
 			// Initialize audio
-			try
-			{
-				DEBUG("Initialize OpenAL");
-				openALDevice = alcOpenDevice(nullptr);
-				if (!openALDevice)
-					throw QString("alcOpenDevice failed");
-
-				openALContext = alcCreateContext(openALDevice, nullptr);
-				if (!openALContext)
-					throw QString("alcCreateContext failed");
-
-				if (!alcMakeContextCurrent(openALContext))
-					throw QString("alcMakeContextCurrent failed");
-
-				DEBUG("Audio is supported");
-				audioSupported = true;
-			}
-			catch (const QString& err)
-			{
-				DEBUG("Audio not supported: " + err);
-				audioSupported = false;
-			}
+			audio.Init();
 
 			if (headless)
 			{
@@ -294,13 +273,6 @@ namespace CppProject
 	AppHandler::~AppHandler()
 	{
 		StringType::qThreadActive = false;
-
-		if (audioSupported)
-		{
-			alcMakeContextCurrent(nullptr);
-			alcDestroyContext(openALContext);
-			alcCloseDevice(openALDevice);
-		}
 	}
 
 	int AppHandler::Run()
@@ -416,6 +388,7 @@ namespace CppProject
 			loadDrawDeadline = stepStart + std::chrono::milliseconds(33);
 		}
 		
+		audio.Update();
 		Sound::UpdateLoads();
 
 		// Debug

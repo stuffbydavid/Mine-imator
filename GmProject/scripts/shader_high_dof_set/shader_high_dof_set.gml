@@ -38,12 +38,13 @@ function shader_high_dof_set(blurbuffer)
 		render_set_uniform_vec2(e_uniform.FRINGE_OFFSET_BLUE, cos(angle) * strength, sin(angle) * strength)
 	}
 	
-	render_generate_dof_samples(render_camera_effects[e_value.CAM_FX_BLADE_AMOUNT], render_camera_effects[e_value.CAM_FX_BLADE_ANGLE], render_camera_effects[e_value.CAM_FX_DOF_BLUR_RATIO], render_camera_effects[e_value.CAM_FX_BLADE_STRETCH])
-	render_set_uniform_int(e_uniform.BLADE_AMOUNT, render_camera_effects[e_value.CAM_FX_BLADE_AMOUNT])
-	render_set_uniform(e_uniform.BLADE_ROTATION, -degtorad(render_camera_effects[e_value.CAM_FX_BLADE_ANGLE]))
+	var aperture = render_camera_aperture[e_cam_fx.DOF];
+	render_generate_dof_samples(aperture[e_value.CAM_FX_BLADE_AMOUNT], aperture[e_value.CAM_FX_BLADE_ANGLE], render_camera_effects[e_value.CAM_FX_DOF_BLUR_RATIO], aperture[e_value.CAM_FX_BLADE_STRETCH])
+	render_set_uniform_int(e_uniform.BLADE_AMOUNT, aperture[e_value.CAM_FX_BLADE_AMOUNT])
+	render_set_uniform(e_uniform.BLADE_ROTATION, -degtorad(aperture[e_value.CAM_FX_BLADE_ANGLE]))
 	render_set_uniform(e_uniform.BLUR_RATIO, render_camera_effects[e_value.CAM_FX_DOF_BLUR_RATIO])
 	render_set_uniform(e_uniform.BLADE_ROUNDING, render_dof_blade_rounding)
-	render_set_uniform(e_uniform.BLADE_STRETCH, render_camera_effects[e_value.CAM_FX_BLADE_STRETCH])
+	render_set_uniform(e_uniform.BLADE_STRETCH, aperture[e_value.CAM_FX_BLADE_STRETCH])
 	render_set_uniform_int(e_uniform.PIXEL_ROTATION, bool_to_float(pixelvariation))
 	render_set_uniform(e_uniform.NOISE_SIZE, render_sample_noise_size)
 	render_set_uniform_int(e_uniform.SAMPLE_AMOUNT, render_dof_sample_amount)

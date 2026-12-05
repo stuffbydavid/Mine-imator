@@ -9,9 +9,11 @@ function new_res(fn, type)
 	if (filename_ext(fn) = ".zip" && type != e_res_type.PACK_UNZIPPED)
 		type = e_res_type.PACK
 	
-	if (filename_ext(fn) = ".zip")
+	if (type = e_res_type.PACK || type = e_res_type.PACK_UNZIPPED)
 	{
 		directory_create_lib(packs_directory_get())
+		
+		// Copy to Packs/ directory
 		packfn = packs_directory_get() + filename_name(fn)
 		if (fn != packfn)
 			if (file_copy_lib(fn, packfn))
@@ -22,6 +24,9 @@ function new_res(fn, type)
 	replaced = false
 	snapshot = false
 	newfn = project_folder + "/" + filename_name(fn)
+
+	if (type = e_res_type.PACK || type = e_res_type.PACK_UNZIPPED)
+		newfn = packs_directory_get() + filename_name(fn)
 	
 	// Check replace
 	with (obj_resource)
@@ -76,7 +81,7 @@ function new_res(fn, type)
 	res.filename = filename_name(newfn)
 	res.replaced = replaced
 	if (copied)
-		load_folder = project_folder
+		load_folder = filename_dir(newfn)
 	else
 		load_folder = filename_dir(fn)
 	save_folder = project_folder

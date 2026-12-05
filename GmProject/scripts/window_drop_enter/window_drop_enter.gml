@@ -2,11 +2,12 @@
 
 function window_drop_enter(files)
 {
-	if (window_busy != "")
+	if (window_busy != "" || array_length(files) = 0)
 		return false
 	
-	if (array_length(files) > 1) // TODO multifile support?
-		return false
+	for (var i = 0; i < array_length(files); i++)
+		if (!string_contains(asset_exts, "*" + string_lower(filename_ext(files[i])) + ";"))
+			return false
 	
-	return string_contains(asset_exts, "*" + filename_ext(files[0]) + ";")
+	return true
 }

@@ -252,7 +252,7 @@ function minecraft_assets_load()
 					texture_page_set_current(pack_texture_page)
 					res_load_pack_render_textures()
 					
-					var cachefile = file_directory_get() + app.setting_minecraft_assets_version + ".zip.packcache";
+					var cachefile = packcache_directory + app.setting_minecraft_assets_version + ".zip.packcache";
 					pack_cache_loaded = file_exists_lib(cachefile) && res_load_pack_cache(cachefile)
 					if (pack_cache_loaded)
 					{

@@ -6,6 +6,8 @@ function res_load(reload = false)
 	fn = load_folder + "/" + filename
 	res = id
 	
+	load_directory = load_folder
+	
 	if (type != e_res_type.SCHEMATIC)
 		debug("Loading " + res_type_name_list[|type], fn)
 	

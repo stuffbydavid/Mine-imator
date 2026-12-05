@@ -9,7 +9,7 @@
 
 function render_generate_text(str, res, is3d, halign = "center", valign = "center", aa = true, size = 3)
 {
-	res = res_eval(res)
+	res = res_eval_font(res)
 	
 	if (res.type != e_res_type.FONT)
 		size = 1

@@ -786,7 +786,6 @@
 		"video_size_custom_width": "W",
 		"video_size_custom_height": "H",
 		"video_size_custom_keep_aspect_ratio": "Keep aspect ratio",
-		"video_size_custom_error": "MP4 and MOV formats don't support odd-numbered video sizes.",
 		"format": "Format",
 		"format/": {
 			"mp4": "MP4",

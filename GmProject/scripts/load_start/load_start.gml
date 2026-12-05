@@ -1,5 +1,9 @@
 function load_start(object, script)
 {
+	// Start the highest-priority resource
+	if (script = res_load_start)
+		object = ds_priority_find_max(load_queue)
+
 	if (popup_current != popup_loading)
 	{
 		popup_current = popup_loading
@@ -9,7 +13,13 @@ function load_start(object, script)
 	
 	if (popup_current = popup_loading && popup_ani != 1)
 		popup_current.load_amount = ds_priority_size(load_queue)
+
+	window_busy = "popup/" + popup_current.name
 	
+	// Keep an active resource's loading stage
+	if (script = res_load_start && popup_loading.load_object = object && popup_loading.load_script != null)
+		return 0
+
 	with (popup_loading)
 	{
 		caption = ""
@@ -41,7 +51,7 @@ function load_start(object, script)
 			
 			case e_res_type.PACK:
 			{
-				if (!load_reload && file_exists_lib(save_folder + "/" + filename + ".packcache"))
+				if (!load_reload && file_exists_lib(packcache_directory + filename + ".packcache"))
 					other.popup_loading.text = text_get("load_pack/cache")
 				else
 					other.popup_loading.text = text_get("load_pack/unzip")
@@ -53,6 +63,4 @@ function load_start(object, script)
 				break
 		}
 	}
-	
-	window_busy = "popup/" + popup_current.name
 }

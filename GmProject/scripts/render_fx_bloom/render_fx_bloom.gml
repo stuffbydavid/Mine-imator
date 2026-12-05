@@ -62,13 +62,14 @@ function render_fx_bloom(prevsurf, hdr = false)
 	
 	#region Bloom streaks
 	
-	var bladeamount, streaks;
-	bladeamount = max(1, render_camera_effects[e_value.CAM_FX_BLADE_AMOUNT])
+	var aperture, bladeamount, streaks;
+	aperture = render_camera_aperture[e_cam_fx.BLOOM]
+	bladeamount = max(1, aperture[e_value.CAM_FX_BLADE_AMOUNT])
 	streaks = (bladeamount mod 2 = 0) ? bladeamount / 2 : bladeamount
 	
 	if (render_camera_effects[e_value.CAM_FX_BLOOM_RATIO] > 0)
 	{
-		var bladeangle = degtorad(render_camera_effects[e_value.CAM_FX_BLADE_ANGLE]);
+		var bladeangle = degtorad(aperture[e_value.CAM_FX_BLADE_ANGLE]);
 		
 		for (var b = 0; b < streaks; b++)
 		{

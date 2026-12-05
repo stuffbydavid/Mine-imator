@@ -46,16 +46,8 @@ function tl_camera_effect_apply(scope)
 		if (camera_effect_type != e_cam_fx.FADE || v != e_value.GLOW_COLOR)
 			other.camera_effect_value[v] = value[v]
 	
-	if (camera_effect_type_use_aperture(camera_effect_type) &&
-		(other.camera_effect_aperture_scope = null ||
-		(scope != app && other.camera_effect_aperture_scope = app) ||
-		(other.camera_effect_aperture_scope = scope && camera_effect_type = e_cam_fx.BLOOM)))
-	{
-		for (var v = e_value.CAM_FX_BLADE_AMOUNT; v <= e_value.CAM_FX_BLADE_STRETCH; v++)
-			other.camera_effect_value[v] = value[v]
-		
-		other.camera_effect_aperture_scope = scope
-	}
+	if (camera_effect_type_use_aperture(camera_effect_type))
+		other.camera_effect_aperture[camera_effect_type] = array_copy_1d(value)
 
 	if (camera_effect_type = e_cam_fx.COLOR_CORRECTION)
 		for (var v = e_value.RGB_ADD; v <= e_value.HSB_MUL; v++)

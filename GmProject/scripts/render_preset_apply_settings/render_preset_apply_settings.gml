@@ -113,7 +113,14 @@ function render_preset_apply_settings(settings, renderer)
 						fxvalues = tl_camera_effects_get()
 					
 					if (fxvalues != null)
+					{
 						fxscope.camera_effect_value[camvalue] = val
+
+						if (camvalue >= e_value.CAM_FX_BLADE_AMOUNT && camvalue <= e_value.CAM_FX_BLADE_STRETCH)
+							for (var fx = 0; fx < e_cam_fx.amount; fx++)
+								if (fxscope.camera_effect_aperture[fx] != null)
+									fxscope.camera_effect_aperture[fx, camvalue] = val
+					}
 					else
 						log("Unknown setting", name)
 				}

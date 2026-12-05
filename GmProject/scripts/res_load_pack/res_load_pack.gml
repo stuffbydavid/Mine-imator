@@ -3,6 +3,9 @@
 function res_load_pack()
 {
 	var fn = load_folder + "/" + filename;
+	if (!file_exists_lib(fn))
+		fn = packs_directory_get() + filename
+
 	texture_page_set_current(pack_texture_page)
 	
 	switch (load_stage)
@@ -98,7 +101,7 @@ function res_load_pack()
 			res_load_pack_misc()
 			
 			// Save cache
-			res_save_pack_cache(save_folder + "/" + filename + ".packcache")
+			res_save_pack_cache(packcache_directory + filename + ".packcache")
 			
 			load_stage = "done"
 			

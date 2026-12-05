@@ -58,7 +58,7 @@ function res_load_start()
 			// Load texture cache if available
 			if (!load_reload)
 			{
-				var cachefile = save_folder + "/" + filename + ".packcache";
+				var cachefile = packcache_directory + filename + ".packcache";
 				if (file_exists_lib(cachefile))
 				{
 					pack_cache_loaded = res_load_pack_cache(cachefile)

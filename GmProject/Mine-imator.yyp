@@ -2590,6 +2590,7 @@
     {"id":{"name":"res_clear_pack_block_models","path":"scripts/res_clear_pack_block_models/res_clear_pack_block_models.yy",},},
     {"id":{"name":"res_clear_pack_res_textures","path":"scripts/res_clear_pack_res_textures/res_clear_pack_res_textures.yy",},},
     {"id":{"name":"res_copy","path":"scripts/res_copy/res_copy.yy",},},
+    {"id":{"name":"res_eval_font","path":"scripts/res_eval_font/res_eval_font.yy",},},
     {"id":{"name":"res_eval","path":"scripts/res_eval/res_eval.yy",},},
     {"id":{"name":"res_event_create","path":"scripts/res_event_create/res_event_create.yy",},},
     {"id":{"name":"res_event_destroy","path":"scripts/res_event_destroy/res_event_destroy.yy",},},

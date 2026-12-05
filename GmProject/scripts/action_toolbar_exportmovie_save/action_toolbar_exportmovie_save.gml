@@ -33,6 +33,10 @@ function action_toolbar_exportmovie_save()
 	
 	if (exportmovie_format != "png")
 	{
+		// Video encoders require even dimensions for YUV 4:2:0
+		exportmovie_width = ceil(project_video_width / 2) * 2
+		exportmovie_height = ceil(project_video_height / 2) * 2
+
 		var fmt = popup_exportmovie.format;
 		if (fmt = "wmv")
 			fmt = "asf"
@@ -42,9 +46,9 @@ function action_toolbar_exportmovie_save()
 		log("Framerate", exportmovie_framespersecond)
 		log("Audio", string_yes_no(popup_exportmovie.include_audio))
 		log("Renderer", renderer_name_list[exportmovie_renderer])
-		log("Size", project_video_width, project_video_height)
+		log("Size", exportmovie_width, exportmovie_height)
 		
-		movie_set(project_video_width, project_video_height, movie_bit_rate, exportmovie_framespersecond, popup_exportmovie.include_audio)
+		movie_set(exportmovie_width, exportmovie_height, movie_bit_rate, exportmovie_framespersecond, popup_exportmovie.include_audio)
 		
 		var err = movie_start(fn, fmt);
 		if (err < 0)
@@ -122,7 +126,7 @@ function action_toolbar_exportmovie_save()
 		}
 		
 		if (!is_cpp())
-			exportmovie_buffer = buffer_create(project_video_width * project_video_height * 4, buffer_fixed, 4)
+			exportmovie_buffer = buffer_create(exportmovie_width * exportmovie_height * 4, buffer_fixed, 4)
 		
 		render_background = true
 	}

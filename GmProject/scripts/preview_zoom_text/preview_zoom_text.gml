@@ -9,7 +9,7 @@ function preview_zoom_text(preview, text, res)
 
 	var str, prevfont, width, height, scale;
 	str = (text = "" ? default_text : text)
-	res = res_eval(res)
+	res = res_eval_font(res)
 	prevfont = draw_get_font()
 	
 	draw_set_font(res.font)

@@ -2,7 +2,7 @@ function render_startup()
 {
 	globalvar renderer_current, renderer_name_list, renderer_edit;
 	
-	globalvar render_view_current, render_width, render_height, render_ratio, render_pack_current, render_camera, render_camera_effects, render_camera_effect_enabled,
+	globalvar render_view_current, render_width, render_height, render_ratio, render_pack_current, render_camera, render_camera_effects, render_camera_effect_enabled, render_camera_aperture,
 			  render_prev_color, render_prev_alpha, render_click_box, render_list_default, render_list_default_update, render_list_custom, render_depth_list_current, render_block_transparent_list, render_item_vbuffer_map,
 			  render_lights, render_particles, render_hidden,  render_background, render_watermark, render_blend_prev, render_alpha_prev, 
 			  proj_from, proj_matrix, view_matrix, view_proj_matrix, light_proj_matrix, light_view_matrix,
@@ -61,6 +61,7 @@ function render_startup()
 	render_pack_current = null
 	render_camera = null
 	render_camera_effects = null
+	render_camera_aperture = null
 	render_camera_effect_enabled = null
 	
 	render_light_specular_strength = 0

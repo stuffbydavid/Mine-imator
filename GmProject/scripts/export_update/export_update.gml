@@ -30,15 +30,10 @@ function export_update()
 	
 	// Render settings
 	if (window_state = "export_movie")
-	{
-		render_active = "movie"
 		renderer_current = exportmovie_renderer
-	}
 	else
-	{
-		render_active = "image"
 		renderer_current = popup_exportimage.renderer
-	}
+	
 	render_lights = (renderer_current != e_renderer.QUICK || setting_quick_mode_shading)
 	render_effects = true
 	
@@ -46,10 +41,19 @@ function export_update()
 	var starttime = current_time;
 	while (current_time - starttime < 1000 / game_get_speed(gamespeed_fps))
 	{
-		if (window_state = "export_movie" && exportmovie_format = "png")
-			render_start(export_surface, timeline_camera, render_active)
+		if (window_state = "export_movie")
+		{
+			render_active = "movie"
+			if (exportmovie_format = "png")
+				render_start(export_surface, timeline_camera, render_active)
+			else
+				render_start(export_surface, timeline_camera, render_active, exportmovie_width, exportmovie_height)
+		}
 		else
+		{
+			render_active = "image"
 			render_start(export_surface, timeline_camera, render_active, project_video_width, project_video_height)
+		}
 	
 		if (renderer_current = e_renderer.REALISTIC || renderer_current = e_renderer.STANDARD)
 			render_high()

@@ -37,6 +37,7 @@ function macros()
 	#macro temp_image						file_directory_get() + "tmp.png"
 	#macro download_image_file				file_directory_get() + "download.png"
 	#macro unzip_directory					file_directory_get() + "unzip/"
+	#macro packcache_directory				file_directory_get() + "packcache/"
 	#macro render_default					"performance"
 	#macro render_default_file				render_directory + render_default + ".mirender"
 	#macro render_presets					[ "performance.mirender", "balanced.mirender", "extreme.mirender" ]
@@ -179,6 +180,7 @@ function macros()
 	#macro texture_page_ui				0
 	#macro texture_page_res				1
 	#macro texture_page_res_threshold	512
+	#macro pack_copy_threshold			50 * 1024 * 1024 // 50MB
 	#macro no_limit						100000000
 	#macro pitch_limit					89.9
 	#macro normal_buffer_scale			8

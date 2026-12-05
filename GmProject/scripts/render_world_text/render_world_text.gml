@@ -6,7 +6,7 @@
 
 function render_world_text(vbuf, tex, facecamera, res, outline)
 {
-	res = res_eval(res)
+	res = res_eval_font(res)
 	if (facecamera)
 	{
 		var mat, rotx, rotz;

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Common.hpp"
+#include "Asset/Sound.hpp"
 
 #include <QBasicTimer>
 #include <QCloseEvent>
@@ -110,9 +111,7 @@ namespace CppProject
 			QString url;
 		};
 
-		ALCdevice* openALDevice = nullptr;
-		ALCcontext* openALContext = nullptr;
-		BoolType audioSupported = false;
+		AudioHandler audio;
 
 		QVector<QThread*> threads;
 
