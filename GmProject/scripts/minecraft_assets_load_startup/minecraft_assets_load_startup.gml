@@ -4,7 +4,7 @@
 function minecraft_assets_load_startup()
 {
 	globalvar mc_assets, mc_builder, mc_res;
-	globalvar load_assets_stage, load_assets_progress, load_assets_block_index, load_assets_splash, load_assets_credits;
+	globalvar load_assets_stage, load_assets_progress, load_assets_block_index;
 	globalvar load_assets_startup_dir, load_assets_dir, load_assets_file, load_assets_zip_file;
 	globalvar load_assets_state_file_map, load_assets_map, load_assets_type_map;
 	globalvar load_assets_block_preview_buffer, load_assets_block_preview_ani_buffer;
@@ -16,6 +16,7 @@ function minecraft_assets_load_startup()
 	mc_res = new_obj(obj_resource)
 	
 	window_state = "load_assets"
+	current_step = 0
 	load_assets_stage = "unzip"
 	load_assets_progress = 0
 	load_assets_map = null
@@ -23,6 +24,7 @@ function minecraft_assets_load_startup()
 	load_assets_block_index = 0
 	load_assets_block_preview_buffer = array_create(e_block_sheet.static_amount, null)
 	
+	window_set_min_height(load_assets_height)
 	window_set_size(load_assets_width, load_assets_height)
 	alarm[0] = 1
 	
@@ -53,31 +55,6 @@ function minecraft_assets_load_startup()
 		app.setting_minecraft_assets_version = minecraft_assets_version
 		if (!minecraft_assets_load_startup_version())
 			return false
-	}
-	
-	// Load splash from folder
-	load_assets_splash = null
-	load_assets_credits = ""
-	
-	if (file_exists_lib(splash_directory + "splashes.json"))
-	{
-		var map = json_load(splash_directory + "splashes.json");
-		if (ds_map_valid(map))
-		{
-			var splashlist = map[?"splashes"];
-			if (ds_list_valid(splashlist) && ds_list_size(splashlist) > 0)
-			{
-				var splash, splashfile;
-				splash = splashlist[|irandom(ds_list_size(splashlist) - 1)]
-				splashfile = splash_directory + splash[?"file"]
-				
-				if (file_exists_lib(splashfile))
-				{
-					load_assets_splash = sprite_add(splashfile, 0, 0, 0, 0, 0)
-					load_assets_credits = splash[?"credits"]
-				}
-			}
-		}
 	}
 	
 	// Packs

@@ -301,9 +301,18 @@
 		"new_project": "New project",
 		"browse": "Browse...",
 		"recent_projects": "Recent projects",
-		"loading_assets": "Preparing %1 assets... %2%",
+		"loading_assets": "Preparing %1 assets",
 		"splash_author": "Art by %1",
 		"sort_by": "Sort by"
+	},
+	"load_assets/": {
+		"unzip": "Extracting resources...",
+		"biomes": "Loading biomes...",
+		"textures": "Loading textures...",
+		"misc": "Loading misc. assets...",
+		"models": "Loading models...",
+		"blocks": "Loading blocks...",
+		"done": "Done"
 	},
 	"welcome/": {
 		"caption": "Welcome to Mine-imator!",

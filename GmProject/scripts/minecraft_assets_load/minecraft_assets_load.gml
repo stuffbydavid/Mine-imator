@@ -9,6 +9,7 @@ function minecraft_assets_load()
 			// Unzip archive
 			case "unzip":
 			{
+				// Present the loading window before extracting resources
 				if (current_step < 2)
 					break
 				
