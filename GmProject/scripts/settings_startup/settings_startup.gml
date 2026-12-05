@@ -61,6 +61,7 @@ function settings_startup()
 	setting_interface_scale_auto = true
 	setting_interface_scale = interface_scale_default_get()
 	setting_interface_compact = false
+	setting_home_screen_fullscreen = false
 
 	setting_bench_character_grid_view = true
 	setting_bench_equipment_grid_view = true

@@ -102,7 +102,9 @@ function popup_draw()
 	
 	draw_dropshadow(boxx, boxy, boxw, boxh, c_black, 1) 
 	draw_box(boxx, boxy, boxw, boxh, false, c_level_top, 1) 
-	draw_outline(boxx, boxy, boxw, boxh, 1, c_border, a_border, true) 
+	
+	if (popup_current != popup_startup)
+		draw_outline(boxx, boxy, boxw, boxh, 1, c_border, a_border, true)
 
 	clip_begin(boxx, boxy, boxw, boxh)
 	
@@ -162,12 +164,12 @@ function popup_draw()
 	// Close
 	if (popup_current.close_button)
 	{
-		var revert = (popup_current.revert && popup_switch_from && popup_switch_from != popup_current);
+		var revert = (popup_current.revert && popup_current.revert_to != null);
 		
 		if (draw_button_icon(popup_current.name + "close", closex, closey, 24, 24, false, revert ? icons.ARROW_LEFT : icons.CLOSE, null, false))
 		{
 			if (revert)
-				popup_switch(popup_switch_from)
+				popup_switch(popup_current.revert_to)
 			else
 				popup_close()
 		}

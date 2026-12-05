@@ -3,11 +3,27 @@ function app_startup_interface_popups()
 	// Welcome
 	popup_welcome = new_popup("welcome", popup_welcome_draw, 420, 159, true, false, false, false)
 	
+	// Startup
+	popup_startup = new_popup("startup", popup_startup_draw, 760, 548, true, true, false, false)
+	with (popup_startup)
+	{
+		banner = null
+		if (zip_extract_file(load_assets_zip_file, mc_banner_image_file, temp_image))
+			banner = texture_create(temp_image, false, false)
+
+		recent_scrollbar = new_obj(obj_scrollbar)
+	}
+
+	// Recent projects
+	popup_recent = new_popup("recent", popup_recent_draw, 640, null, true)
+	with (popup_recent)
+		recent_scrollbar = new_obj(obj_scrollbar)
+	
 	// About
-	popup_about = new_popup("about", popup_about_draw, 542, 480, true, true, false, true)
+	popup_about = new_popup("about", popup_about_draw, 542, 480, true, true, true, true)
 	
 	// New project
-	popup_newproject = new_popup("new_project", popup_newproject_draw, 380, null, true)
+	popup_newproject = new_popup("new_project", popup_newproject_draw, 380, null, true, false, true)
 	with (popup_newproject)
 	{
 		folder = ""

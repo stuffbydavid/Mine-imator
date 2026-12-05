@@ -11,12 +11,20 @@ function action_setting_home_screen()
 	
 	log("Returning to home screen")
 	
-	window_state = "startup"
+	if (setting_home_screen_fullscreen)
+		window_state = "startup"
+	
+	project_reset()
 	window_busy = ""
 	
 	settings_menu_ani = 0
 	settings_menu_ani_type = ""
 	
 	context_menu_close()
-	popup_close()
+	tab_close_all()
+	
+	if (setting_home_screen_fullscreen)
+		popup_close()
+	else
+		popup_switch(popup_startup)
 }

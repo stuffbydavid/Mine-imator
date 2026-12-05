@@ -86,6 +86,13 @@ function tab_settings_interface()
 	tab_control_switch()
 	draw_switch("settings/reduced_motion", dx, dy, setting_reduced_motion, action_setting_reduced_motion)
 	tab_next()
+
+	// Home screen
+	tab_control_togglebutton()
+	togglebutton_add("settings/home_screen/popup", null, false, !setting_home_screen_fullscreen, action_setting_home_screen_fullscreen)
+	togglebutton_add("settings/home_screen/fullscreen", null, true, setting_home_screen_fullscreen, action_setting_home_screen_fullscreen)
+	draw_togglebutton("settings/home_screen", dx, dy, true, true)
+	tab_next()
 	
 	#region TIMELINE
 
