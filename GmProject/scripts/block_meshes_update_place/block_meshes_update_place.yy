@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"block_meshes_update_place",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"block_meshes_update_place",
+  "parent":{
+    "name":"Meshes",
+    "path":"folders/Scripts/Minecraft/Blocks/Meshes.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
