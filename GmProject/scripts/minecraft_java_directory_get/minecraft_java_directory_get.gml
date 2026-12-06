@@ -1,5 +1,5 @@
 /// CppSeparate StringType minecraft_java_directory_get()
-/// @desc Returns the location of Minecraft Java, used to find sound, music and world files.
+/// @desc Returns the default Minecraft Java game directory.
 
 function minecraft_java_directory_get()
 {

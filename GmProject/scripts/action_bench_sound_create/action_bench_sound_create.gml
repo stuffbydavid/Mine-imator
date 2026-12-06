@@ -65,8 +65,8 @@ function action_bench_sound_create()
 
 			if (is_string(sound[2]))
 			{
-				var source = minecraft_java_directory_get() + "/assets/objects/" + string_copy(sound[2], 1, 2) + "/" + sound[2];
-				if (!file_exists_lib(source))
+				var src = minecraft_game_asset_file_get(sound[2]);
+				if (!file_exists_lib(src))
 					return 0
 			}
 			else if (!instance_exists(sound[2]) || sound[2].type != e_res_type.SOUND)
@@ -113,13 +113,13 @@ function action_bench_sound_create()
 				else
 				{
 					// Name copied Minecraft sound
-					var split, name, filename;
+					var split, name, fn;
 					split = string_split_escaped(sound[1], " / ")
 					name = split[array_length(split) - 1]
-					filename = filename_name(filename_get_unique(project_folder + "/" + filename_get_valid(name) + ".ogg"))
+					fn = filename_name(filename_get_unique(project_folder + "/" + filename_get_valid(name) + ".ogg"))
 					
-					hobj.sound_display_name = filename_new_ext(filename, "")
-					hobj.sound_filename = filename
+					hobj.sound_display_name = filename_new_ext(fn, "")
+					hobj.sound_filename = fn
 				}
 			}
 		}
@@ -132,21 +132,21 @@ function action_bench_sound_create()
 			if (hobj.sound_res_created || hobj.sound_res_save_id = "")
 			{
 				// Copy Minecraft sound to project
-				var source, destination, filename;
-				source = minecraft_java_directory_get() + "/assets/objects/" + string_copy(hobj.sound_hash, 1, 2) + "/" + hobj.sound_hash
-				filename = hobj.sound_filename
-				destination = project_folder + "/" + filename
+				var src, dest, fn;
+				src = minecraft_game_asset_file_get(hobj.sound_hash)
+				fn = hobj.sound_filename
+				dest = project_folder + "/" + fn
 				
-				if (!file_exists_lib(source))
+				if (!file_exists_lib(src))
 					return 0
 					
-				file_copy_lib(source, destination)
-				if (!file_exists_lib(destination))
+				file_copy_lib(src, dest)
+				if (!file_exists_lib(dest))
 					return 0
 					
 				res = new_obj(obj_resource)
 				res.type = e_res_type.SOUND
-				res.filename = filename
+				res.filename = fn
 				res.minecraft_hash = hobj.sound_hash
 				res.copied = true
 				res.loaded = true

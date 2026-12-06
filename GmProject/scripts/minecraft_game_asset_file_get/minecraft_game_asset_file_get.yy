@@ -1,9 +1,9 @@
 {
   "$GMScript":"v1",
-  "%Name":"minecraft_game_asset_id_get",
+  "%Name":"minecraft_game_asset_file_get",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"minecraft_game_asset_id_get",
+  "name":"minecraft_game_asset_file_get",
   "parent":{
     "name":"Minecraft",
     "path":"folders/Scripts/Minecraft.yy",

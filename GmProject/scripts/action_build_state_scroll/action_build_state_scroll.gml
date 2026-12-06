@@ -88,4 +88,10 @@ function action_build_state_scroll(dir)
 		
 		menu_block_state = prevstate
 	}
+
+	if (build_tool.build_picker.grid_view)
+	{
+		build_tool.state_picker.view_value = value
+		build_tool.state_picker.center_on_draw = false
+	}
 }

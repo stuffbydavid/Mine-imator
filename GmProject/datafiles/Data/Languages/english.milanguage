@@ -626,7 +626,6 @@
 		"path_point": "Path point"
 	},
 	"sound_filter/": {
-		"other": "Other",
 		"ambient": "Ambient",
 		"block": "Block",
 		"damage": "Damage",
@@ -651,8 +650,7 @@
 	"music_filter/": {
 		"game": "Game",
 		"menu": "Menu",
-		"records": "Records",
-		"other": "Other"
+		"records": "Records"
 	},
 	"bench/": {
 		"project/": {
