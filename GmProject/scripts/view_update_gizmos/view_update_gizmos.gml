@@ -14,6 +14,8 @@ function view_update_gizmos(view, cam)
 	view.update_gizmos = false
 	view.surface_control_edit = view_control_edit
 	view.control_mouseon = null
+	view_control_show_all = (transform_space != e_transform_space.GIMBAL && window_busy = "render/control" &&
+		view_control_edit_view = view && view_control_edit >= e_view_control.ROT_X && view_control_edit <= e_view_control.ROT_Z)
 	
 	// Re-use this view's camera without rendering the scene
 	render_view_current = view

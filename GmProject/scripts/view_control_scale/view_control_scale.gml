@@ -9,20 +9,9 @@ function view_control_scale(view)
 	arrowend = len * .45
 	
 	// Create matrix
-	with (tl_edit)
-	{
-		if (scale_resize)
-			mat = array_copy_1d(matrix)
-		else
-		{
-			mat = array_copy_1d(matrix_parent)
-			mat = matrix_multiply(matrix_create(point3D(tl_edit.value[e_value.POS_X], tl_edit.value[e_value.POS_Y], tl_edit.value[e_value.POS_Z]), vec3(0), vec3(1)), mat)
-		}
-		
-		matrix_remove_scale(mat)
-	}
+	mat = view_control_get_matrix(true)
 	
-	if (view_control_matrix != null && view_control_edit != null)
+	if (view_control_matrix != null && view_control_edit >= e_view_control.SCA_X && view_control_edit <= e_view_control.SCA_XYZ)
 		mat = view_control_matrix
 	
 	// All axes
@@ -65,6 +54,9 @@ function view_control_scale(view)
 				move[i] *= (!view_control_move_flip_axis[i] ? 1 : -1)
 			
 			scale = vec3(0)
+			if (transform_space != e_transform_space.GIMBAL)
+				scale = point3D_copy(view_control_value_scale)
+			
 			snapval = (dragger_snap ? setting_snap_size_scale : snap_min)
 			
 			for (var i = X; i <= Z; i++)
@@ -91,23 +83,33 @@ function view_control_scale(view)
 					scale[i] = snap(scale[i], snapval)
 				
 				// Get difference
-				scale[i] -= tl_edit.value[e_value.SCA_X + i]
+				if (transform_space = e_transform_space.GIMBAL)
+					scale[i] -= tl_edit.value[e_value.SCA_X + i]
 			}
 			
 			// Update
-			tl_value_set_start(action_tl_frame_scale_xyz, true)
-			tl_value_set(e_value.SCA_X, scale[X], true)
-			tl_value_set(e_value.SCA_Y, scale[Y], true)
-			tl_value_set(e_value.SCA_Z, scale[Z], true)
-			tl_value_set_done()
+			if (transform_space = e_transform_space.GIMBAL)
+			{
+				tl_value_set_start(action_tl_frame_scale_xyz, true)
+				tl_value_set(e_value.SCA_X, scale[X], true)
+				tl_value_set(e_value.SCA_Y, scale[Y], true)
+				tl_value_set(e_value.SCA_Z, scale[Z], true)
+				tl_value_set_done()
+			}
+			else
+				view_control_scale_apply(scale, mat)
 		}
 		
 		// Release
 		if (!mouse_left)
 		{
 			window_busy = ""
+			
 			view_control_edit = null
 			view_control_plane = false
+			view_control_matrix = null
+			
+			ds_map_clear(view_control_scale_values)
 		}
 	}
 	else if (window_busy = "render/control" && view_control_edit_view = view && view_control_edit >= e_view_control.SCA_X && view_control_edit <= e_view_control.SCA_Z) // Dragging single axis
@@ -138,22 +140,34 @@ function view_control_scale(view)
 			if (setting_snap_absolute || !dragger_snap)
 				newval = snap(newval, snapval)
 			
-			newval -= tl_edit.value[e_value.SCA_X + axis_edit]
-			
-			// Update
-			tl_value_set_start(action_tl_frame_scale, true)
-			tl_value_set(e_value.SCA_X + axis_edit, newval, true)
-			tl_value_set_done()
+			if (transform_space = e_transform_space.GIMBAL)
+			{
+				newval -= tl_edit.value[e_value.SCA_X + axis_edit]
+
+				// Update the original scale channel
+				tl_value_set_start(action_tl_frame_scale, true)
+				tl_value_set(e_value.SCA_X + axis_edit, newval, true)
+				tl_value_set_done()
+			}
+			else
+			{
+				var scale = point3D_copy(view_control_value_scale);
+				scale[axis_edit] = newval
+				view_control_scale_apply(scale, mat)
+			}
 		}
 		
 		// Release
 		if (!mouse_left)
 		{
 			window_busy = ""
+			
 			view_control_edit = null
 			view_control_matrix = null
 			view_control_length = null
 			view_control_move_distance = 0
+			
+			ds_map_clear(view_control_scale_values)
 		}
 	}
 	

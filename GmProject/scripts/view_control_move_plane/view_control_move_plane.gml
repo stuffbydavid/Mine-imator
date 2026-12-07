@@ -84,6 +84,7 @@ function view_control_move_plane(view, control, axes, color, mat, normal, corner
 		{
 			window_busy = ""
 			view_control_edit = null
+			view_control_plane = false
 		}
 	}
 	else if (view.control_mouseon_last = control)
@@ -92,13 +93,15 @@ function view_control_move_plane(view, control, axes, color, mat, normal, corner
 		if (mouse_left_pressed)
 		{
 			window_busy = "render/control"
+			
+			with (tl_edit)
+				app.view_control_value = tl_value_get_vec3(e_value.POS_X)
+			
 			view_control_edit = control
 			view_control_edit_view = view
+			view_control_plane = true
 			
 			view_control_plane_start(tl_edit.world_pos, normal)
-			
-			view_control_value = point3D(tl_edit.value[e_value.POS_X], tl_edit.value[e_value.POS_Y], tl_edit.value[e_value.POS_Z])
-			view_control_plane = true
 		}
 		
 		// Right click

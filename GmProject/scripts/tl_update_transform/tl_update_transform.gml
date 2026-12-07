@@ -12,6 +12,8 @@ function tl_update_transform(usepaths, updatepose, hasik)
 	// Get parent matrix
 	if (parent != app)
 	{
+		matrix_parent_rotation = matrix_copy(parent.matrix_rotation)
+		
 		if (inherit_rot_point)
 			matrix_parent = matrix_copy(parent.matrix_render)
 		else
@@ -25,11 +27,16 @@ function tl_update_transform(usepaths, updatepose, hasik)
 				parent.value_inherit[e_value.BEND_ANGLE_Y],
 				parent.value_inherit[e_value.BEND_ANGLE_Z]
 			);
-			matrix_parent = matrix_multiply(model_part_get_bend_matrix(parent.model_part, bend, point3D(0)), matrix_parent)
+			var bendmat = model_part_get_bend_matrix(parent.model_part, bend, point3D(0));
+			matrix_parent = matrix_multiply(bendmat, matrix_parent)
+			matrix_parent_rotation = matrix_multiply(bendmat, matrix_parent_rotation)
 		}
 	}
 	else
+	{
 		matrix_parent = MAT_IDENTITY
+		matrix_parent_rotation = MAT_IDENTITY
+	}
 	
 	// Orient to path object
 	if (usepaths)
@@ -62,9 +69,13 @@ function tl_update_transform(usepaths, updatepose, hasik)
 			mat = matrix_multiply(mat, matrix_create(curpos, vec3(0), vec3(1)))
 		
 			matrix_parent = matrix_multiply(matrix_parent, mat)
+			matrix_parent_rotation = matrix_multiply(matrix_parent_rotation, mat)
 		
 			if (is_array(path.matrix))
+			{
 				matrix_parent = matrix_multiply(matrix_parent, path.matrix)
+				matrix_parent_rotation = matrix_multiply(matrix_parent_rotation, path.matrix_rotation)
+			}
 		}
 	}
 	
@@ -93,8 +104,17 @@ function tl_update_transform(usepaths, updatepose, hasik)
 		}
 		
 		matrix_parent = matrix_multiply(transform_part_cache_matrix, matrix_parent)
+		matrix_parent_rotation = matrix_multiply(transform_part_cache_matrix, matrix_parent_rotation)
 	}
 	
+	// Keep rotation independent of inherited scale and shear for view controls
+	matrix_parent_rotation[MAT_X] = 0
+	matrix_parent_rotation[MAT_Y] = 0
+	matrix_parent_rotation[MAT_Z] = 0
+
+	// Keep the full position basis before resize mode removes inherited scaling
+	matrix_parent_position = matrix_copy(matrix_parent)
+
 	// Create main matrix
 	var transformpos, transformrot, transformsca;
 	transformpos = point3D(value[e_value.POS_X], value[e_value.POS_Y], value[e_value.POS_Z])
@@ -116,10 +136,12 @@ function tl_update_transform(usepaths, updatepose, hasik)
 	}
 	
 	var transformmatrix = matrix_multiply(matrix_local, matrix_parent);
+	matrix_rotation = matrix_multiply(matrix_create(vec3(0), transformrot, vec3(1)), matrix_parent_rotation)
 	
 	// Remove old rotation and re-add own
 	if (!inherit_rotation)
 	{
+		matrix_rotation = matrix_create(vec3(0), transformrot, vec3(1))
 		matrix_remove_rotation(transformmatrix)
 		transformmatrix = matrix_multiply(matrix_create(point3D(0), transformrot, vec3(1)), transformmatrix)
 	}
@@ -129,7 +151,10 @@ function tl_update_transform(usepaths, updatepose, hasik)
 	
 	// Add IK orientation
 	if (hasik)
+	{
 		transformmatrix = matrix_multiply(part_joints_matrix[0], transformmatrix)
+		matrix_rotation = matrix_multiply(part_joints_matrix[0], matrix_rotation)
+	}
 	
 	// Check body part model timeline is "Inherit pose" is enabled, look at parent of root model and search for matching body parts to inherit from
 	var posebend, posetl, poseik;
@@ -147,6 +172,7 @@ function tl_update_transform(usepaths, updatepose, hasik)
 		{
 			// Local orientation
 			transformmatrix = matrix_multiply(posetl.matrix_local, transformmatrix)
+			matrix_rotation = matrix_multiply(matrix_create(vec3(0), posetl.transform_local_rot, vec3(1)), matrix_rotation)
 			if (inherit_scale)
 				transform_pose_scale = posetl.transform_local_scale
 			
@@ -157,7 +183,10 @@ function tl_update_transform(usepaths, updatepose, hasik)
 			// IK
 			poseik = (array_length(posetl.part_joints_matrix) > 0 && posetl.value[e_value.IK_TARGET] != null)
 			if (poseik)
+			{
 				transformmatrix = matrix_multiply(posetl.part_joints_matrix[0], transformmatrix)
+				matrix_rotation = matrix_multiply(posetl.part_joints_matrix[0], matrix_rotation)
+			}
 		}
 	}
 	
@@ -194,7 +223,7 @@ function tl_update_transform(usepaths, updatepose, hasik)
 			transformnoscale = matrix_multiply(part_joints_matrix[0], transformnoscale)
 		
 		// Keep pose rotation in the rebuilt basis and apply pose scale with the other local scales
-		if (posetl != null && inherit_scale)
+		if (posetl != null)
 		{
 			transformnoscale = matrix_multiply(matrix_create(point3D(0), posetl.transform_local_rot, vec3(1)), transformnoscale)
 			if (poseik)
@@ -214,6 +243,7 @@ function tl_update_transform(usepaths, updatepose, hasik)
 	// Replace position
 	if (!inherit_position)
 	{
+		matrix_parent_position = MAT_IDENTITY
 		matrix_remove_rotation(matrix_parent)
 		transformmatrix[MAT_X] = value[e_value.POS_X]
 		transformmatrix[MAT_Y] = value[e_value.POS_Y]

@@ -3,8 +3,9 @@
 /// @arg [value]
 /// @arg [add]
 /// @arg [multiply]
+/// @arg [targets]
 
-function tl_value_set(vid = undefined, val = undefined, add = false, mul = false)
+function tl_value_set(vid = undefined, val = undefined, add = false, mul = false, targets = null)
 {
 	if (history_undo)
 	{
@@ -96,13 +97,17 @@ function tl_value_set(vid = undefined, val = undefined, add = false, mul = false
 				if (history_data.scale_link_drag)
 					value[vid] = history_data.tl_set_old_value[tlcount, history_data.par_set_n]
 
-				var nval;
+				var nval, targetval;
+				targetval = val
+				if (targets != null)
+					targetval = targets[?id]
+				
 				if (tl_value_is_string(vid) || tl_value_is_texture(vid) || tl_value_is_obj(vid))
-					nval = val
+					nval = targetval
 				else if (mul)
-					nval = value[vid] * val
+					nval = value[vid] * targetval
 				else
-					nval = value[vid] * add + val
+					nval = value[vid] * add + targetval
 
 				if (value[vid] != nval)
 					update_matrix = true
@@ -130,13 +135,17 @@ function tl_value_set(vid = undefined, val = undefined, add = false, mul = false
 				if (history_data.scale_link_drag)
 					value[vid] = history_data.kf_set_old_value[k, history_data.par_set_n]
 				
-				var nval;
+				var nval, targetval;
+				targetval = val
+				if (targets != null)
+					targetval = targets[?id]
+				
 				if (tl_value_is_string(vid) || tl_value_is_texture(vid) || tl_value_is_obj(vid))
-					nval = val
+					nval = targetval
 				else if (mul)
-					nval = value[vid] * val
+					nval = value[vid] * targetval
 				else
-					nval = value[vid] * add + val
+					nval = value[vid] * add + targetval
 				
 				value[vid] = tl_value_clamp(vid, nval)
 				

@@ -48,7 +48,7 @@ function view_control_scale_axis(view, control, vid, color, start, length, mat, 
 	// Check state
 	if (window_busy = "render/control")
 	{
-		if (view_control_edit != control || view_control_edit_view != view)
+		if ((view_control_edit != control && !view_control_show_all) || view_control_edit_view != view)
 		{
 			draw_set_color(c_white)
 			draw_set_alpha(1)
@@ -56,8 +56,13 @@ function view_control_scale_axis(view, control, vid, color, start, length, mat, 
 		}
 		
 		// Update dragging
-		view_control_vec = point2D_sub(end2d, center2d)
-		draw_set_color(c_white)
+		if (view_control_edit = control)
+		{
+			view_control_vec = point2D_sub(end2d, center2d)
+			draw_set_color(c_white)
+		}
+		else
+			draw_set_color(color)
 	}
 	else if (view.control_mouseon_last = control)
 	{
@@ -72,6 +77,11 @@ function view_control_scale_axis(view, control, vid, color, start, length, mat, 
 			view_control_matrix = mat
 			view_control_length = length
 			view_control_move_distance = 0
+			
+			view_control_scale_begin()
+			
+			if (transform_space = e_transform_space.GLOBAL)
+				view_control_value = view_control_value_scale[axis]
 		}
 		
 		// Right click

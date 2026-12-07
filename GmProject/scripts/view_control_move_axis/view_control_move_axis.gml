@@ -63,10 +63,13 @@ function view_control_move_axis(view, control, vid, color, start3d, end3d, fade 
 			if (control = e_view_control.ROT_DISTANCE)
 				view_control_value = tl_edit.value[e_value.CAM_ROTATE_DISTANCE]
 			else
-				view_control_value = point3D(tl_edit.value[e_value.POS_X], tl_edit.value[e_value.POS_Y], tl_edit.value[e_value.POS_Z])
+				with (tl_edit)
+					app.view_control_value = tl_value_get_vec3(e_value.POS_X)
 			
 			view_control_vec = point2D_sub(end2d, center2d)
 			view_control_move_distance = 0
+			view_control_move_applied = vec3(0)
+			view_control_history_started = false
 		}
 		
 		// Right click

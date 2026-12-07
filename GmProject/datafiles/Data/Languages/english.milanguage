@@ -1020,6 +1020,14 @@
 			"active": "Active camera (%1)",
 			"selected": "Selected camera (%1)"
 		},
+		"set_camera": "Set view camera",
+		"set_transform_space": "Set transform space for view controls",
+		"transform_space": "Transform space",
+		"transform_space/": {
+			"gimbal": "Gimbal",
+			"local": "Local",
+			"global": "Global"
+		},
 		"grid/": {
 			"columns": "Columns",
 			"rows": "Rows"
@@ -5491,6 +5499,7 @@
 			},
 			"snap": "Toggle snapping",
 			"render_mode": "Render mode",
+			"transform_space": "Transform space",
 			"secondary_view": "Secondary view",
 			"particles_spawn": "Spawn particles",
 			"particles_clear": "Clear particles",

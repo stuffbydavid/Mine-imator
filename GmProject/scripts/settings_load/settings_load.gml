@@ -320,8 +320,8 @@ function settings_load()
 				keybinds[e_keybind.TOOL_BEND].keybind = keybind_new("B", false, true)
 
 			if (is_undefined(controlsmap[?"tool/build_first_person"]) && array_equals(keybinds[e_keybind.SNAP].keybind, keybind_new("F")))
-				keybinds[e_keybind.SNAP].keybind = keybind_new("Q")
-			
+				keybinds[e_keybind.SNAP].keybind = keybind_new("S", false, true)
+
 			setting_move_speed = value_get_real(controlsmap[?"move_speed"], setting_move_speed)
 			setting_look_sensitivity = value_get_real(controlsmap[?"look_sensitivity"], setting_look_sensitivity)
 			setting_fast_modifier = value_get_real(controlsmap[?"fast_modifier"], setting_fast_modifier)

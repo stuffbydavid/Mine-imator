@@ -89,6 +89,7 @@ function tab_settings_controls()
 		draw_keybind(e_keybind.SECONDARY_VIEW, dx, dy)
 		draw_keybind(e_keybind.PARTICLES_SPAWN, dx, dy)
 		draw_keybind(e_keybind.PARTICLES_CLEAR, dx, dy)
+		draw_keybind(e_keybind.TRANSFORM_SPACE, dx, dy)
 		dy += 8
 		
 		tab_collapse_end()

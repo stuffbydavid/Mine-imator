@@ -61,13 +61,13 @@ function view_control_scale_plane(view, control, axes, color, mat, normal, corne
 	if (window_busy = "render/control" && view_control_edit = control)
 		alpha = 1
 	
-	if (alpha = 0 || (window_busy = "render/control" && view_control_edit != control))
+	if (alpha = 0 || (window_busy = "render/control" && view_control_edit != control && !view_control_show_all))
 		return 0
 	
 	draw_set_alpha(alpha)
 	
 	// Check state
-	if (window_busy = "render/control")
+	if (window_busy = "render/control" && !view_control_show_all)
 	{
 		if (view_control_edit != control || view_control_edit_view != view)
 		{
@@ -83,7 +83,12 @@ function view_control_scale_plane(view, control, axes, color, mat, normal, corne
 		if (mouse_left_released)
 		{
 			window_busy = ""
+			
 			view_control_edit = null
+			view_control_plane = false
+			view_control_matrix = null
+			
+			ds_map_clear(view_control_scale_values)
 		}
 	}
 	else if (view.control_mouseon_last = control)
@@ -92,13 +97,20 @@ function view_control_scale_plane(view, control, axes, color, mat, normal, corne
 		if (mouse_left_pressed)
 		{
 			window_busy = "render/control"
+			
+			with (tl_edit)
+				app.view_control_value = tl_value_get_vec3(e_value.SCA_X)
+			
 			view_control_edit = control
 			view_control_edit_view = view
-			
-			view_control_plane_start(tl_edit.world_pos, normal)
-			
-			view_control_value = point3D(tl_edit.value[e_value.SCA_X], tl_edit.value[e_value.SCA_Y], tl_edit.value[e_value.SCA_Z])
+			view_control_matrix = mat
 			view_control_plane = true
+				
+			view_control_plane_start(tl_edit.world_pos, normal)
+			view_control_scale_begin()
+			
+			if (transform_space = e_transform_space.GLOBAL)
+				view_control_value = point3D_copy(view_control_value_scale)
 		}
 		
 		// Right click

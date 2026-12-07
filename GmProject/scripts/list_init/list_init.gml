@@ -1501,7 +1501,7 @@ function list_init(name)
 			
 			break
 		}
-		
+
 		// View camera
 		case "view/camera/main":
 		case "view/camera/second":
@@ -1517,6 +1517,15 @@ function list_init(name)
 				if (type = e_tl_type.CAMERA)
 					list_item_add(display_name, id)
 			
+			break
+		}
+		
+		// Transform space
+		case "view/transform_space":
+		{
+			for (var i = 0; i < e_transform_space.amount; i++)
+				list_item_add(text_get("view/transform_space/" + transform_space_name_list[|i]), i)
+
 			break
 		}
 		

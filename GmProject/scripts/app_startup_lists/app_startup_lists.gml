@@ -15,6 +15,7 @@ function app_startup_lists()
 	globalvar blend_mode_list, blend_mode_map;
 	globalvar timeline_icon_list, timeline_icon_list_dark;
 	globalvar render_pass_list;
+	globalvar transform_space_name_list;
 	
 	// Values
 	value_name_list = ds_list_create()
@@ -637,6 +638,10 @@ function app_startup_lists()
 		icons.FOLDER
 	)
 	
+	// Transform spaces
+	transform_space_name_list = ds_list_create()
+	ds_list_add(transform_space_name_list, "gimbal", "local", "global")
+
 	render_pass_list = ds_list_create()
 	ds_list_add(render_pass_list,
 		"combined",

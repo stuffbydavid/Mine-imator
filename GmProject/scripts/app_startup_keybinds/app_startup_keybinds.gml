@@ -53,7 +53,8 @@ function app_startup_keybinds()
 	keybind_register("tool/scale", e_keybind.TOOL_SCALE, keybind_new("S"))
 	keybind_register("tool/bend", e_keybind.TOOL_BEND, keybind_new("N"))
 	keybind_register("tool/transform", e_keybind.TOOL_TRANSFORM, keybind_new("T"))
-	keybind_register("snap", e_keybind.SNAP, keybind_new("Q"))
+	keybind_register("transform_space", e_keybind.TRANSFORM_SPACE, keybind_new("Q"))
+	keybind_register("snap", e_keybind.SNAP, keybind_new("S", false, true))
 	
 	// Navigation
 	keybind_register("camera/forward", e_keybind.CAM_FORWARD, keybind_new("W"), true)

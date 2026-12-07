@@ -31,11 +31,14 @@ function view_control_move_pan(view, radius)
 		if (mouse_left_pressed)
 		{
 			window_busy = "render/control"
+			
+			with (tl_edit)
+				app.view_control_value = tl_value_get_vec3(e_value.POS_X)
+			
 			view_control_edit = e_view_control.POS_PAN
 			view_control_edit_view = view
 			
 			view_control_plane_start(tl_edit.world_pos, normal)
-			view_control_value = point3D(tl_edit.value[e_value.POS_X], tl_edit.value[e_value.POS_Y], tl_edit.value[e_value.POS_Z])
 		}
 		
 		// Right click

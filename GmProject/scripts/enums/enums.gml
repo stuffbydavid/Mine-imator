@@ -925,9 +925,7 @@ function enums()
 		TORUS_DARK,
 		TRANSFORM,
 		TRANSFORM_SMALL,
-		TRANSFORMATION_GIMBAL,
-		TRANSFORMATION_GLOBAL,
-		TRANSFORMATION_LOCAL,
+		TRANSFORM_SPACE,
 		TROPHY,
 		TUTORIALS,
 		TWITTER,
@@ -1460,6 +1458,15 @@ function enums()
 		NEGATIVE
 	}
 	
+	// Transform space
+	enum e_transform_space
+	{
+		GIMBAL,
+		LOCAL,
+		GLOBAL,
+		amount
+	}
+
 	// Viewport tools
 	enum e_view_tool
 	{
@@ -1788,6 +1795,7 @@ function enums()
 		SECONDARY_VIEW,
 		PARTICLES_SPAWN,
 		PARTICLES_CLEAR,
+		TRANSFORM_SPACE,
 		
 		// Tools
 		WORKBENCH,

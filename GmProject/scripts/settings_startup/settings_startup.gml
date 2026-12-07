@@ -172,6 +172,8 @@ function settings_startup()
 	setting_tool_bend = true
 	setting_tool_transform = false
 	
+	transform_space = e_transform_space.LOCAL
+	
 	setting_main_window_rect = null
 	setting_main_window_maximized = true
 	

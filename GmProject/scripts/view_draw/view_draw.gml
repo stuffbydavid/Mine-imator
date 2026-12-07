@@ -404,7 +404,7 @@ function view_draw(view)
 	}
 	
 	// Camera name
-	var listname, menuactive, camwid;
+	var listname, menuactive, camwid, transformwid;
 	listname = (view = view_main ? "view/camera/main" : "view/camera/second")
 	menuactive = false
 	
@@ -425,17 +425,47 @@ function view_draw(view)
 		camname = cam.display_name
 	
 	camwid = dx - captionx
+	transformwid = 0
+	draw_set_font(font_value)
+
+	if (view = view_main)
+	{
+		transformwid = text_max_width("view/transform_space/gimbal", "view/transform_space/local", "view/transform_space/global") + 34
+		if (camwid >= 56 + dw + padding + transformwid + 8)
+			camwid -= dw + padding + transformwid + 8
+		else
+			transformwid = 0
+	}
 
 	if (camwid >= 56)
 	{
+		camwid = min(string_width(camname) + 34, camwid - dw - padding)
+
+		// Draw transformation space before the expanding camera picker
+		if (transformwid > 0)
+		{
+			var transformx = captionx + dw + padding + camwid + 8;
+			draw_image(spr_icons, icons.TRANSFORM_SPACE, transformx + 4, dy + dh/2, 1, 1, c_text_secondary, a_text_secondary)
+			transformx += dw + padding
+
+			draw_set_font(font_value)
+			draw_button_menu("view/transform_space", e_menu.LIST_SEAMLESS, transformx - 8, dy, transformwid, 24, transform_space, text_get("view/transform_space/" + transform_space_name_list[|transform_space]), action_view_transform_space)
+			current_microani.fade.value = 1
+
+			tip_set_keybind(e_keybind.TRANSFORM_SPACE)
+			tip_set(text_get("view/set_transform_space"), transformx - dw - padding - 8, dy, transformwid + dw + padding, dh)
+		}
+
 		draw_image(spr_icons, icons.CAMERA, captionx + 4, dy + dh/2, 1, 1, c_text_secondary, a_text_secondary)
 		captionx += dw + padding
 
 		draw_set_font(font_value)
-		if (draw_button_menu(listname, e_menu.LIST_SEAMLESS, captionx - 8, dy, min(string_width(camname) + 34, camwid - dw - padding), 24, view.camera, camname, action_view_camera))
+		if (draw_button_menu(listname, e_menu.LIST_SEAMLESS, captionx - 8, dy, camwid, 24, view.camera, camname, action_view_camera))
 			settings_menu_view = view
 
 		current_microani.fade.value = 1
+		tip_set(text_get("view/set_camera"), captionx - dw - padding - 8, dy, camwid + dw + padding, dh)
+		captionx += camwid + 8
 	}
 
 	view_second.title = camname

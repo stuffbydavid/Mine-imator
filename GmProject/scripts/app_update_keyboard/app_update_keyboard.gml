@@ -238,6 +238,9 @@ function app_update_keyboard()
 					tl_edit.show_tool_position = setting_tool_move
 			}
 		}
+
+		if (keybinds[e_keybind.TRANSFORM_SPACE].pressed)
+			action_view_transform_space()
 		
 		if (keybinds[e_keybind.SNAP].pressed)
 			setting_snap = !setting_snap
