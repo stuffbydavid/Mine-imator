@@ -105,7 +105,7 @@ namespace CppProject
 		return result;
 	}
 
-	// Return the saves folders from the default game dir and launcher instances
+	// Return the saves folders from the default game directory and launcher instances
 	ArrType minecraft_java_world_directory_get()
 	{
 		QStringList dirs;

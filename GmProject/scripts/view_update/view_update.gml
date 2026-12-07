@@ -26,6 +26,7 @@ function view_update(view, cam)
 		view.surface_width != content_width || view.surface_height != content_height ||
 		view.surface_renderer != view.renderer || view.surface_camera_last != cam ||
 		view.surface_particles != view.particles || view.surface_effects != view.effects ||
+		view.surface_fog_enabled != view.fog ||
 		view.surface_gizmos_enabled != view.gizmos || view.surface_transparent_background != view.transparent_background)
 	{
 		view_changed(view)
@@ -172,7 +173,7 @@ function view_update(view, cam)
 
 	if (window_state = "" && window_busy = "" && !textbox_isediting && view = focusview &&
 		focustl != null && instance_exists(focustl) && focustl.value_type[e_value_type.TRANSFORM_POS] &&
-		focustl != cam && !cam && keybinds[e_keybind.CAM_VIEW_TIMELINE].pressed)
+		focustl != cam && !cam && keybinds[e_keybind.CAM_VIEW_OBJECT].pressed)
 	{
 		tl_focus = focustl
 		cam_work_angle_xy = cam_work_angle_look_xy

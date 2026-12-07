@@ -11,10 +11,7 @@ function tab_frame_editor_rotation()
 	var snapval, def;
 	snapval = (dragger_snap ? setting_snap_size_rotation : snap_min)
 	
-	if (tl_edit.type = e_tl_type.CAMERA)
-		def = point3D(0)
-	else
-		def = point3D(tl_edit.value_default[e_value.ROT_X], tl_edit.value_default[e_value.ROT_Y], tl_edit.value_default[e_value.ROT_Z])
+	def = point3D(tl_edit.value_default[e_value.ROT_X], tl_edit.value_default[e_value.ROT_Y], tl_edit.value_default[e_value.ROT_Z])
 	
 	// Wheels
 	if (!app.panel_compact)

@@ -124,8 +124,13 @@ function draw_button_menu(name, type, xx, yy, wid, hei, value, text, script, dis
 		}
 		else
 		{
-			xx = lerp(xx, menuid.menu_x, menuid.menu_ani_ease)
-			wid = lerp(wid, menuid.menu_w, menuid.menu_ani_ease)
+			// Keep the button inside its container when the menu is wider
+			var menux, menuwid;
+			menux = max(xx, menuid.menu_x)
+			menuwid = max(0, min(content_x + content_width, menuid.menu_x + menuid.menu_w) - menux)
+
+			xx = lerp(xx, menux, menuid.menu_ani_ease)
+			wid = lerp(wid, menuwid, menuid.menu_ani_ease)
 		}
 	}
 	
@@ -284,6 +289,14 @@ function draw_button_menu(name, type, xx, yy, wid, hei, value, text, script, dis
 		item = null
 		
 		list_value_filter(list)
+
+		if (ds_list_size(list.item) = 0)
+		{
+			list_destroy(list)
+			instance_destroy(m)
+			current_microani = animation
+			return false
+		}
 		
 		for (var i = 0; i < ds_list_size(list.item); i++)
 		{
@@ -412,15 +425,15 @@ function draw_button_menu(name, type, xx, yy, wid, hei, value, text, script, dis
 		if (m.menu_list != null)
 			m.menu_list.show_ticks = false
 		
-		with (m)
-			menu_focus_selected()
-		
 		// Flip
 		if (m.menu_flip)
 			m.menu_show_amount = floor((m.menu_y * 0.9) / m.menu_item_h)
 		else
 			m.menu_show_amount = floor(((window_height - (m.menu_y + m.menu_button_h)) * 0.9) / m.menu_item_h)
 		
+		with (m)
+			menu_focus_selected()
+
 		current_microani = animation
 		
 		menu_popup = popup_current

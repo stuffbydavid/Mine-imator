@@ -25,6 +25,7 @@ function view_event_create()
 	surface_renderer = -1
 	surface_camera_last = null
 	surface_particles = false
+	surface_fog_enabled = false
 	surface_effects = false
 	surface_gizmos_enabled = false
 	surface_transparent_background = false
@@ -57,9 +58,10 @@ function view_event_create()
 	control_mouseon_last = null
 	render = false
 	transparent_background = false
+	fog = true
 	
-	width = 440
-	height = 280
+	width = view_second_default_width
+	height = view_second_default_height
 	
 	toolbar_height = 0
 	toolbar_mouseon = false

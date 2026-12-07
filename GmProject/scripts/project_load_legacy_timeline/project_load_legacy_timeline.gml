@@ -24,6 +24,7 @@ function project_load_legacy_timeline()
 				value_default[e_value.TEXT_OUTLINE_COLOR] = c_white
 				value[e_value.TEXT_OUTLINE_COLOR] = c_white
 			}
+			
 			value_default[e_value.TEXT] = legacytext
 			value[e_value.TEXT] = legacytext
 		}
@@ -190,15 +191,16 @@ function project_load_legacy_timeline()
 		if (part_of != null)
 			rot_point = point3D(0)
 		
-		glint_mode = e_glint.NONE
 		backfaces = buffer_read_byte()
 		texture_blur = buffer_read_byte()
 		if (load_format >= e_project.FORMAT_100_DEBUG)
 			texture_filtering = buffer_read_byte()
 		else
 			texture_filtering = (type = e_tl_type.SCENERY || type = e_tl_type.BLOCK)
+		
 		/*round_bending = */buffer_read_byte()
 		shadows = buffer_read_byte()
+		
 		if (load_format >= e_project.FORMAT_100_DEBUG)
 		{
 			ssao = buffer_read_byte()
@@ -207,6 +209,7 @@ function project_load_legacy_timeline()
 			wind = buffer_read_byte()
 			wind_amount = buffer_read_double()
 		}
+		
 		wind_terrain = buffer_read_byte()
 		
 		if (load_format >= e_project.FORMAT_CB_100) 
@@ -233,6 +236,7 @@ function project_load_legacy_timeline()
 			/*foliage_tint =*/ buffer_read_byte() // biome
 		}
 		
+		glint_mode = e_glint.NONE
 		glint_tex = project_pack_res
 		
 		if (type = e_tl_type.TEXT && has_temp)

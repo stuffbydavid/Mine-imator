@@ -20,7 +20,7 @@ function action_build_place(airblock = false)
 	}
 	else
 	{
-		if (!airblock && (!place_build || place_pos = null))
+		if (!airblock && (!place_build || place_pos = null || place_view_air))
 			return false
 
 		// Find target on cursor

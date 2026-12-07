@@ -13,6 +13,7 @@ function project_load_legacy_beta(loadbackground)
 			lib_name[a] = buffer_read_string_int()
 			
 			lib_char_skin[a] = buffer_read_short() - 1
+			
 			var modelid = buffer_read_byte();
 			lib_char_model_legacy_name[a] = project_load_legacy_model_name(modelid)
 				
@@ -102,6 +103,7 @@ function project_load_legacy_beta(loadbackground)
 			tl_lock[a] = buffer_read_byte()
 			tl_lock_parent[a] = buffer_read_short()
 			tl_lock_part[a] = buffer_read_byte()
+			
 			if (load_format > e_project.FORMAT_05)
 				tl_lock_part_bend[a] = buffer_read_byte()
 			else
@@ -143,6 +145,7 @@ function project_load_legacy_beta(loadbackground)
 			}
 			
 			tl_keyframes[a] = buffer_read_short()
+			
 			for (var b = 0; b < tl_keyframes[a]; b++)
 			{
 				with (new_obj(obj_data))
@@ -181,6 +184,7 @@ function project_load_legacy_beta(loadbackground)
 		bg_amount = buffer_read_short() - 1
 		for (var a = 0; a < bg_amount; a++)
 			bg_name[a] = filename_name(buffer_read_string_int())
+		
 		debug_indent--
 		
 		bg_show = buffer_read_byte()

@@ -25,7 +25,7 @@ function view_control_rotate_axis(view, control, vid, color, mat, len)
 	
 	var alpha = percent(anglevis, .05, .1);
 	
-	if ((window_busy = "render/control" && view_control_edit = control) || view.control_mouseon_last = control || !setting_fade_gizmos)
+	if ((window_busy = "render/control" && view_control_edit = control) || view.control_mouseon_last = control)
 		alpha = 1
 	
 	if (alpha = 0)

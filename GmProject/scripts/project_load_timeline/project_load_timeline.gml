@@ -279,6 +279,13 @@ function project_load_timeline(map)
 		}
 		
 		// Default values
+		if (type = e_tl_type.ENVIRONMENT && load_format < e_project.FORMAT_210)
+		{
+			value_default[e_value.ENV_SKY_TIME] = -45
+			value_default[e_value.ENV_SKY_ROTATION] = 0
+			value_default[e_value.ENV_SKY_CLOUDS_OFFSET_Z] = 1024
+		}
+
 		var defaultmap = map[?"default_values"];
 		project_load_values(defaultmap, value_default)
 		project_load_values_update_default(defaultmap, value_default)
@@ -369,6 +376,21 @@ function project_load_timeline(map)
 					ds_list_add(keyframe_list, keyframe_array[i])
 		}
 		
+		// Convert sky and cloud defaults after legacy keyframes have inherited them
+		if (type = e_tl_type.ENVIRONMENT && load_format < e_project.FORMAT_210)
+		{
+			value_default[e_value.ENV_SKY_TIME] *= -1
+			value_default[e_value.ENV_SKY_CLOUDS_SPEED] *= -1
+			value_default[e_value.ENV_SKY_CLOUDS_OFFSET_Y] *= -1
+
+			if (!animated)
+			{
+				value[e_value.ENV_SKY_TIME] *= -1
+				value[e_value.ENV_SKY_CLOUDS_SPEED] *= -1
+				value[e_value.ENV_SKY_CLOUDS_OFFSET_Y] *= -1
+			}
+		}
+
 		if (type = e_tl_type.TEXT && has_temp && !texttemplatesettings)
 		{
 			value_default[e_value.TEXT_CUSTOM_ALIGNMENT] = true

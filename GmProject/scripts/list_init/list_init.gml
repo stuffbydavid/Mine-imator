@@ -868,7 +868,8 @@ function list_init(name)
 		}
 		
 		// Timeline frame skin
-		case "frame_editor/char_tex":
+		case "frame_editor/character_tex":
+		case "frame_editor/equipment_tex":
 		case "frame_editor/special_block_tex":
 		case "frame_editor/model_part_tex":
 		case "frame_editor/model_tex":
@@ -954,7 +955,8 @@ function list_init(name)
 		}
 		
 		// Timeline frame skin (Material map)
-		case "frame_editor/char_tex_material":
+		case "frame_editor/character_tex_material":
+		case "frame_editor/equipment_tex_material":
 		case "frame_editor/special_block_tex_material":
 		case "frame_editor/model_part_tex_material":
 		case "frame_editor/model_tex_material":
@@ -1024,7 +1026,8 @@ function list_init(name)
 		}
 		
 		// Timeline frame skin (Normal map)
-		case "frame_editor/char_tex_normal":
+		case "frame_editor/character_tex_normal":
+		case "frame_editor/equipment_tex_normal":
 		case "frame_editor/special_block_tex_normal":
 		case "frame_editor/model_part_tex_normal":
 		case "frame_editor/model_tex_normal":

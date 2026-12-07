@@ -49,7 +49,7 @@ namespace CppProject
 
 		// Open world
 		const SaveInfo& save = World::saves[global::_app->world_import_world_root];
-		dimension = global::_app->world_import_dimension;
+		dimension = global::_app->world_import_dimension.ToStr();
 		World::Open(save.dimDir[dimension]);
 
 		// Set filter status

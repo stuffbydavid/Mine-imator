@@ -44,7 +44,20 @@ function popup_exportimage_draw()
 	tab_next()
 	
 	if (popup_current.remove_background)
-		draw_tooltip_label("export_image/blend_mode_warning", icons.WARNING_TRIANGLE, e_toast.WARNING)
+	{
+		var customblend = false;
+		with (obj_timeline)
+		{
+			if (blend_mode != "normal")
+			{
+				customblend = true
+				break
+			}
+		}
+
+		if (customblend)
+			draw_tooltip_label("export_image/blend_mode_warning", icons.WARNING_TRIANGLE, e_toast.WARNING)
+	}
 	
 	// Include hidden
 	tab_control_checkbox()

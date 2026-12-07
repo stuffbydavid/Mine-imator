@@ -3,6 +3,10 @@ function view_toolbar_draw(view)
 	var xx, yy, padding, wid, hei, starty;
 	xx = content_x + 16
 	yy = content_y + 16 + 86 + 12
+
+	if (view_second.show && view_second.location = "left_top" && !window_exists(e_window.VIEW_SECOND) && window_busy != "view/move")
+		xx += min(view_area_width, view_second.width)
+
 	padding = 6
 	wid = 24 + padding * 2
 	hei = view.toolbar_height

@@ -68,6 +68,6 @@ function app_startup_keybinds()
 	keybind_register("camera/reset", e_keybind.CAM_RESET, keybind_new("R"), true)
 	keybind_register("camera/fast", e_keybind.CAM_FAST, keybind_new(vk_space), true)
 	keybind_register("camera/slow", e_keybind.CAM_SLOW, keybind_new(null, false, true), true)
-	keybind_register("camera/view_timeline", e_keybind.CAM_VIEW_TIMELINE, keybind_new("V"))
+	keybind_register("camera/view_object", e_keybind.CAM_VIEW_OBJECT, keybind_new("V"))
 	keybinds_update_match()
 }

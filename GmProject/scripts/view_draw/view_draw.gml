@@ -7,11 +7,12 @@ function view_draw(view)
 	var captionx, captiony, captionw, captionh;
 	var boxx, boxy, boxw, boxh;
 	var padding, dx, dy;
-	var location, split, mouseonresizesplit, mouseonresizehor, mouseonresizever;
+	var location, split, mouseonresizesplit, mouseonresizehor, mouseonresizever, moveview;
 	
 	mouseonresizesplit = false
 	mouseonresizehor = false
 	mouseonresizever = false
+	moveview = false
 	
 	if (view = view_main && view_second.show && view_main.renderer = e_renderer.REALISTIC && view_second.renderer = e_renderer.REALISTIC)
 		view_main.renderer = e_renderer.STANDARD
@@ -211,6 +212,12 @@ function view_draw(view)
 			// Pop out
 			if (draw_button_icon("view/popout", dx, dy, dw, dh, false, icons.EXTERNAL, null, false, "view/pop_out"))
 				window_create(e_window.VIEW_SECOND, boxx, boxy, boxw, boxh)
+
+			dx -= dw + padding
+
+			// Move view
+			draw_button_icon("view/move", dx, dy, dw, dh, false, icons.MOVE, null, false, "view/move")
+			moveview = (content_mouseon && app_mouse_box(dx, dy, dw, dh) && mouse_left_pressed)
 		}
 		else
 		{
@@ -234,18 +241,30 @@ function view_draw(view)
 	dx -= padding
 	draw_divide_vertical(dx, dy, dh)
 	
-	// Quality settings
-	dx -= 16 + padding
-	
-	if (draw_button_icon("view/qualitysettings", dx, dy, 16, 24, settings_menu_name = (string(view) + "view/qualitysettings"), icons.CHEVRON_DOWN_TINY))
+	// Render settings
+	if (view = view_main)
 	{
-		menu_settings_set(dx, dy, (string(view) + "view/qualitysettings"), 24)
-		settings_menu_view = view
-		settings_menu_script = menu_quality_settings
+		dx -= dw + padding
+		if (draw_button_icon("view/render_settings", dx, dy, dw, dh, renderer_settings.show, icons.SETTINGS, null, false, "view/render_settings"))
+			tab_toggle(renderer_settings, true)
 	}
-	
-	if (settings_menu_name = (string(view) + "view/qualitysettings") && settings_menu_ani_type != "hide")
-		current_microani.active.value = true
+
+	// Quality settings
+	dx -= padding
+	if (setting_advanced_mode)
+	{
+		dx -= 16
+
+		if (draw_button_icon("view/qualitysettings", dx, dy, 16, 24, settings_menu_name = (string(view) + "view/qualitysettings"), icons.CHEVRON_DOWN_TINY))
+		{
+			menu_settings_set(dx, dy, (string(view) + "view/qualitysettings"), 24)
+			settings_menu_view = view
+			settings_menu_script = menu_quality_settings
+		}
+
+		if (settings_menu_name = (string(view) + "view/qualitysettings") && settings_menu_ani_type != "hide")
+			current_microani.active.value = true
+	}
 	
 	dx -= dw
 	
@@ -280,6 +299,18 @@ function view_draw(view)
 	// "Quick" renderer
 	if (draw_button_icon("view/renderer/quick", dx, dy, dw, dh, view.renderer = e_renderer.QUICK, icons.CIRCLE_OUTLINE, null, false, "view/renderer/quick"))
 		view.renderer = e_renderer.QUICK
+
+	// Divide
+	dx -= padding
+	draw_divide_vertical(dx, dy, dh)
+	dx -= dw + padding
+
+	// Fog
+	if (draw_button_icon("view/fog", dx, dy, dw, dh, view.fog, icons.FOG, null, false, view.fog ? "view/fog_disable" : "view/fog_enable"))
+	{
+		view.fog = !view.fog
+		render_samples = -1
+	}
 	dx -= dw + padding
 	
 	// Particles
@@ -373,7 +404,7 @@ function view_draw(view)
 	}
 	
 	// Camera name
-	var listname, menuactive;
+	var listname, menuactive, camwid;
 	listname = (view = view_main ? "view/camera/main" : "view/camera/second")
 	menuactive = false
 	
@@ -393,12 +424,20 @@ function view_draw(view)
 	else
 		camname = cam.display_name
 	
-	draw_set_font(font_value)
-	
-	if (draw_button_menu(listname, e_menu.LIST_SEAMLESS, captionx - 8, dy, min(string_width(camname) + 52, dx - captionx), 24, view.camera, camname, action_view_camera))
-		settings_menu_view = view
-	
-	current_microani.fade.value = 1//(app_mouse_box(captionx, dy, 128, 24) || (window_busy = "menu"))
+	camwid = dx - captionx
+
+	if (camwid >= 56)
+	{
+		draw_image(spr_icons, icons.CAMERA, captionx + 4, dy + dh/2, 1, 1, c_text_secondary, a_text_secondary)
+		captionx += dw + padding
+
+		draw_set_font(font_value)
+		if (draw_button_menu(listname, e_menu.LIST_SEAMLESS, captionx - 8, dy, min(string_width(camname) + 34, camwid - dw - padding), 24, view.camera, camname, action_view_camera))
+			settings_menu_view = view
+
+		current_microani.fade.value = 1
+	}
+
 	view_second.title = camname
 	
 	/*
@@ -589,6 +628,10 @@ function view_draw(view)
 		var benchx, benchy, benchscale, benchrot, benchempty;
 		benchx = boxx + 3
 		benchy = boxy + captionh + 8
+
+		if (view_second.show && view_second.location = "left_top" && !window_exists(e_window.VIEW_SECOND) && window_busy != "view/move")
+			benchx += min(view_area_width, view_second.width)
+
 		benchscale = bench_click_ani
 		benchrot = sin(bench_rotate_ani * pi * 5) * (1 - abs(bench_rotate_ani * 2 - 1)) * 10
 		benchempty = (instance_number(obj_timeline) = 0 && instance_number(obj_template) = 0)
@@ -728,9 +771,9 @@ function view_draw(view)
 				window_busy = "view/click_caption"
 		}
 		
-		if (window_busy = "view/click_caption")
+		if (moveview || window_busy = "view/click_caption")
 		{
-			if (mouse_move > 10)
+			if (moveview || mouse_move > 10)
 			{
 				view_main.location = "full"
 				window_busy = "view/move"

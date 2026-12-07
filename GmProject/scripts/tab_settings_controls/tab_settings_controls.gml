@@ -136,7 +136,7 @@ function tab_settings_controls()
 		draw_keybind(e_keybind.CAM_ROLL_RESET, dx, dy)
 		draw_keybind(e_keybind.CAM_FAST, dx, dy)
 		draw_keybind(e_keybind.CAM_SLOW, dx, dy)
-		draw_keybind(e_keybind.CAM_VIEW_TIMELINE, dx, dy)
+		draw_keybind(e_keybind.CAM_VIEW_OBJECT, dx, dy)
 		dy += 8
 		
 		tab_collapse_end()

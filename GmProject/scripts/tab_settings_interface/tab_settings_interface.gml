@@ -156,16 +156,6 @@ function tab_settings_interface()
 	draw_switch("settings/quick_mode_aa", dx, dy, setting_quick_mode_aa, action_setting_quick_mode_aa)
 	tab_next()
 	
-	// Gizmos face camera
-	tab_control_switch()
-	draw_switch("settings/gizmos_face_camera", dx, dy, setting_gizmos_face_camera, action_setting_gizmos_face_camera)
-	tab_next()
-	
-	// Fade gizmos
-	tab_control_switch()
-	draw_switch("settings/fade_gizmos", dx, dy, setting_fade_gizmos, action_setting_fade_gizmos)
-	tab_next()
-	
 	// Lock mouse
 	tab_control_switch()
 	draw_switch("settings/camera_lock_mouse", dx, dy, setting_camera_lock_mouse, action_setting_camera_lock_mouse)

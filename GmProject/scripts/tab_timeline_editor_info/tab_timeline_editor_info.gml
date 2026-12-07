@@ -53,7 +53,7 @@ function tab_timeline_editor_info()
 	if (tl_edit.type != e_tl_type.AUDIO_TRACK)
 	{
 		tab_control_checkbox()
-		draw_switch("timeline_editor/animated", dx, dy, tl_edit.animated, action_tl_animated)
+		draw_switch("timeline_editor/animated", dx, dy, tl_edit.animated, action_tl_animated, "timeline_editor/animated_tip")
 		tab_next()
 	}
 	

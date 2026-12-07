@@ -44,8 +44,9 @@ function project_load_legacy_camera()
 			defaults[e_value.MIX_PERCENT] = 1 - defaults[e_value.ALPHA]
 		}
 
-		defaults[e_value.VISIBLE] = cam.legacy_camera_effect_default[fx]
-		needed = defaults[e_value.VISIBLE]
+		// Fade must remain enabled while its amount interpolates from zero
+		defaults[e_value.VISIBLE] = (fx = e_cam_fx.FADE || cam.legacy_camera_effect_default[fx])
+		needed = cam.legacy_camera_effect_default[fx]
 
 		for (var v = 0; v < e_value.amount; v++)
 			if (fields[v] && defaults[v] != baseline[v])
@@ -65,7 +66,7 @@ function project_load_legacy_camera()
 				values[e_value.MIX_PERCENT] = 1 - values[e_value.ALPHA]
 			}
 
-			values[e_value.VISIBLE] = oldkey.legacy_camera_effect_enabled[fx]
+			values[e_value.VISIBLE] = (fx = e_cam_fx.FADE || oldkey.legacy_camera_effect_enabled[fx])
 			keys[k] = values
 			changed = values[e_value.VISIBLE] != previous[e_value.VISIBLE]
 			if (changed && k > 0)
@@ -91,7 +92,7 @@ function project_load_legacy_camera()
 		if (!needed)
 			continue
 
-		// Parent visibility is inherited, so only the legacy effect toggle is copied
+		// Parent visibility is inherited by the converted effects
 		var effects = new_tl(e_tl_type.CAMERA_EFFECT);
 		effects.loaded = true
 		effects.hide = cam.hide

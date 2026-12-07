@@ -198,7 +198,9 @@ function menu_draw()
 					var w = m.menu_w;
 					m.menu_w = max(m.menu_list.width + 16, m.menu_w)
 					
-					if ((m.menu_x + w) - m.menu_w > 0)
+					if (m.menu_type = e_menu.LIST_SEAMLESS)
+						m.menu_x = clamp(m.menu_x_start, 0, max(0, window_width - m.menu_w))
+					else if ((m.menu_x + w) - m.menu_w > 0)
 						m.menu_x = (m.menu_x + w) - m.menu_w
 				}
 				

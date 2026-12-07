@@ -690,6 +690,7 @@ function enums()
 		FIRE,
 		FIREWORKS,
 		FLAG,
+		FOG,
 		FOLDER,
 		FOLDER_ADD,
 		FOLDER_EDIT,
@@ -856,6 +857,7 @@ function enums()
 		RESET,
 		RESET_ALL,
 		RESET_SMALL,
+		RESET_ZERO,
 		ROCKETSHIP,
 		ROTATE,
 		ROTATE_180,
@@ -1812,7 +1814,7 @@ function enums()
 		CAM_ROLL_RESET,
 		CAM_FAST,
 		CAM_SLOW,
-		CAM_VIEW_TIMELINE,
+		CAM_VIEW_OBJECT,
 		
 		amount
 	}

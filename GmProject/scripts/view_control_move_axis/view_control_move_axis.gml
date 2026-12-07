@@ -26,7 +26,7 @@ function view_control_move_axis(view, control, vid, color, start3d, end3d, fade 
 	
 	alpha = fade ? percent(abs(vec3_dot(vec3_normalize(vec3_sub(end3d, center3d)), vec3_normalize(vec3_sub(cam_from, center3d)))), .975, .95) : 1
 	
-	if ((window_busy = "render/control" && view_control_edit = control) || view.control_mouseon_last = control || !setting_fade_gizmos)
+	if ((window_busy = "render/control" && view_control_edit = control) || view.control_mouseon_last = control)
 		alpha = 1
 	
 	if (alpha = 0)

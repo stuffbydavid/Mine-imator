@@ -5,6 +5,8 @@
 #include "Asset/DataStructure.hpp"
 #include "Render/GraphicsApiHandler.hpp"
 
+#include <QScreen>
+
 #if OS_WINDOWS
 #include <windows.h>
 #include <shobjidl.h>
@@ -136,7 +138,11 @@ namespace CppProject
 			return;
 
 		if (rect == null_)
+		{
+			// Set valid geometry before restoring the main window's minimum height
+			App->mainWindow->setGeometry(App->mainWindow->screen()->availableGeometry());
 			App->mainWindow->Maximize();
+		}
 		else
 		{
 			App->mainWindow->setGeometry(QRect(rect[0], rect[1], rect[2], rect[3]));

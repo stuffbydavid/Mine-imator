@@ -12,6 +12,9 @@ function view_update_surface(view, cam, buildedit = false)
 	render_view_current = view
 
 	app_update_cameras(view.renderer, false)
+
+	var fogshow = env_fog_show;
+	env_fog_show = (env_fog_show && view.fog)
 	
 	// Render
 	renderer_current = view.renderer
@@ -103,6 +106,7 @@ function view_update_surface(view, cam, buildedit = false)
 	}
 	
 	view.surface = render_done()
+	env_fog_show = fogshow
 	
 	// Save the view state
 	view.surface_cam_from = point3D_copy(cam_from)
@@ -125,6 +129,7 @@ function view_update_surface(view, cam, buildedit = false)
 	view.surface_renderer = view.renderer
 	view.surface_camera_last = cam
 	view.surface_particles = view.particles
+	view.surface_fog_enabled = view.fog
 	view.surface_effects = view.effects
 	view.surface_gizmos_enabled = view.gizmos
 	view.surface_transparent_background = view.transparent_background

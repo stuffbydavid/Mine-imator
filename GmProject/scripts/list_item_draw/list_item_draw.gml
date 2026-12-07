@@ -174,9 +174,13 @@ function list_item_draw(item, xx, yy, width, height, toggled = false, margin = 0
 		rightp += 4
 		
 		if (item.icon_right != -1)
+		{
 			draw_image(spr_icons, item.icon_right, (xx + width - rightp) - iconsize/2, middley, 1, 1, iconcolor, iconalpha)
-		
-		rightp += 24
+			rightp += 24
+		}
+		else
+			rightp += 14
+
 		components++
 	}
 	

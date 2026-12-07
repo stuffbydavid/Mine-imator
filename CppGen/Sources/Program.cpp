@@ -645,12 +645,14 @@ Script::Script(String dir)
 
 void Program::resolveProject()
 {
-	// Mark unresolved
-	for (Function* func : Program::functions.values)
-		func->scopesTraversed.clear();
+	List<Function*> allFunctions = Program::functions.values;
 	for (Object* obj : Program::objects.values)
 		for (Function* func : obj->instanceFunctions.values)
-			func->scopesTraversed.clear();
+			allFunctions.add(func);
+
+	// Mark unresolved
+	for (Function* func : allFunctions)
+		func->scopesTraversed.clear();
 
 	CodeObject::unknownScopes = 0;
 	Program::unknownScopeVars.clear();
@@ -660,11 +662,8 @@ void Program::resolveProject()
 	{
 		int passVariants = Variable::variantVariables;
 		bool mergedTypes = false;
-		for (Function* func : Program::functions.values)
+		for (Function* func : allFunctions)
 			func->isTraversed = false;
-		for (Object* obj : Program::objects.values)
-			for (Function* func : obj->instanceFunctions.values)
-				func->isTraversed = false;
 
 		// Resolve object constructors/destructors
 		for (Object* obj : Program::objects.values)
@@ -755,7 +754,23 @@ void Program::resolveProject()
 
 		// Nothing was changed, break pass
 		if (!mergedTypes && Variable::variantVariables == passVariants)
-			break;
+		{
+			// Propagate dynamic arguments once all available argument types have been inferred
+			bool resolvedArgs = false;
+			if (Accessor::resolveFunctionReferences)
+			{
+				for (Function* func : allFunctions)
+				for (Variable* var : func->vars)
+				{
+					if (var->line == 0 && (var->type->assignments.size() == 0 ||
+						(var->type->assignments.size() == 1 && var->type->assignments[0].rawType == DataType::Type::Null)))
+						resolvedArgs |= var->assignType(DataType(DataType::Type::Variant), func, 0);
+				}
+			}
+
+			if (!resolvedArgs)
+				break;
+		}
 	}
 }
 

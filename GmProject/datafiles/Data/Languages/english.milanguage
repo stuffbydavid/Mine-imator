@@ -161,7 +161,8 @@
 		"group/": {
 			"copy": "Copy all values",
 			"paste": "Paste all values",
-			"reset": "Reset all values",
+			"reset": "Reset all values to defaults",
+			"reset_zero": "Reset all values to zero",
 			"copy_global_position": "Copy global position"
 		},
 		"tl/": {
@@ -217,8 +218,8 @@
 		"scale_combine": "Combine scale",
 		"bend_sliders": "Display as sliders",
 		"bend_wheels": "Display as wheels",
-		"clear_keybind": "Clear keybind",
 		"restore_keybind": "Restore keybind",
+		"clear_keybind": "Clear keybind",
 		"path_set_length": "Set path length",
 		"set_color": "Set color...",
 		"mix_color": "Mix in color..."
@@ -1038,13 +1039,17 @@
 			"enable": "Enable snapping",
 			"disable": "Disable snapping"
 		},
+		"render_settings": "Render settings",
 		"close": "Close view",
+		"move": "Move view",
 		"pop_out": "Open in new window",
 		"pop_in": "Close view window",
 		"second_enable": "Enable secondary viewport",
 		"second_disable": "Disable secondary viewport",
 		"particles_enable": "Enable particles",
 		"particles_disable": "Disable particles",
+		"fog_enable": "Enable fog",
+		"fog_disable": "Disable fog",
 		"effects_enable": "Enable camera effects",
 		"effects_disable": "Disable camera effects",
 		"grid_enable": "Enable grid overlay",
@@ -4865,6 +4870,7 @@
 		"create_template": "Create template",
 		"name": "Name",
 		"animated": "Animated",
+		"animated_tip": "When enabled, changes will create or modify keyframes.",
 		"type": "Type",
 		"effect": "Effect",
 		"rot_point/": {
@@ -5428,8 +5434,6 @@
 		"z_is_up": "Z is up",
 		"separate_tool_modes": "Separate tool modes",
 		"separate_tool_modes_tip": "Switch between separate viewport tools, instead of toggling tools together.",
-		"gizmos_face_camera": "View controls always face camera",
-		"fade_gizmos": "Fade view controls",
 		"camera_lock_mouse": "Camera locks mouse",
 		"camera_lock_mouse_tip": "Rotating or moving any camera will lock the mouse cursor in place.",
 		"place_new": "Place new objects with cursor",
@@ -5510,7 +5514,7 @@
 				"roll_reset": "Reset roll",
 				"fast": "Faster",
 				"slow": "Slower",
-				"view_timeline": "View timeline"
+				"view_object": "View object"
 			}
 		},
 		"move_speed": "Move speed",
