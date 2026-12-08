@@ -35,6 +35,7 @@ function view_update_gizmos(view, cam)
 	view_proj_matrix = array_copy_1d(view.surface_view_proj_matrix)
 	
 	view.surface_gizmos = surface_require(view.surface_gizmos, content_width, content_height, false)
+	view.surface_gizmos_temp = surface_require(view.surface_gizmos_temp, content_width, content_height, false)
 	
 	render_set_projection_ortho(0, 0, content_width, content_height, 0)
 	matrix_set(matrix_world, MAT_IDENTITY)
@@ -43,7 +44,7 @@ function view_update_gizmos(view, cam)
 	draw_set_color(c_white)
 	draw_set_alpha(1)
 	
-	surface_set_target(view.surface_gizmos)
+	surface_set_target(view.surface_gizmos_temp)
 	{
 		draw_clear_alpha(c_black, 0)
 		gpu_set_blendmode_ext_sepalpha(bm_src_alpha, bm_inv_src_alpha, bm_one, bm_inv_src_alpha)
@@ -152,6 +153,32 @@ function view_update_gizmos(view, cam)
 	}
 	
 	surface_reset_target()
+	
+	// Anti-alias the premultiplied gizmo overlay before caching it
+	gpu_set_texrepeat(false)
+	gpu_set_texfilter(true)
+	gpu_set_blendmode_ext(bm_one, bm_zero)
+	draw_set_alpha(1)
+	
+	surface_set_target(view.surface_gizmos)
+	{
+		render_shader_obj = shader_map[?shader_high_aa]
+		with (render_shader_obj)
+		{
+			shader_set(shader)
+			render_set_uniform_vec2(e_uniform.SCREEN_SIZE, render_width, render_height)
+			render_set_uniform(e_uniform.POWER, 0.75)
+		}
+		
+		draw_surface_exists(view.surface_gizmos_temp, 0, 0)
+		
+		with (render_shader_obj)
+			shader_clear()
+	}
+	surface_reset_target()
+	
+	gpu_set_texfilter(false)
+	gpu_set_texrepeat(true)
 	gpu_set_blendmode(bm_normal)
 	
 	draw_set_color(prevcolor)

@@ -463,8 +463,13 @@ void AssignStatement::writeCpp(ResolveScope* scope)
 	{
 		CodeWriter::write(" " + Token::toCpp(this->op) + " " + this->expr->toCpp(scope));
 
+		// Scalar member accessors can emit a string even when the expression resolved as a variant
+		Accessor* source = this->expr->unwrapTailAccessor();
+		bool sourceString = source != nullptr && source->callParameters == nullptr && source->arrayAccessors.empty() &&
+			source->writtenType->cppType == DataType::CppType::StringType;
+
 		if (this->target->writtenType->cppType == DataType::CppType::StringType &&
-			this->expr->getResolvedCppType() == DataType::CppType::VarType) // VarType assigment to StringType (may fail)
+			this->expr->getResolvedCppType() == DataType::CppType::VarType && !sourceString) // VarType assignment to StringType (may fail)
 			CodeWriter::write(".Str()");
 
 		CodeWriter::write(";");

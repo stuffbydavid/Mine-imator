@@ -13,6 +13,7 @@ function render_free()
 	// Render passes are transient and are cleared at the start of each render
 	surface_free(render_pass_surf)
 	render_pass_surf = null
+	
 	for (var pass = 0; pass < array_length(render_pass_surfs); pass++)
 		surface_free(render_pass_surfs[pass])
 	
@@ -21,7 +22,9 @@ function render_free()
 	with (obj_view)
 	{
 		surface_free(surface_gizmos)
+		surface_free(surface_gizmos_temp)
 		surface_gizmos = null
+		surface_gizmos_temp = null
 	}
 	
 	view_changed()

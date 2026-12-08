@@ -23,10 +23,6 @@ function bench_show()
 	// Select audio track
 	else if (bench_tab = e_bench_tab.SOUND)
 		bench_audio_track_update()
-
-	// Select the active camera for new effects
-	else if (bench_tab = e_bench_tab.CAMERA_EFFECT)
-		action_bench_camera_effect_camera()
 		
 	// Load particle folder
 	else if (bench_tab = e_bench_tab.PARTICLE_SPAWNER)

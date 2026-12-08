@@ -3,6 +3,9 @@
 
 function view_update(view, cam)
 {
+	if (timeline_move_obj != null)
+		return 0
+	
 	// Camera object disabled while placing or object locked
 	var editcamobj, buildedited;
 	editcamobj = false

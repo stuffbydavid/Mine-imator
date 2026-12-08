@@ -4,6 +4,7 @@ function action_bench_camera_effect_camera(cam = null)
 {
 	if (cam = null)
 		cam = app.timeline_camera
+	
 	if (cam = null)
 		cam = app
 
