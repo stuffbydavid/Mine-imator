@@ -100,25 +100,42 @@ function view_update_gizmos(view, cam)
 				{
 					view_control_ratio = 1//max(1, (100 / content_height) * 1.25)
 					
-					if (tl_edit.value_type[e_value_type.TRANSFORM_SCA] && (setting_tool_scale || setting_tool_transform))
-						view_control_scale(view)
+					// Hide the other controls while freely rotating
+					if (window_busy != "render/control" || (view_control_edit != e_view_control.ROT_FREE && view_control_edit != e_view_control.ROT_ANGLE_FREE))
+					{
+						if (tl_edit.value_type[e_value_type.TRANSFORM_SCA] && (setting_tool_scale || setting_tool_transform))
+							view_control_scale(view)
+
+						if (tl_edit.value_type[e_value_type.CAMERA] && tl_edit.value[e_value.CAM_ROTATE])
+							view_control_camera(view)
+
+						if (tl_edit.value_type[e_value_type.TRANSFORM_POS] && (setting_tool_move || setting_tool_transform))
+							view_control_move(view)
+
+						if (tl_edit.value_type[e_value_type.TRANSFORM_ROT] && (setting_tool_rotate || setting_tool_transform))
+							view_control_rotate(view)
+
+						if (tl_edit.value_type[e_value_type.TRANSFORM_BEND] && setting_tool_bend)
+							view_control_bend(view)
+					}
 					
+					// Give every other handle priority over the rotation sphere
 					if (tl_edit.value_type[e_value_type.CAMERA] && tl_edit.value[e_value.CAM_ROTATE])
-						view_control_camera(view)
-					
-					if (tl_edit.value_type[e_value_type.TRANSFORM_POS] && (setting_tool_move || setting_tool_transform))
-						view_control_move(view)
-					
+						view_control_rotate_free(view, true)
+
 					if (tl_edit.value_type[e_value_type.TRANSFORM_ROT] && (setting_tool_rotate || setting_tool_transform))
-						view_control_rotate(view)
-					
-					if (tl_edit.value_type[e_value_type.TRANSFORM_BEND] && setting_tool_bend)
-						view_control_bend(view)
+						view_control_rotate_free(view)
 					
 					if (window_busy = "render/control" && view_control_edit_view = view)
 						app_mouse_wrap(content_x, content_y, content_width, content_height)
 					
-					if (!tl_edit.world_pos_2d_error && tl_edit.value_type[e_value_type.TRANSFORM_POS])
+					if (view_control_edit = e_view_control.ROT_ANGLE_FREE)
+					{
+						var pos = view_shape_project(tl_edit.world_pos_rotate);
+						if (!point3D_project_error)
+							draw_circle_ext(pos[X] + 1, pos[Y] + 1, 6, false, 64, c_white, 1)
+					}
+					else if (!tl_edit.world_pos_2d_error && (tl_edit.value_type[e_value_type.TRANSFORM_POS] || view_control_edit = e_view_control.ROT_FREE))
 						draw_circle_ext(tl_edit.world_pos_2d[X] + 1, tl_edit.world_pos_2d[Y] + 1, 6, false, 64, c_white, 1)
 				}
 			}

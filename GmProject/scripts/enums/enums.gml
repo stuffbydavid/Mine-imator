@@ -1493,6 +1493,7 @@ function enums()
 		ROT_X,
 		ROT_Y,
 		ROT_Z,
+		ROT_FREE,
 		
 		SCA_X,
 		SCA_Y,
@@ -1508,6 +1509,7 @@ function enums()
 		
 		ROT_ANGLE_XY,
 		ROT_ANGLE_Z,
+		ROT_ANGLE_FREE,
 		ROT_DISTANCE
 	}
 	

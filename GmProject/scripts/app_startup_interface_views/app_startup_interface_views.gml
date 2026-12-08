@@ -74,6 +74,7 @@ function app_startup_interface_views()
 	view_control_value_scale = vec3(1)
 	view_control_matrix = null
 	view_control_rotation_angle = 0
+	view_control_rotation_matrix = matrix_copy(MAT_IDENTITY)
 	view_control_move_applied = vec3(0)
 	view_control_show_all = false
 	view_control_history_started = false

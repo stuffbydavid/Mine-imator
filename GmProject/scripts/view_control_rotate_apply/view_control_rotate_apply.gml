@@ -1,14 +1,16 @@
-/// @desc Applies rotation around the captured wheel axis and preserves nearby Euler angles.
+/// @desc Applies a world rotation and preserves nearby Euler angles.
 
-function view_control_rotate_apply(angle)
+function view_control_rotate_apply(angle, rotmat = null)
 {
-	var axismat, rotmat;
-	axismat = matrix_copy(view_control_matrix)
-	axismat[MAT_X] = 0
-	axismat[MAT_Y] = 0
-	axismat[MAT_Z] = 0
-	rotmat = matrix_create(vec3(0), vec3(0, 0, angle - view_control_rotation_angle), vec3(1))
-	rotmat = matrix_multiply(matrix_multiply(matrix_inverse_ext(axismat), rotmat), axismat)
+	if (rotmat = null)
+	{
+		var axismat = matrix_copy(view_control_matrix);
+		axismat[MAT_X] = 0
+		axismat[MAT_Y] = 0
+		axismat[MAT_Z] = 0
+		rotmat = matrix_create(vec3(0), vec3(0, 0, angle - view_control_rotation_angle), vec3(1))
+		rotmat = matrix_multiply(matrix_multiply(matrix_inverse_ext(axismat), rotmat), axismat)
+	}
 	
 	tl_value_set_start(view_control_rotate_apply, view_control_history_started)
 	
