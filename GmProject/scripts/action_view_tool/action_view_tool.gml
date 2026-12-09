@@ -2,6 +2,9 @@
 
 function action_view_tool(tool)
 {
+	if (tool = e_view_tool.PLACE)
+		return action_tl_place()
+
 	if (!setting_tool_select && !setting_tool_scale && !setting_tool_transform)
 	{
 		view_tool_move = setting_tool_move

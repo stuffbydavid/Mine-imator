@@ -391,8 +391,8 @@ StringId DataType::getUniqueReferenceId()
 	bool isSet = false;
 	for (Assignment& ass : this->assignments)
 	{
-		// Dynamic values can contain objects outside the inferred references
-		if (ass.rawType == Type::Variant)
+		// Numeric object IDs and other dynamic values cannot narrow an object reference
+		if (ass.rawType != Type::Reference && ass.rawType != Type::Null)
 			return STR(any);
 
 		if (ass.rawType == Type::Reference)

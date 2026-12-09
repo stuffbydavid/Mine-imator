@@ -10,10 +10,7 @@ function shortcut_bar_update()
 			shortcut_bar_add(null, e_mouse.CLICK_RIGHT, "view/select_part")
 			shortcut_bar_add(keybind_new(null, false, true, false), e_mouse.CLICK_LEFT, "view/select_add")
 			shortcut_bar_add(keybind_new(null, false, true, false), e_mouse.CLICK_RIGHT, "view/select_part_add")
-			
-			if (shortcut_bar_state = "viewport")
-				shortcut_bar_add(keybinds[e_keybind.CAM_VIEW_OBJECT].keybind, null, "view/view_object")
-			
+			shortcut_bar_add(null, e_mouse.CLICK_MIDDLE, "view/place_object")
 			shortcut_bar_add(null, e_mouse.DRAG_LEFT, "view/orbit")
 			shortcut_bar_add(keybind_new(null, false, true, false), e_mouse.DRAG_LEFT, "view/pan")
 			shortcut_bar_add(null, e_mouse.SCROLL, "view/zoom")

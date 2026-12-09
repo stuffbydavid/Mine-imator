@@ -168,8 +168,8 @@ function settings_startup()
 	setting_tool_select = false
 	setting_tool_move = true
 	setting_tool_rotate = true
-	setting_tool_scale = false
 	setting_tool_bend = true
+	setting_tool_scale = false
 	setting_tool_transform = false
 	
 	view_tool_move = setting_tool_move

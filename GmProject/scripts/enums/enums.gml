@@ -542,7 +542,8 @@ function enums()
 		POS,
 		ROT,
 		SCA,
-		LOCK
+		LOCK,
+		ROT_POINT
 	}
 
 	// Icons
@@ -826,6 +827,7 @@ function enums()
 		PIN,
 		PIN_SMALL,
 		PIVOT,
+		PLACE,
 		PLANE,
 		PLANE_3D,
 		PLANE_3D_DARK,
@@ -1476,6 +1478,7 @@ function enums()
 		SCALE,
 		BEND,
 		TRANSFORM,
+		PLACE,
 		amount
 	}
 	
@@ -1807,9 +1810,10 @@ function enums()
 		TOOL_SELECT,
 		TOOL_MOVE,
 		TOOL_ROTATE,
-		TOOL_SCALE,
 		TOOL_BEND,
+		TOOL_SCALE,
 		TOOL_TRANSFORM,
+		TOOL_PLACE,
 		SNAP,
 		
 		// Navigation

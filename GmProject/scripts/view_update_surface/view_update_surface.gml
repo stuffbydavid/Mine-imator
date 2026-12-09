@@ -38,7 +38,7 @@ function view_update_surface(view, cam, buildedit = false)
 	}
 	
 	// Selected objects
-	if (view.gizmos && !place_build)
+	if (view.gizmos && !place_build && !place_selection)
 	{
 		var cameraonly = (tl_edit_amount = 1 && tl_edit != null && tl_edit.type = e_tl_type.CAMERA &&
 			ds_list_size(tl_edit.tree_list) = 0);
@@ -62,7 +62,7 @@ function view_update_surface(view, cam, buildedit = false)
 	if (place_build)
 		showplace = (content_mouseon || (build_structure != null && instance_exists(build_structure)))
 	else
-		showplace = (place_tl != null && (content_mouseon || place_content_mouseon = null || place_content_mouseon = "timeline"))
+		showplace = (place_tl != null && (place_selection || content_mouseon || place_content_mouseon = null || place_content_mouseon = "timeline"))
 	
 	if (showplace)
 	{

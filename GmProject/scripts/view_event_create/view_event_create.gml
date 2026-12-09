@@ -32,8 +32,8 @@ function view_event_create()
 	surface_transparent_background = false
 	surface_tool_move = false
 	surface_tool_rotate = false
-	surface_tool_scale = false
 	surface_tool_bend = false
+	surface_tool_scale = false
 	surface_tool_transform = false
 	surface_cam_work_from = point3D(0)
 	surface_cam_work_angle = vec3(0)

@@ -11,7 +11,7 @@
 /// @arg [sprite]
 /// @arg [background]
 
-function draw_button_icon(name, xx, yy, wid, hei, value, icon, script = null, disabled = false, tip = "", spr = null, background = false)
+function draw_button_icon(name, xx, yy, wid, hei, value, icon, script = null, disabled = false, tip = "", spr = null, background = false, busy = "")
 {
 	if (spr = null)
 		spr = spr_icons
@@ -29,7 +29,7 @@ function draw_button_icon(name, xx, yy, wid, hei, value, icon, script = null, di
 	}
 	
 	var mouseon, animated, image;
-	mouseon = (content_mouseon && !disabled && app_mouse_box(xx, yy, wid, hei))
+	mouseon = (content_mouseon && !disabled && app_mouse_box(xx, yy, wid, hei, busy))
 	animated = (spr != spr_icons && spr != null && icon = null && sprite_get_number(spr) > 1)
 	image = ((wid != hei) && spr != spr_icons && spr != null && icon = null)
 	

@@ -104,10 +104,21 @@ function action_build_use(selected = null, shift = false, merge = null)
 		if (target.type = e_tl_type.MODEL_PART && target.part_of != null)
 			target = target.part_of
 
-		var data, blockpos, timeline;
+		var data, blockpos, timeline, framed;
 		data = null
 		blockpos = null
-		timeline = !type_is_structure(target.type)
+		
+		with (target)
+			framed = tl_get_framed()
+		
+		timeline = (framed || !type_is_structure(target.type))
+
+		if (framed)
+		{
+			action_tl_play_break()
+			timeline_marker = round(timeline_marker)
+			app_update_animate()
+		}
 		
 		if (!timeline)
 		{
@@ -125,39 +136,41 @@ function action_build_use(selected = null, shift = false, merge = null)
 			with (target)
 				data = tl_get_block_build()
 
-		if (data = null || data[0] = 0)
+		if (!framed && (data = null || data[0] = 0))
 			return null
 
 		var block, stateid, interaction, result;
-		block = block_objs[data[0]]
-		
-		if (merge != null)
-			interaction = [ null, data[1], [ data[0], merge[1] ] ]
-		else
-			interaction = block_build_use(block, data[1], target, blockpos, selected, shift)
-		
-		if (interaction = null)
-			return null
-
-		// Retain the clicked block's world position before applying the new state
 		focuspos = matrix_position(target.matrix)
-		if (!timeline)
-			focuspos = point3D_mul_matrix(vec3_mul(vec3_add(blockpos, 0.5), block_size), target.matrix_render)
-
-		blockpos = interaction[0]
-		stateid = interaction[1]
-		result = interaction[2]
-
-		// Consumed interactions must not fall through to placement
-		if (result[0] = data[0] && result[1] = stateid)
+		if (!framed)
 		{
-			camera_work_set_focus(focuspos)
-			return true
+			block = block_objs[data[0]]
+			if (merge != null)
+				interaction = [ null, data[1], [ data[0], merge[1] ] ]
+			else
+				interaction = block_build_use(block, data[1], target, blockpos, selected, shift)
+
+			if (interaction = null)
+				return null
+
+			// Retain the clicked block's world position before applying the new state
+			if (!timeline)
+				focuspos = point3D_mul_matrix(vec3_mul(vec3_add(blockpos, 0.5), block_size), target.matrix_render)
+
+			blockpos = interaction[0]
+			stateid = interaction[1]
+			result = interaction[2]
+
+			// Consumed interactions must not fall through to placement
+			if (result[0] = data[0] && result[1] = stateid)
+			{
+				camera_work_set_focus(focuspos)
+				return true
+			}
+
+			// Air block removes
+			if (timeline && result[0] = 0)
+				return action_build_remove()
 		}
-		
-		// Air block removes
-		if (timeline && result[0] = 0)
-			return action_build_remove()
 
 		if (timeline)
 		{
@@ -168,7 +181,7 @@ function action_build_use(selected = null, shift = false, merge = null)
 			{
 				history_save_tl_select()
 
-				if (target.has_temp)
+				if (target.has_temp && !framed)
 					old_temp = history_save_temp(target.temp)
 				else
 					old_timeline = history_save_tl(target)
@@ -176,14 +189,37 @@ function action_build_use(selected = null, shift = false, merge = null)
 			
 			with (target)
 			{
-				block_build_name = block.name
-				block_build_state = block_get_state_id_state_vars(block, stateid)
-				tl_set_block_build(block, result[1], merge = null ? null : merge[2])
+				if (framed)
+				{
+					// Rotate around the frame's face normal without changing the template
+					value[e_value.ROT_Y] -= 45
+					if (animated)
+					{
+						var kf = null;
+						for (var k = 0; k < ds_list_size(keyframe_list); k++)
+							if (keyframe_list[|k].position = app.timeline_marker)
+								kf = keyframe_list[|k]
+
+						if (kf = null)
+							kf = tl_keyframe_add(app.timeline_marker)
+
+						kf.value[e_value.ROT_Y] = value[e_value.ROT_Y]
+					}
+
+					keyframe_value_cache_valid = false
+					update_matrix = true
+				}
+				else
+				{
+					block_build_name = block.name
+					block_build_state = block_get_state_id_state_vars(block, stateid)
+					tl_set_block_build(block, result[1], merge = null ? null : merge[2])
+				}
 			}
 			
 			with (hobj)
 			{
-				if (target.has_temp)
+				if (target.has_temp && !framed)
 					new_temp = history_save_temp(target.temp)
 				else
 					new_timeline = history_save_tl(target)

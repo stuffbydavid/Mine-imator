@@ -2,7 +2,7 @@ function project_reset()
 {
 	log("Resetting project")
 	
-	if (place_build)
+	if (place_build || place_selection)
 		app_place_stop()
 	
 	project_reset_backup()

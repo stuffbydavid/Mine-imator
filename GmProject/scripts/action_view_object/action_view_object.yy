@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"action_view_object",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"action_view_object",
+  "parent":{
+    "name":"View",
+    "path":"folders/Scripts/App/Actions/Project/View.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

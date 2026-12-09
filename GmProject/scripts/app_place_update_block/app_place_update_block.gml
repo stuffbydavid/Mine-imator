@@ -3,12 +3,13 @@
 function app_place_update_block(parent)
 {
 	var data = null;
-	if (!place_view_air && (place_target_tl_root = null || type_is_block(place_target_tl_root.type)))
+	if ((place_snap || place_block_source = null) && !place_view_air &&
+		(place_target_tl_root = null || type_is_block(place_target_tl_root.type)))
 	{
 		if (place_block_source = null)
 		{
-			// Models without block data can still face the viewer
-			if (place_tl.type = e_tl_type.SPECIAL_BLOCK)
+			// Newly created models without block data can face the viewer
+			if (!place_selection && place_tl.type = e_tl_type.SPECIAL_BLOCK)
 			{
 				var model = mc_assets.model_name_map[?place_tl.model_name];
 				if (!is_undefined(model) && model.build_facing = "view_inverted")
@@ -97,7 +98,7 @@ function app_place_update_block(parent)
 		}
 	}
 
-	// Restore the workbench selection when the cursor leaves a supported surface
+	// Restore the source block when placement is no longer resolved
 	if (data = null)
 	{
 		if (place_block_data = null)

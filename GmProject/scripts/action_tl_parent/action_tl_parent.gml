@@ -13,6 +13,7 @@ function action_tl_parent(par, index, hobj = null)
 				with (save_id_find(tl_save_id[t]))
 				{
 					tl_set_parent(save_id_find(other.tl_old_parent_save_id[t]), other.tl_old_parent_tree_index[t])
+					
 					tl_value_set_vec3(e_value.POS_X, other.tl_old_pos[t])
 					tl_value_set_vec3(e_value.ROT_X, other.tl_old_rot[t])
 					tl_value_set_vec3(e_value.SCA_X, other.tl_old_sca[t])
@@ -21,6 +22,10 @@ function action_tl_parent(par, index, hobj = null)
 					tl_value_set_vec3(e_value.SCA_X, other.tl_old_default_sca[t], true)
 					
 					lock_bend = other.tl_old_lock_bend[t]
+					
+					rot_point_custom = other.tl_old_rot_point_custom[t]
+					rot_point = point3D_copy(other.tl_old_rot_point[t])
+					tl_update_rot_point()
 				}
 			}
 			

@@ -29,6 +29,22 @@ function app_update_keyboard()
 	if (app_update_keyboard_build())
 		return 0
 
+	// Place shortcuts
+	if (place_selection && window_state = "" && !textbox_isediting)
+	{
+		if (keyboard_check_pressed(vk_escape))
+		{
+			app_place_cancel()
+			return 0
+		}
+
+		if (keybinds[e_keybind.TOOL_PLACE].pressed)
+		{
+			app_place_stop(true)
+			return 0
+		}
+	}
+
 	// Workbench shortcuts
 	app_update_keyboard_bench()
 	
@@ -148,7 +164,7 @@ function app_update_keyboard()
 		if (keybinds[e_keybind.PARTICLES_CLEAR].pressed)
 			action_lib_pc_clear()
 		
-		if (keybinds[e_keybind.TOOL_SELECT].pressed)
+		if (setting_separate_tool_modes && keybinds[e_keybind.TOOL_SELECT].pressed)
 			action_view_tool(e_view_tool.SELECT)
 
 		if (keybinds[e_keybind.TOOL_MOVE].pressed)
@@ -157,14 +173,17 @@ function app_update_keyboard()
 		if (keybinds[e_keybind.TOOL_ROTATE].pressed)
 			action_view_tool(e_view_tool.ROTATE)
 
-		if (keybinds[e_keybind.TOOL_SCALE].pressed)
-			action_view_tool(e_view_tool.SCALE)
-
 		if (keybinds[e_keybind.TOOL_BEND].pressed)
 			action_view_tool(e_view_tool.BEND)
 
+		if (keybinds[e_keybind.TOOL_SCALE].pressed)
+			action_view_tool(e_view_tool.SCALE)
+
 		if (keybinds[e_keybind.TOOL_TRANSFORM].pressed)
 			action_view_tool(e_view_tool.TRANSFORM)
+
+		if (keybinds[e_keybind.TOOL_PLACE].pressed)
+			action_view_tool(e_view_tool.PLACE)
 
 		if (keybinds[e_keybind.TRANSFORM_SPACE].pressed)
 			action_view_transform_space()
