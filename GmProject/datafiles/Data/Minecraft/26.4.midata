@@ -463,7 +463,7 @@
 		{
 			"name": "villager",
 			"file": "villager.mimodel",
-			"version": 1,
+			"version": 2,
 			"states": {
 				"variant": [
 					{ "value": "villager" },
@@ -581,7 +581,8 @@
 		},
 		{
 			"name": "witch",
-			"file": "witch.mimodel"
+			"file": "witch.mimodel",
+			"version": 1
 		},
 		{
 			"name": "iron_golem",
@@ -860,7 +861,8 @@
 		},
 		{
 			"name": "wandering_trader",
-			"file": "wandering_trader.mimodel"
+			"file": "wandering_trader.mimodel",
+			"version": 1
 		},
 		{
 			"name": "bee",

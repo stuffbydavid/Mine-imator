@@ -71,6 +71,8 @@ function app_startup_interface_views()
 	view_control_scale_amount = 1
 	view_control_scale_start = 0
 	view_control_scale_values = ds_map_create()
+	view_control_bend_values = ds_map_create()
+	view_control_bend_targets = [ ds_map_create(), ds_map_create(), ds_map_create() ]
 	view_control_value_scale = vec3(1)
 	view_control_matrix = null
 	view_control_rotation_angle = 0

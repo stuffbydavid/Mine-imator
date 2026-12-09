@@ -291,13 +291,28 @@ namespace CppProject
 		if (!vbuf || !vbuf->valid || !vbuf->completed || !vbuf->numIndices)
 			return null_;
 
-		const Bounds& localBounds = (vbuf->bend.enabled && vbuf->bend.zeroPose) ? vbuf->bend.zeroPoseBounds : vbuf->bounds;
-		if (localBounds.empty)
-			return null_;
-
-		// Project the cached local bounds into the requested space
 		Bounds bounds;
-		bounds.AddBounds(localBounds, transform.matrix);
+		if (vbuf->bend.enabled && !vbuf->bend.zeroPose && vbuf->bendData.Size() == vbuf->numVertices)
+		{
+			// Measure the rendered pose instead of the bounds covering every bend rotation
+			auto& bend = vbuf->bend;
+			for (IntType i = 0; i < vbuf->numVertices; i++)
+			{
+				const MatrixType matrix = vbuffer_get_bend_matrix(vbuf->bendData.Value(i).data[0],
+					bend.angle, bend.minimum, bend.maximum, bend.direction, bend.kind, static_cast<IntType>(bend.sharpAxis));
+				const Vertex& vertex = vbuf->vertexData.Value(i);
+				VecType pos = matrix.matrix * (VecType(vertex.x, vertex.y, vertex.z) - bend.pivot) + bend.pivot;
+				bounds.AddPoint(transform.matrix * VecType(pos.x, pos.y, pos.z, 1));
+			}
+		}
+		else
+		{
+			const Bounds& localBounds = (vbuf->bend.enabled && vbuf->bend.zeroPose) ? vbuf->bend.zeroPoseBounds : vbuf->bounds;
+			bounds.AddBounds(localBounds, transform.matrix);
+		}
+
+		if (bounds.empty)
+			return null_;
 
 		return ArrType::From({ bounds.minPoint, bounds.maxPoint });
 	}

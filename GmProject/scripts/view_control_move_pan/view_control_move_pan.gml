@@ -1,20 +1,23 @@
-function view_control_move_pan(view, radius)
+function view_control_move_pan(view, radius, control = e_view_control.POS_PAN, pos3d = null)
 {
 	var pos2d, end2d, radius2d, normal;
-	pos2d = view_shape_project(tl_edit.world_pos)
-	end2d = view_shape_project(point3D_add(tl_edit.world_pos, point3D(0, 0, radius)))
+	if (pos3d = null)
+		pos3d = tl_edit.world_pos
+
+	pos2d = view_shape_project(pos3d)
+	end2d = view_shape_project(point3D_add(pos3d, point3D(0, 0, radius)))
 	
-	radius2d = ((radius / point3D_distance(tl_edit.world_pos, cam_from)) * content_height) / (cam_fov / 60)
+	radius2d = ((radius / point3D_distance(pos3d, cam_from)) * content_height) / (cam_fov / 60)
 	
 	if (point3D_project_error)
 		return 0
 	
-	normal = vec3_normalize(point3D_sub(cam_from, tl_edit.world_pos))
+	normal = vec3_normalize(point3D_sub(cam_from, pos3d))
 	
 	// Check state
 	if (window_busy = "render/control")
 	{
-		if (view_control_edit != e_view_control.POS_PAN || view_control_edit_view != view)
+		if (view_control_edit != control || view_control_edit_view != view)
 			return 0
 		
 		view_control_plane_update()
@@ -25,24 +28,31 @@ function view_control_move_pan(view, radius)
 			view_control_edit = null
 		}
 	}
-	else if (view.control_mouseon_last = e_view_control.POS_PAN)
+	else if (view.control_mouseon_last = control)
 	{
 		// Left click
 		if (mouse_left_pressed)
 		{
 			window_busy = "render/control"
 			
-			with (tl_edit)
-				app.view_control_value = tl_value_get_vec3(e_value.POS_X)
+			if (control = e_view_control.BEND_END_POS)
+			{
+				action_tl_play_break()
+				view_control_value = point3D_copy(pos3d)
+				ds_map_clear(view_control_bend_values)
+			}
+			else
+				with (tl_edit)
+					app.view_control_value = tl_value_get_vec3(e_value.POS_X)
 			
-			view_control_edit = e_view_control.POS_PAN
+			view_control_edit = control
 			view_control_edit_view = view
 			
-			view_control_plane_start(tl_edit.world_pos, normal)
+			view_control_plane_start(pos3d, normal)
 		}
 		
 		// Right click
-		if (mouse_right_pressed && keyboard_check(vk_shift))
+		if (mouse_right_pressed && keyboard_check(vk_shift) && control != e_view_control.BEND_END_POS)
 		{
 			tl_value_set_start(action_tl_frame_pos_xyz, true)
 			
@@ -57,10 +67,10 @@ function view_control_move_pan(view, radius)
 	else
 		draw_set_alpha(.6)
 	
-	view_shape_circle(tl_edit.world_pos, radius)
+	view_shape_circle(pos3d, radius)
 	
 	draw_set_alpha(1)
 	
 	if (place_tl = null && content_mouseon && (point_distance(pos2d[X], pos2d[Y], mouse_x - content_x, mouse_y - content_y) < radius2d))
-		view.control_mouseon = e_view_control.POS_PAN
+		view.control_mouseon = control
 }

@@ -63,7 +63,7 @@ function view_control_rotate_free(view, camera = false)
 		return 0
 
 	// Match the projected size of the rotation wheels
-	var pos3d, pos, len, depth, radius, dis;
+	var pos3d, pos, len, camdepth, radius, dis;
 	if (camera)
 	{
 		pos3d = tl_edit.world_pos_rotate
@@ -79,8 +79,8 @@ function view_control_rotate_free(view, camera = false)
 	if (point3D_project_error)
 		return 0
 
-	depth = vec3_dot(point3D_sub(pos3d, cam_from), vec3_direction(cam_from, cam_to))
-	radius = len * abs(proj_matrix[5]) * content_height / (depth * 2)
+	camdepth = vec3_dot(point3D_sub(pos3d, cam_from), vec3_direction(cam_from, cam_to))
+	radius = len * abs(proj_matrix[5]) * content_height / (camdepth * 2)
 	dis = point_distance(pos[X], pos[Y], mouse_x - content_x, mouse_y - content_y)
 	
 	if (radius <= 0 || dis >= radius)

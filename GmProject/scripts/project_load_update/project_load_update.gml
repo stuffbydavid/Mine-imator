@@ -22,8 +22,6 @@ function project_load_update()
 			if (loaded && type = e_tl_type.CAMERA && is_array(legacy_camera_effect_available))
 				project_load_legacy_camera()
 	
-	tl_update_list()
-	
 	// Update sky
 	if (env_loaded)
 	{
@@ -60,11 +58,17 @@ function project_load_update()
 		
 		temp_update_armor(id)
 	}
+
+	tl_update_list()
 	
 	with (obj_timeline)
 	{
 		if (!loaded)
 			continue
+
+		// Restore model part tool defaults after binding the loaded model
+		if (type = e_tl_type.MODEL_PART && part_of != null && model_part != null)
+			show_tool_position = model_part.show_position
 		
 		// Restore custom depth where legacy timelines used it for transparency
 		if (load_format < e_project.FORMAT_210)

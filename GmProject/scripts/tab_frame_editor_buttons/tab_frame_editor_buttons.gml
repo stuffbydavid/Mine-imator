@@ -35,8 +35,7 @@ function tab_frame_editor_buttons()
 	}
 	
 	if ((context_menu_group_temp = e_context_group.POSITION || context_menu_group_temp = e_context_group.ROTATION) &&
-		(tl_edit.type != e_tl_type.MODEL_PART || tl_edit.part_of = null) &&
-		tl_edit.type != e_tl_type.FOLDER && tl_edit.type != e_tl_type.PATH_POINT)
+		(tl_edit.type != e_tl_type.MODEL_PART || tl_edit.part_of = null) && tl_edit.type != e_tl_type.PATH_POINT)
 	{
 		if (draw_button_icon(content_name + "reset_zero", bx, by, 24, 24, false, icons.RESET_ZERO, null, false, "context_menu/group/reset_zero"))
 		{

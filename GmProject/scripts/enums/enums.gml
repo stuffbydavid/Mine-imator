@@ -1506,6 +1506,7 @@ function enums()
 		BEND_X,
 		BEND_Y,
 		BEND_Z,
+		BEND_END_POS,
 		
 		ROT_ANGLE_XY,
 		ROT_ANGLE_Z,
