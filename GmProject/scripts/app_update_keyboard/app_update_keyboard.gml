@@ -148,96 +148,23 @@ function app_update_keyboard()
 		if (keybinds[e_keybind.PARTICLES_CLEAR].pressed)
 			action_lib_pc_clear()
 		
-		// Only available for separate tool modes
 		if (keybinds[e_keybind.TOOL_SELECT].pressed)
-		{
-			action_tools_disable_all()
-			setting_tool_select = setting_separate_tool_modes
-		}
-		
+			action_view_tool(e_view_tool.SELECT)
+
 		if (keybinds[e_keybind.TOOL_MOVE].pressed)
-		{
-			if (setting_separate_tool_modes)
-			{
-				action_tools_disable_all()
-				setting_tool_move = true
-			}
-			else
-			{
-				setting_tool_move = !setting_tool_move
-				setting_tool_scale = false
-					
-				if (tl_edit)
-					tl_edit.show_tool_position = setting_tool_move
-			}
-		}
-		
+			action_view_tool(e_view_tool.MOVE)
+
 		if (keybinds[e_keybind.TOOL_ROTATE].pressed)
-		{
-			if (setting_separate_tool_modes)
-			{
-				action_tools_disable_all()
-				setting_tool_rotate = true
-			}
-			else
-			{
-				setting_tool_rotate = !setting_tool_rotate
-				setting_tool_scale = false
-			}
-		}
+			action_view_tool(e_view_tool.ROTATE)
 
 		if (keybinds[e_keybind.TOOL_SCALE].pressed)
-		{
-			if (setting_separate_tool_modes)
-			{
-				action_tools_disable_all()
-				setting_tool_scale = true
-			}
-			else
-			{
-				setting_tool_scale = !setting_tool_scale
-				
-				if (setting_tool_scale)
-				{
-					setting_tool_move = false
-					setting_tool_rotate = false
-					setting_tool_bend = false
-				}
-			}
-		}
-		
+			action_view_tool(e_view_tool.SCALE)
+
 		if (keybinds[e_keybind.TOOL_BEND].pressed)
-		{
-			if (setting_separate_tool_modes)
-			{
-				action_tools_disable_all()
-				setting_tool_bend = true
-			}
-			else
-			{
-				setting_tool_bend = !setting_tool_bend
-				setting_tool_scale = false
-			}
-		}
-		
+			action_view_tool(e_view_tool.BEND)
+
 		if (keybinds[e_keybind.TOOL_TRANSFORM].pressed)
-		{
-			if (setting_separate_tool_modes)
-			{
-				action_tools_disable_all()
-				setting_tool_transform = true
-			}
-			else
-			{
-				setting_tool_move = true
-				setting_tool_rotate = true
-				setting_tool_bend = true
-				setting_tool_scale = false
-					
-				if (tl_edit)
-					tl_edit.show_tool_position = setting_tool_move
-			}
-		}
+			action_view_tool(e_view_tool.TRANSFORM)
 
 		if (keybinds[e_keybind.TRANSFORM_SPACE].pressed)
 			action_view_transform_space()

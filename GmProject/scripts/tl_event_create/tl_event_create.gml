@@ -128,6 +128,9 @@ function tl_event_create()
 	}
 	
 	show_tool_position = true
+	show_tool_rotation = false
+	show_tool_bend = false
+	show_tool_selected = false
 	
 	selected = false
 	

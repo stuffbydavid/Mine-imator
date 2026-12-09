@@ -172,6 +172,10 @@ function settings_startup()
 	setting_tool_bend = true
 	setting_tool_transform = false
 	
+	view_tool_move = setting_tool_move
+	view_tool_rotate = setting_tool_rotate
+	view_tool_bend = setting_tool_bend
+
 	transform_space = e_transform_space.LOCAL
 	
 	setting_main_window_rect = null

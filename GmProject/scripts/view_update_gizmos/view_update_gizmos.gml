@@ -118,7 +118,7 @@ function view_update_gizmos(view, cam)
 						if (tl_edit.value_type[e_value_type.TRANSFORM_BEND] && setting_tool_bend)
 							view_control_bend(view)
 
-						if (tl_edit.value_type[e_value_type.TRANSFORM_BEND])
+						if (tl_edit.value_type[e_value_type.TRANSFORM_BEND] && (setting_tool_rotate || setting_tool_bend || setting_tool_transform))
 							view_control_bend_move(view)
 					}
 					

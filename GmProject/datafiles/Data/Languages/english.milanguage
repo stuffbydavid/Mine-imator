@@ -5441,7 +5441,7 @@
 		"quick_mode_aa": "Quick mode anti-aliasing",
 		"z_is_up": "Z is up",
 		"separate_tool_modes": "Separate tool modes",
-		"separate_tool_modes_tip": "Switch between separate viewport tools, instead of toggling tools together.",
+		"separate_tool_modes_tip": "Switch between separate viewport tools, instead of grouping Move, Rotate and Bend tools together.",
 		"camera_lock_mouse": "Camera locks mouse",
 		"camera_lock_mouse_tip": "Rotating or moving any camera will lock the mouse cursor in place.",
 		"place_new": "Place new objects with cursor",
