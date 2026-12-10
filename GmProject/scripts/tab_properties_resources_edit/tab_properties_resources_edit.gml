@@ -163,7 +163,7 @@ function tab_properties_resources_edit()
 		settingswid = string_width(text_get("resources/block_settings")) + 60
 	
 		tab_control_button_label()
-		if (draw_button_label("resources/block_settings", dx + dw / 2, dy, settingswid, icons.BLOCK, e_button.PRIMARY, null, e_anchor.CENTER, !res_edit.ready))
+		if (draw_button_label("resources/block_settings", dx + dw / 2, dy, settingswid, icons.BLOCK, e_button.SECONDARY, null, e_anchor.CENTER, !res_edit.ready))
 			popup_block_settings_show(res_edit)
 		tab_next()
 
@@ -223,10 +223,10 @@ function tab_properties_resources_edit()
 		buttonwidth = min(buttonwidth, floor((dw - 8) / 2))
 		buttonx = dx + (dw - buttonwidth * 2 - 8) / 2
 
-		if (draw_button_label("resources/reload_from_world", buttonx, dy, buttonwidth, icons.REFRESH))
+		if (draw_button_label("resources/reload_from_world", buttonx, dy, buttonwidth, icons.REFRESH, e_button.PRIMARY))
 			action_res_reload_world()
 
-		if (draw_button_label("resources/open_world_folder", buttonx + buttonwidth + 8, dy, buttonwidth, icons.FOLDER))
+		if (draw_button_label("resources/open_world_folder", buttonx + buttonwidth + 8, dy, buttonwidth, icons.FOLDER, e_button.SECONDARY))
 			action_res_open_world_folder()
 
 		tab_next()

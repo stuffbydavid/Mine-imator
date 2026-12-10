@@ -4,7 +4,7 @@
 		"locale": "en-US",
 		"translator": "David, Nimi, mbanders",
 		"for_version": "2.1-pre1",
-		"last_change": "2026.11.28"
+		"last_change": "2026.12.10"
 	},
 	"tooltip/": {
 		"side_menu_close": "Close side menu",
@@ -915,7 +915,7 @@
 	},
 	"armor_editor/": {
 		"caption": "Armor editor",
-		"ok": "OK",
+		"confirm": "Confirm",
 		"helmet": "Helmet",
 		"chestplate": "Chestplate",
 		"leggings": "Leggings",
@@ -4807,7 +4807,7 @@
 		"grid": "Grid",
 		"columns": "Columns",
 		"rows": "Rows",
-		"ok": "OK",
+		"confirm": "Confirm",
 		"do_all": "Do this for all images"
 	},
 	"import_item_sheet/": {
@@ -4816,7 +4816,7 @@
 		"grid": "Grid",
 		"columns": "Columns",
 		"rows": "Rows",
-		"ok": "OK"
+		"confirm": "Confirm"
 	},
 	"build_tool/": {
 		"first_person_tip": "Press Escape or %1 to cancel first-person mode.",

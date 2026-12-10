@@ -64,7 +64,7 @@ function tab_timeline_editor_structure()
 		}
 
 		buttonx = (stacked ? dx + (dw - settingswid) / 2 : buttonx + editwid + 8)
-		if (draw_button_label("timeline_editor/block_settings", buttonx, dy, settingswid, icons.BLOCK, e_button.PRIMARY, null, e_anchor.LEFT, res = null || !res.ready))
+		if (draw_button_label("timeline_editor/block_settings", buttonx, dy, settingswid, icons.BLOCK, e_button.SECONDARY, null, e_anchor.LEFT, res = null || !res.ready))
 		{
 			action_res_list(res)
 			popup_block_settings_show(res)
