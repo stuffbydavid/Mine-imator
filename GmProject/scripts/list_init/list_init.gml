@@ -322,7 +322,7 @@ function list_init(name)
 			menu_add_item(null, text_get("list/none"))
 			
 			// Import from world
-			menu_add_item(e_option.IMPORT_WORLD, text_get("library/scenery_import"), null, icons.SCENERY)
+			menu_add_item(e_option.IMPORT_WORLD, text_get("library/scenery_import"), null, icons.SCENERY_IMPORT)
 			
 			// Import from file
 			menu_add_item(e_option.BROWSE, text_get("list/browse"), null, icons.FOLDER)

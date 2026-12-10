@@ -10,11 +10,11 @@ function tab_object_editor_particles()
 	setx = dx + dw - 24
 	tab_control(24)
 	
-	if (draw_button_icon("particle_editor/export", setx, dy, 24, 24, false, icons.ASSET_EXPORT, null, false, "tooltip/particles/export"))
+	if (draw_button_icon("particle_editor/export", setx, dy, 24, 24, false, icons.PARTICLES_EXPORT, null, false, "tooltip/particles/export"))
 		particles_save(obj_edit)
 	setx -= 28
 	
-	if (draw_button_icon("particle_editor/import", setx, dy, 24, 24, false, icons.ASSET_IMPORT, null, false, "tooltip/particles/import"))
+	if (draw_button_icon("particle_editor/import", setx, dy, 24, 24, false, icons.PARTICLES_IMPORT, null, false, "tooltip/particles/import"))
 		action_lib_pc_open()
 	setx -= 4
 	

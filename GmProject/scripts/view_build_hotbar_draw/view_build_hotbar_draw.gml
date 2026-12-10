@@ -277,10 +277,10 @@ function view_build_hotbar_draw(view)
 	}
 
 	iconx = xx + wid - padding - 24
-	if (draw_button_icon("hotbar/add_slot", iconx, yy + hei / 2 - 24, 24, 24, false, icons.CUBE_ADD, null, false, "tooltip/hotbar/add_slot"))
+	if (draw_button_icon("hotbar/add_slot", iconx, yy + hei / 2 - 24, 24, 24, false, icons.BOX_ADD, null, false, "tooltip/hotbar/add_slot"))
 		action_build_hotbar_slots(true)
 
-	if (draw_button_icon("hotbar/remove_slot", iconx, yy + hei / 2, 24, 24, false, icons.CUBE_REMOVE, null, amount <= 1, "tooltip/hotbar/remove_slot"))
+	if (draw_button_icon("hotbar/remove_slot", iconx, yy + hei / 2, 24, 24, false, icons.BOX_REMOVE, null, amount <= 1, "tooltip/hotbar/remove_slot"))
 		action_build_hotbar_slots(false)
 
 	if (arrowwid > 0)

@@ -36,11 +36,11 @@ function bench_draw_settings_sound()
 	tab_control(24)
 
 	// Import sound
-	if (draw_button_icon("bench/sound/import", dx, dy, 24, 24, false, icons.ASSET_ADD, null, false, "tooltip/sound/import"))
+	if (draw_button_icon("bench/sound/import", dx, dy, 24, 24, false, icons.SOUND_IMPORT, null, false, "tooltip/sound/import"))
 		action_bench_sound_import()
 
 	// Export sound
-	if (draw_button_icon("bench/sound/export", dx + 28, dy, 24, 24, false, icons.ASSET_EXPORT, null, bench_settings.sound_list_current.selected = null, "tooltip/sound/export"))
+	if (draw_button_icon("bench/sound/export", dx + 28, dy, 24, 24, false, icons.SOUND_EXPORT, null, bench_settings.sound_list_current.selected = null, "tooltip/sound/export"))
 		action_bench_sound_export()
 
 	tab_next()

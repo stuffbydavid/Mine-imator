@@ -245,7 +245,7 @@ function view_draw(view)
 	if (view = view_main)
 	{
 		dx -= dw + padding
-		if (draw_button_icon("view/render_settings", dx, dy, dw, dh, renderer_settings.show, icons.SETTINGS, null, false, "view/render_settings"))
+		if (draw_button_icon("view/render_settings", dx, dy, dw, dh, renderer_settings.show, icons.IMAGE_SETTINGS, null, false, "view/render_settings"))
 			tab_toggle(renderer_settings, true)
 	}
 
