@@ -1,5 +1,7 @@
 function render_done()
 {
+	gpu_profile_frame(false)
+	
 	draw_set_color(render_prev_color)
 	draw_set_alpha(render_prev_alpha)
 	

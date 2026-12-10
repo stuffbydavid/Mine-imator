@@ -75,6 +75,10 @@ function render_world_tl_reset()
 	shader_uniform_roughness = 0
 	render_set_uniform(e_uniform.ROUGHNESS, shader_uniform_roughness)
 	
+	// Normal strength
+	shader_uniform_normal_strength = 0
+	render_set_uniform(e_uniform.NORMAL_STRENGTH, shader_uniform_normal_strength)
+	
 	// Wind
 	shader_uniform_wind = false
 	shader_uniform_wind_terrain = false

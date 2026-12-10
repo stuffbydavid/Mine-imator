@@ -48,7 +48,7 @@ function debug_startup()
 	// Benchmarking/testing settings, overwritten by program arguments
 	globalvar benchmark_mode, benchmark_exportmovie,
 			  benchmark_animate_total_time, benchmark_render_total_time, benchmark_surface_total_time, benchmark_export_total_time;
-	globalvar test_project, test_frame_start, test_frame_end, test_all_frames, test_renderer, test_render_settings, test_debug_pass, test_agent;
+	globalvar test_project, test_frame_start, test_frame_end, test_all_frames, test_renderer, test_render_settings, test_debug_pass, test_agent, test_no_export;
 			  
 	benchmark_mode = false
 	benchmark_exportmovie = false
@@ -66,6 +66,7 @@ function debug_startup()
 	test_render_settings = ""
 	test_debug_pass = ""
 	test_agent = ""
+	test_no_export = false
 
 	// Program arguments not available in release build
 	if (is_release())
@@ -100,6 +101,7 @@ function debug_startup()
 			case "--set":		test_render_settings = nextarg; a++; break
 			case "--pass":		test_debug_pass = nextarg; a++; break
 			case "--agent":		test_agent = nextarg; a++; break
+			case "--no_export":	test_no_export = true; break
 		}
 		
 		if (!debug_mode)

@@ -11,7 +11,7 @@ function app_place_update_text()
 	if (font = null)
 		font = place_tl.temp.text_font
 	
-	res = res_eval(font)
+	res = res_eval_font(font)
 	oldfont = draw_get_font()
 	
 	draw_set_font(place_tl.temp.text_aa ? res.font : res.font_no_aa)

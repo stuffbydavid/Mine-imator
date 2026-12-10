@@ -29,20 +29,15 @@ function popup_exportmovie_draw()
 	draw_button_menu("export_movie/video_size", e_menu.LIST, dx, dy, dw, 24, project_video_template, content_text, action_project_video_template)
 	tab_next()
 	
-	var badvideosize = (popup_current.format = "mp4" || popup_current.format = "mov") && (project_video_width mod 2 = 1 || project_video_height mod 2 = 1);
-	
 	// Custom
 	if (project_video_template = 0)
 	{
-		textfield_group_add("export_movie/video_size_custom_width", project_video_width, 1280, action_project_video_width, X, popup_current.tbx_video_size_custom_width, null, 1, (popup_current.format = "mp4" || popup_current.format = "mov") ? 2 : 1, surface_get_max_size())
-		textfield_group_add("export_movie/video_size_custom_height", project_video_height, 720, action_project_video_height, X, popup_current.tbx_video_size_custom_height, null, 1, (popup_current.format = "mp4" || popup_current.format = "mov") ? 2 : 1, surface_get_max_size())
+		textfield_group_add("export_movie/video_size_custom_width", project_video_width, 1280, action_project_video_width, X, popup_current.tbx_video_size_custom_width, null, 1, 1, surface_get_max_size())
+		textfield_group_add("export_movie/video_size_custom_height", project_video_height, 720, action_project_video_height, X, popup_current.tbx_video_size_custom_height, null, 1, 1, surface_get_max_size())
 		
 		tab_control_textfield_group()
-		draw_textfield_group("export_movie/videosizecustom", dx, dy, dw, 1, (popup_current.format = "mp4" || popup_current.format = "mov") ? 2 : 1, no_limit, (popup_current.format = "mp4" || popup_current.format = "mov") ? 2 : 1)
+		draw_textfield_group("export_movie/videosizecustom", dx, dy, dw, 1, 1, no_limit, 1)
 		tab_next()
-		
-		if (badvideosize)
-			draw_tooltip_label("export_movie/video_size_custom_error", icons.WARNING_TRIANGLE, e_toast.NEGATIVE)
 		
 		tab_control_switch()
 		draw_switch("export_movie/video_size_custom_keep_aspect_ratio", dx, dy, project_video_keep_aspect_ratio, action_project_video_keep_aspect_ratio)
@@ -103,6 +98,6 @@ function popup_exportmovie_draw()
 	
 	// Save
 	tab_control_button_label()
-	draw_button_label("export_movie/save", dx + dw, dy, null, icons.SAVE, e_button.PRIMARY, action_toolbar_exportmovie_save, e_anchor.RIGHT, badvideosize)
+	draw_button_label("export_movie/save", dx + dw, dy, null, icons.SAVE, e_button.PRIMARY, action_toolbar_exportmovie_save, e_anchor.RIGHT)
 	tab_next()
 }

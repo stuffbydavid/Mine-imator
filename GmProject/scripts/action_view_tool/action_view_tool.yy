@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"action_view_tool",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"action_view_tool",
+  "parent":{
+    "name":"Interface",
+    "path":"folders/Scripts/App/Actions/Settings/Interface.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

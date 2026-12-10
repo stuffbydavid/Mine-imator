@@ -12,12 +12,12 @@ function action_bench_sound(sound)
 	// Minecraft sound
 	if (is_string(sound[2]))
 	{
-		var hash, source, destination;
+		var hash, src, dest;
 		hash = sound[2]
-		source = minecraft_java_directory_get() + "/assets/objects/" + string_copy(hash, 1, 2) + "/" + hash
-		destination = file_directory_get() + hash + "_" + string(current_time) + ".ogg"
+		src = minecraft_game_asset_file_get(hash)
+		dest = file_directory_get() + hash + "_" + string(current_time) + ".ogg"
 		
-		if (!file_exists_lib(source))
+		if (!file_exists_lib(src))
 			return 0
 
 		if (!bench_music_mode || music)
@@ -32,15 +32,15 @@ function action_bench_sound(sound)
 			bench_clear()
 		}
 		
-		file_copy_lib(source, destination)
-		if (!file_exists_lib(destination))
+		file_copy_lib(src, dest)
+		if (!file_exists_lib(dest))
 			return 0
 
 		res_creator = bench_settings
 		res = new_obj(obj_resource)
 		res_creator = app
 		res.type = e_res_type.SOUND
-		res.filename = filename_name(destination)
+		res.filename = filename_name(dest)
 		res.minecraft_hash = hash
 		res.display_name = sound[1]
 

@@ -76,6 +76,23 @@ function model_shape_generate_plane(planebend, usegpu = true)
 	offsetnormals = !sharpbend && has_vertex_offsets
 	basen1 = vec3(0, 1, 0)
 	basen2 = vec3(0, -1, 0)
+
+	var pinchaxis, pinchfactor;
+	if (sharpbend && isbent && !gpubend)
+	{
+		if (bend_axis[X])
+			pinchaxis = X
+		else if (bend_axis[Y])
+			pinchaxis = Y
+		else
+			pinchaxis = Z
+
+		var pinchangle = abs(planebend[pinchaxis]);
+		if (pinchangle > 90)
+			pinchangle -= (pinchangle - 90) * 2
+
+		pinchfactor = clamp(percent(pinchangle, 0, 90), 0, 1)
+	}
 	
 	var p1, p2, n1, n2, texp1;
 	if (segaxis = X)
@@ -130,34 +147,27 @@ function model_shape_generate_plane(planebend, usegpu = true)
 		if (invangle)
 			startp = 1 - startp
 		
-		var startweight = ease("easeinoutquint", startp);
+		var startweight = startp;
+		if (!has_vertex_offsets || !sharpbend)
+			startweight = ease("easeinoutquint", startp)
+
 		bendvec = vec3(planebend[X] * startweight, planebend[Y] * startweight, planebend[Z] * startp)
 		
 		// Blocky bending
 		var startscale = vec3(0);
 		if (sharpbend && 0 > bendstart && 0 < bendend)
 		{
-			var pinchaxis, pinchangle, pinchfactor, startpinch;
-			if (vec3_equals(bend_axis, vec3(true, false, false)))
-				pinchaxis = X
-			else if (vec3_equals(bend_axis, vec3(false, true, false)))
-				pinchaxis = Y
-			else if (vec3_equals(bend_axis, vec3(false, false, true)))
-				pinchaxis = Z
-			
-			pinchangle = abs(planebend[pinchaxis])
-			if (pinchangle > 90)
-				pinchangle -= (pinchangle - 90) * 2
-			
-			pinchfactor = clamp(percent(pinchangle, 0, 90), 0, 1)
-			
-			startpinch = (startp <= 0.5 ? startp * 2 : (1 - startp) * 2)
+			var startpinch = min(startp, 1 - startp) * 2;
 			startpinch *= pinchfactor
 			startpinch = ease("easeincubic", startpinch) / 2.5
 			startscale = vec3(pinchaxis = X ? 0 : startpinch, pinchaxis = Y ? 0 : startpinch, pinchaxis = Z ? 0 : startpinch)
 		}
 		
-		mat = model_part_get_bend_matrix(id, bendvec, vec3(0), vec3_add(startscale, vec3(1 + (startp * 0))))
+		var startsize = 1;
+		if (has_vertex_offsets)
+			startsize += startp * .005
+
+		mat = model_part_get_bend_matrix(id, bendvec, vec3(0), vec3_add(startscale, vec3(startsize)))
 	}
 	else // Apply rotation only
 		mat = matrix_build(0, 0, 0, rotation[X], rotation[Y], rotation[Z], 1, 1, 1)
@@ -167,8 +177,8 @@ function model_shape_generate_plane(planebend, usegpu = true)
 	
 	if (gpubend)
 	{
-		p1 = model_shape_bend_point(p1, 0, bendstart, bendsize, invangle, true)
-		p2 = model_shape_bend_point(p2, 0, bendstart, bendsize, invangle, true)
+		p1 = model_shape_bend_point(p1, 0, bendstart, bendsize, invangle, !has_vertex_offsets)
+		p2 = model_shape_bend_point(p2, 0, bendstart, bendsize, invangle, !has_vertex_offsets)
 	}
 	
 	if (smoothnormals)
@@ -184,7 +194,7 @@ function model_shape_generate_plane(planebend, usegpu = true)
 	// Create triangles
 	vbuffer_start()
 	if (gpubend)
-		model_shape_bend_configure(2, sharpbend)
+		model_shape_bend_configure(has_vertex_offsets ? 1 : 2, sharpbend)
 	
 	vertex_emissive = color_emissive
 	vertex_wave = wind_wave
@@ -256,12 +266,27 @@ function model_shape_generate_plane(planebend, usegpu = true)
 			if (invangle)
 				segp = 1 - segp
 			
-			// Flat planes retain eased angles even for sharp segments
-			var segweight = ease("easeinoutquint", segp);
+			// Offset faces use the same deformation as adjoining block faces
+			var segweight = segp;
+			if (!has_vertex_offsets || !sharpbend)
+				segweight = ease("easeinoutquint", segp)
+
 			bendvec = vec3(planebend[X] * segweight, planebend[Y] * segweight, planebend[Z] * segp)
 			
-			// Segment pinching was disabled in the original plane generator
-			mat = model_part_get_bend_matrix(id, bendvec, vec3(0), vec3(1))
+			var bendscale = vec3(1);
+			if (has_vertex_offsets)
+			{
+				if (sharpbend && segpos > bendstart && segpos < bendend)
+				{
+					var segpinch = min(segp, 1 - segp) * 2 * pinchfactor;
+					segpinch = ease("easeincubic", segpinch) / 2.5
+					bendscale = vec3_add(bendscale, vec3(pinchaxis = X ? 0 : segpinch, pinchaxis = Y ? 0 : segpinch, pinchaxis = Z ? 0 : segpinch))
+				}
+
+				bendscale = vec3_add(bendscale, vec3(segp * .005))
+			}
+
+			mat = model_part_get_bend_matrix(id, bendvec, vec3(0), bendscale)
 		}
 		
 		np1 = point3D_mul_matrix(np1, mat)

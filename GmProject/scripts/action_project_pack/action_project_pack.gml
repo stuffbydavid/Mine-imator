@@ -110,6 +110,7 @@ function action_project_pack(res, record = true)
 			ready = false
 			scenery_instant = false
 			scenery_models_reload = true
+			load_directory = app.project_folder
 			
 			ds_priority_add(load_queue, id, 1)
 		}

@@ -66,12 +66,28 @@ function app_place_update_scenery()
 		}
 	}
 	
-	// Set rotation
-	var worldrotation, worldangle;
-	worldrotation = array_copy_1d(worldtransform)
-	matrix_remove_scale(worldrotation)
-	worldangle = matrix_angle(worldrotation)
-	place_rot = vec3(radtodeg(worldangle[X]), radtodeg(worldangle[Y]), radtodeg(worldangle[Z]))
+	// Align new objects and resolved blocks to the scenery
+	var worldangle, alignrotation;
+	alignrotation = (!place_selection || place_block)
+	if (place_selection && place_block_source != null && place_tl.type = e_tl_type.BLOCK)
+	{
+		var block = block_objs[place_block_source[0]];
+		alignrotation = (block.build_map != null || block.set_script >= 0)
+	}
+	else if (place_selection && place_block && place_block_source = null && place_tl.type = e_tl_type.SPECIAL_BLOCK)
+	{
+		var asset = mc_assets.model_name_map[?place_tl.model_name];
+		if (!is_undefined(asset) && asset.build_facing = "view_inverted")
+			alignrotation = false
+	}
+
+	if (alignrotation)
+	{
+		var worldrotation = array_copy_1d(worldtransform);
+		matrix_remove_scale(worldrotation)
+		worldangle = matrix_angle(worldrotation)
+		place_rot = vec3(radtodeg(worldangle[X]), radtodeg(worldangle[Y]), radtodeg(worldangle[Z]))
+	}
 
 	// Mount special models against the clicked surface
 	var modelsource = null;

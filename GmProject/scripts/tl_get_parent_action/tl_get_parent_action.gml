@@ -79,6 +79,48 @@ function tl_get_parent_action(newparent)
 			return [ newparent, true, vec3(0), vec3(0), vec3(1), true ]
 	}
 
+	// Attach objects to item frames, minecarts and boats
+	if (newparent.type = e_tl_type.MODEL_PART && newparent.part_of != null &&
+		newparent.part_of.type = e_tl_type.SPECIAL_BLOCK && newparent.part_of.temp != null &&
+		newparent.model_part_name = newparent.part_of.temp.model_name)
+	{
+		var modelname = newparent.part_of.temp.model_name;
+
+		// Groups keep their relative transforms instead of attaching to a fixed target
+		if (app.place_selection && app.tl_edit_amount > 1 &&
+			(modelname = "item_frame" || modelname = "minecart" || modelname = "boat"))
+			return [ app ]
+
+		if ((type = e_tl_type.ITEM || type_is_block(type)) && modelname = "item_frame")
+		{
+			var scale, rotpoint;
+			if (type = e_tl_type.ITEM)
+			{
+				scale = 0.5
+				rotpoint = vec3(8, 0.5, 8)
+			}
+			else
+			{
+				scale = 0.25
+				rotpoint = vec3(8)
+			}
+
+			return [ newparent, false, vec3(0, 1, -4), vec3(0), vec3(scale), null, rotpoint ]
+		}
+
+		if (type_is_block(type) && modelname = "minecart")
+			return [ newparent, false, vec3(0), vec3(0), vec3(0.75) ]
+
+		if (type = e_tl_type.CHARACTER || type = e_tl_type.MODEL)
+		{
+			if (modelname = "boat")
+				return [ newparent, false, vec3(0, 0, 3), vec3(0), vec3(1) ]
+
+			if (modelname = "minecart")
+				return [ newparent, false, vec3(0, 0, 2), vec3(0), vec3(1) ]
+		}
+	}
+
 	// Unmapped objects attach to lower arm halves of characters/models
 	if (newparent.type = e_tl_type.MODEL_PART && newparent.part_of != null && newparent.model_part != null &&
 		(newparent.part_of.type = e_tl_type.CHARACTER || newparent.part_of.type = e_tl_type.MODEL) &&

@@ -202,6 +202,12 @@ function render_world_model_part(part, res, texnamemap, shapevbuffermap, colorna
 							shader_uniform_roughness = value_inherit[e_value.ROUGHNESS]
 							render_set_uniform(e_uniform.ROUGHNESS, shader_uniform_roughness)
 						}
+						
+						if (value_inherit[e_value.NORMAL_STRENGTH] != shader_uniform_normal_strength)
+						{
+							shader_uniform_normal_strength = value_inherit[e_value.NORMAL_STRENGTH]
+							render_set_uniform(e_uniform.NORMAL_STRENGTH, shader_uniform_normal_strength)
+						}
 					}
 					else
 					{
@@ -223,6 +229,12 @@ function render_world_model_part(part, res, texnamemap, shapevbuffermap, colorna
 						{
 							shader_uniform_emissive = 0
 							render_set_uniform(e_uniform.EMISSIVE, shader_uniform_emissive)
+						}
+						
+						if (shader_uniform_normal_strength != 1)
+						{
+							shader_uniform_normal_strength = 0
+							render_set_uniform(e_uniform.NORMAL_STRENGTH, shader_uniform_normal_strength)
 						}
 					}
 					

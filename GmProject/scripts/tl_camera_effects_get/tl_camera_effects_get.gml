@@ -8,7 +8,7 @@ function tl_camera_effects_get()
 	camera_effect_value = null
 	camera_effect_enabled = array_create(e_cam_fx.amount, false)
 	camera_effect_scope = array_create(e_cam_fx.amount, null)
-	camera_effect_aperture_scope = null
+	camera_effect_aperture = array_create(e_cam_fx.amount, null)
 
 	// Apply global effects
 	with (obj_timeline)

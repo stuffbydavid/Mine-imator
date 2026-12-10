@@ -2,7 +2,7 @@ function render_startup()
 {
 	globalvar renderer_current, renderer_name_list, renderer_edit;
 	
-	globalvar render_view_current, render_width, render_height, render_ratio, render_pack_current, render_camera, render_camera_effects, render_camera_effect_enabled,
+	globalvar render_view_current, render_width, render_height, render_ratio, render_pack_current, render_camera, render_camera_effects, render_camera_effect_enabled, render_camera_aperture,
 			  render_prev_color, render_prev_alpha, render_click_box, render_list_default, render_list_default_update, render_list_custom, render_depth_list_current, render_block_transparent_list, render_item_vbuffer_map,
 			  render_lights, render_particles, render_hidden,  render_background, render_watermark, render_blend_prev, render_alpha_prev, 
 			  proj_from, proj_matrix, view_matrix, view_proj_matrix, light_proj_matrix, light_view_matrix,
@@ -19,14 +19,14 @@ function render_startup()
 			  render_camera_vignette, render_overlay, render_camera_lens_dirt, render_camera_lens_dirt_bloom, render_camera_lens_dirt_glow,
 			  render_ssao, render_shadows, render_indirect, render_reflections, render_resolution_factors, render_pass,
 			  render_tonemapper, render_tonemapper_names, render_exposure, render_gamma, render_auxiliary, render_auxiliary_material,
-			  render_fog_combined, render_sun_combined, render_color_combined, render_place_parent_list;
+			  render_fog_combined, render_sun_combined, render_color_combined, render_custom_blend_mode, render_place_parent_list;
 	
 	globalvar render_matrix, render_samples, render_sample_current, render_samples_done, render_target_size, render_use_samples;
 	
 	// Update shader_reset_uniforms()
 	globalvar shader_uniform_color_ext, shader_uniform_rgb_add, shader_uniform_rgb_sub, shader_uniform_hsb_add,
 			  shader_uniform_hsb_sub, shader_uniform_hsb_mul, shader_uniform_mix_color, shader_uniform_mix_percent,
-			  shader_uniform_emissive, shader_uniform_metallic, shader_uniform_roughness, shader_uniform_wind,
+			  shader_uniform_emissive, shader_uniform_metallic, shader_uniform_roughness, shader_uniform_wind, shader_uniform_normal_strength,
 			  shader_uniform_wind_terrain, shader_uniform_fog, shader_uniform_sss, shader_uniform_sss_red,
 			  shader_uniform_sss_green, shader_uniform_sss_blue, shader_uniform_sss_color, shader_uniform_glow, shader_uniform_glow_texture,
 			  shader_uniform_glow_color, shader_uniform_wind_strength, shader_uniform_wind_directional_strength;
@@ -61,6 +61,7 @@ function render_startup()
 	render_pack_current = null
 	render_camera = null
 	render_camera_effects = null
+	render_camera_aperture = null
 	render_camera_effect_enabled = null
 	
 	render_light_specular_strength = 0
@@ -76,6 +77,7 @@ function render_startup()
 	render_camera_dof = false
 	render_glow = false
 	render_glint = false
+	render_custom_blend_mode = false
 	render_camera_ca = false
 	render_camera_distort = false
 	render_camera_cc = false
@@ -146,6 +148,8 @@ function render_startup()
 	render_surface[0] = null
 	render_surface[1] = null
 	render_surface[2] = null
+	render_surface[3] = null
+	render_surface[4] = null
 	
 	render_surface_hdr[0] = null
 	render_surface_hdr[1] = null

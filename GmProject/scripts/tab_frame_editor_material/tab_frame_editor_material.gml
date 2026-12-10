@@ -5,9 +5,17 @@ function tab_frame_editor_material()
 	
 	// Opacity
 	tab_control_meter()
-	draw_meter("frame_editor/opacity", dx, dy, dw, round(tl_edit.value[e_value.ALPHA] * 100), 0, 100, 100, 1, tab.material.tbx_alpha, action_tl_frame_alpha)
+	draw_meter("frame_editor/opacity", dx, dy, dw, round(tl_edit.value[e_value.ALPHA] * 100), 0, 100, 100, 1, tab.material.tbx_alpha, action_tl_frame_alpha, "frame_editor/opacity_tip")
 	tab_next()
 	
+	// Emissive
+	if (tl_edit.value_type[e_value_type.MATERIAL_SURFACE])
+	{
+		tab_control_dragger()
+		draw_dragger("frame_editor/emissive", dx, dy, dragger_width, round(tl_edit.value[e_value.EMISSIVE] * 100), .1, 0, no_limit, 0, 1, tab.material.tbx_emissive, action_tl_frame_emissive, null, true, false, "frame_editor/emissive_tip")
+		tab_next()
+	}
+
 	// Color properties
 	if (tl_edit.value_type[e_value_type.MATERIAL_COLOR])
 		tab_frame_editor_color(tab.material.tbx_mix_percent)

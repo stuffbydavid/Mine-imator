@@ -4,6 +4,8 @@
 
 function tl_value_set_vec3(valueid, vec, def = false)
 {
+	keyframe_value_cache_valid = false
+
 	if (!def)
 	{
 		value[valueid + X] = vec[@X]

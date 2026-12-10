@@ -1,51 +1,56 @@
 function minecraft_game_startup()
 {
-	globalvar minecraft_game_found, minecraft_game_assets_latest, minecraft_sound_filter_list, minecraft_music_filter_list;
+	globalvar minecraft_game_found, minecraft_game_assets_latest, minecraft_game_assets_directories, minecraft_sound_filter_list, minecraft_music_filter_list;
 	
-	// Find Java versions with valid assets JSON files
+	// Find the shared asset caches independently of game versions and saves
 	minecraft_game_found = false 
 	minecraft_game_assets_latest = ""
+	minecraft_game_assets_directories = minecraft_java_assets_directory_get()
 	
 	minecraft_sound_filter_list = ds_list_create()
-	for (var i = 0; i < array_length(sound_filters); i++)
-		ds_list_add(minecraft_sound_filter_list, sound_filters[i])
 	
 	minecraft_music_filter_list = ds_list_create()
-	for (var i = 0; i < array_length(music_filters); i++)
-		ds_list_add(minecraft_music_filter_list, music_filters[i])
 	
-	var versionsdir = minecraft_java_directory_get() + "/versions/";
-	if (!directory_exists_lib(versionsdir))
-		return 0
-	
-	// Parse asset files
-	var folder, latestid;
-	folder = file_find_first(versionsdir + "*", 16)
-	latestid = 0
-	while (folder != "")
+	// Shared caches need not have a corresponding versions folder
+	var latestid = -1;
+	for (var i = 0; i < array_length(minecraft_game_assets_directories); i++)
 	{
-		var filename = versionsdir + folder + "/" + folder + ".json";
-		if (file_exists_lib(filename))
+		var dir, fn;
+		dir = minecraft_game_assets_directories[i] + "/indexes/"
+		fn = file_find_first(dir + "*.json", 0)
+		
+		while (fn != "")
 		{
-			var assetid = minecraft_game_asset_id_get(filename);
-			if (assetid != "")
+			// Compare both numbered indexes and older dotted version IDs
+			var parts, assetid;
+			parts = string_split_escaped(filename_new_ext(fn, ""), ".")
+			assetid = 0
+			for (var p = 0; p < 3; p++)
 			{
-				// Asset IDs are assumed to increase for new Minecraft versions
-				var assetideval = eval(assetid, 0);
-				if (assetideval > latestid)
+				assetid *= 1000
+				if (p < array_length(parts))
+					assetid += eval(parts[p], 0)
+			}
+
+			if (filename_ext(fn) = ".json" && assetid > latestid)
+			{
+				var map = json_load(dir + fn);
+				if (ds_map_valid(map))
 				{
-					var assetsfile = minecraft_java_directory_get() + "/assets/indexes/" + assetid + ".json";
-					if (file_exists_lib(assetsfile))
+					var objects = map[?"objects"];
+					if (ds_map_valid(objects) && ds_map_size(objects) > 0)
 					{
-						minecraft_game_assets_latest = assetsfile
+						minecraft_game_assets_latest = dir + fn
 						minecraft_game_found = true
-						latestid = assetideval
+						latestid = assetid
 					}
+					ds_map_destroy(map)
 				}
 			}
-		}
 
-		folder = file_find_next()
+			fn = file_find_next()
+		}
+		
+		file_find_close()
 	}
-	file_find_close()
 }

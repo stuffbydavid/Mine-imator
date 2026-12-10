@@ -2,6 +2,8 @@ function minecraft_game_load_sounds(soundslist, musiclist)
 {
 	soundlist_clear(soundslist)
 	soundlist_clear(musiclist)
+	ds_list_clear(minecraft_sound_filter_list)
+	ds_list_clear(minecraft_music_filter_list)
 	
 	if (!file_exists_lib(minecraft_game_assets_latest))
 		return 0
@@ -40,18 +42,24 @@ function minecraft_game_load_sounds(soundslist, musiclist)
 								parsed = minecraft_parse_asset_key(key)
 							}
 							
-							var filter = ds_list_find_index(minecraft_music_filter_list, parsed[0]);
-							if (filter < 0) // Other
-								filter = ds_list_size(minecraft_music_filter_list) - 1
+							var filter = parsed[0];
+							if (string_pos("/", key) = 0)
+								filter = "other"
+
+							if (ds_list_find_index(minecraft_music_filter_list, filter) < 0)
+								ds_list_add(minecraft_music_filter_list, filter)
 							
 							ds_list_add(musiclist.list, [ filter, parsed[1], hash ])
 						}
 						else
 						{
-							var filter = ds_list_find_index(minecraft_sound_filter_list, parsed[0]);
-							if (filter < 0) // Other
-								filter = ds_list_size(minecraft_sound_filter_list) - 1
-							
+							var filter = parsed[0];
+							if (string_pos("/", key) = 0)
+								filter = "other"
+
+							if (ds_list_find_index(minecraft_sound_filter_list, filter) < 0)
+								ds_list_add(minecraft_sound_filter_list, filter)
+
 							ds_list_add(soundslist.list, [ filter, parsed[1], hash ])
 						}
 					}
@@ -61,6 +69,23 @@ function minecraft_game_load_sounds(soundslist, musiclist)
 		}
 	}
 	ds_map_destroy(map)
+
+	// Keep category indices stable regardless of asset iteration order
+	ds_list_sort(minecraft_sound_filter_list, true)
+	for (var i = 0; i < ds_list_size(soundslist.list); i++)
+	{
+		var row = soundslist.list[|i];
+		row[0] = ds_list_find_index(minecraft_sound_filter_list, row[0])
+		soundslist.list[|i] = row
+	}
+
+	ds_list_sort(minecraft_music_filter_list, true)
+	for (var i = 0; i < ds_list_size(musiclist.list); i++)
+	{
+		var row = musiclist.list[|i];
+		row[0] = ds_list_find_index(minecraft_music_filter_list, row[0])
+		musiclist.list[|i] = row
+	}
 
 	soundlist_sort(soundslist.list)
 	soundlist_sort(musiclist.list)

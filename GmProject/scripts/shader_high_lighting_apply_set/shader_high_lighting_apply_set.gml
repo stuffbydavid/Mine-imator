@@ -7,6 +7,7 @@
 function shader_high_lighting_apply_set(shadows, ssao, mask, material, fallbackonly = false)
 {
 	render_set_uniform_int(e_uniform.FALLBACK_ONLY, fallbackonly)
+	render_set_uniform_int(e_uniform.CUSTOM_BLEND_MODE, render_custom_blend_mode)
 	
 	if (renderer_current = e_renderer.STANDARD && app.env_fog_show && !fallbackonly)
 		render_set_uniform_int(e_uniform.FOG_APPLY, 1)
@@ -38,7 +39,11 @@ function shader_high_lighting_apply_set(shadows, ssao, mask, material, fallbacko
 	render_set_uniform_int(e_uniform.SSAO_ALWAYS_VISIBLE, app.project_render_ssao_always_visible)
 	
 	if (render_ssao && surface_exists(ssao))
+	{
 		texture_set_stage(sampler_handle[e_sampler.SSAO], surface_get_texture(ssao))
+		gpu_set_texfilter_ext(sampler_handle[e_sampler.SSAO], true)
+		gpu_set_texrepeat_ext(sampler_handle[e_sampler.SSAO], false)
+	}
 	
 	if (surface_exists(render_surface_specular))
 	{

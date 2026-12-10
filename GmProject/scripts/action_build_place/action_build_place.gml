@@ -20,7 +20,7 @@ function action_build_place(airblock = false)
 	}
 	else
 	{
-		if (!airblock && (!place_build || place_pos = null))
+		if (!airblock && (!place_build || place_pos = null || place_view_air))
 			return false
 
 		// Find target on cursor
@@ -58,6 +58,18 @@ function action_build_place(airblock = false)
 			var used = action_build_use(blockdata, keyboard_check(vk_shift));
 			if (used != null)
 				return used
+
+			// Fixed placement targets require a timeline instead of a mesh cell
+			var action = null;
+			if (target != null)
+				with (build_settings)
+					action = tl_get_place_parent_action(target)
+
+			if (is_array(action) && array_length(action) > e_parent_action.SCA)
+			{
+				target = action[e_parent_action.TARGET]
+				return action_build_place_timeline(blockdata, target, vec3(0), target.matrix_render)
+			}
 
 			// Models without block data always use timeline placement
 			if (blockdata = null)

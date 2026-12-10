@@ -6,7 +6,7 @@
 		"standard": {
 			"ssao": false,
 			"ssao_blur_passes": 2,
-			"shadows": false,
+			"shadows": true,
 			"shadows_blur_quality": 10,
 			"shadows_sun_cascades": 2,
 			"shadows_sun_buffer_size": 512,

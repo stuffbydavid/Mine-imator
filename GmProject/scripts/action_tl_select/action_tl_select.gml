@@ -27,6 +27,9 @@ function action_tl_select(tl)
 		}
 		else
 		{
+			if (tl.selected)
+				return 0
+
 			shift = keyboard_check(vk_shift)
 			hobj = history_set(action_tl_select)
 			

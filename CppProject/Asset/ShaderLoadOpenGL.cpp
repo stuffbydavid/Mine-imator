@@ -30,7 +30,7 @@ namespace CppProject
 			QString header = "";
 
 			// Move preprocessor declarations to header
-			const QStringList preprocessorExceptions = { "#if", "#endif", "#ifndef", "#ifdef" };
+			const QStringList preprocessorExceptions = { "#if", "#else", "#endif", "#ifndef", "#ifdef" };
 			for (QString line : code.split("\n"))
 			{
 				QString declaration = line.section(" ", 0, 0);
@@ -72,19 +72,30 @@ namespace CppProject
 			// Texture2D function to sample using UvRect uniform
 			if (code.contains("texture2D("))
 			{
+				// Sun-depth textures use the base mip throughout the pass
+				const bool baseMip = depthOnly && !isVertex;
 				header += "\n"
 					"vec4 _sampleUvRect(sampler2D s, vec4 uvRect, bool repeat, vec2 uv)\n"
-					"{\n"
-					"\tvec2 lodUv = uvRect.xy + uv * uvRect.zw;\n"
-					"\tlodUv.y = 1.0 - lodUv.y;\n"
-					"\tvec2 derivX = dFdx(lodUv);\n"
-					"\tvec2 derivY = dFdy(lodUv);\n"
-					"\tif (repeat) uv = mod(uv, vec2(1.0, 1.0));\n"
+					"{\n";
+
+				if (!baseMip)
+					header +=
+						"\tvec2 lodUv = uvRect.xy + uv * uvRect.zw;\n"
+						"\tlodUv.y = 1.0 - lodUv.y;\n"
+						"\tvec2 derivX = dFdx(lodUv);\n"
+						"\tvec2 derivY = dFdy(lodUv);\n";
+
+				header += "\tif (repeat) uv = mod(uv, vec2(1.0, 1.0));\n"
 					"\tuv = uvRect.xy + uv * uvRect.zw;\n"
-					"\tuv.y = 1.0 - uv.y;\n"
-					"\treturn textureGrad(s, uv, derivX, derivY);\n"
-					"}\n\n"
-                    "// Optimized depth lookup\n"
+					"\tuv.y = 1.0 - uv.y;\n";
+
+				if (baseMip)
+					header += "\treturn textureLod(s, uv, 0.0);\n";
+				else
+					header += "\treturn textureGrad(s, uv, derivX, derivY);\n";
+
+				header += "}\n\n"
+					"// Optimized depth lookup\n"
 					"vec4 _sampleDepth(sampler2D s, bool repeat, vec2 uv)\n"
 					"{\n"
 					"\tvec2 lodUv = vec2(uv.x, 1.0 - uv.y);\n"

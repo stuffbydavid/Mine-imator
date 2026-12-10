@@ -30,6 +30,7 @@ function app_startup_interface_views()
 	view_main.gizmos = setting_view_main_gizmos
 	view_main.effects = setting_view_main_effects
 	view_main.particles = setting_view_main_particles
+	view_main.fog = setting_view_main_fog
 	view_main.transparent_background = setting_view_main_transparent_background
 	view_main.location = setting_view_main_location
 	view_main.renderer = e_renderer.STANDARD
@@ -44,6 +45,7 @@ function app_startup_interface_views()
 	view_second.gizmos = setting_view_second_gizmos
 	view_second.effects = setting_view_second_effects
 	view_second.particles = setting_view_second_particles
+	view_second.fog = setting_view_second_fog
 	view_second.transparent_background = setting_view_second_transparent_background
 	view_second.location = setting_view_second_location
 	view_second.location_last = view_second.location
@@ -63,12 +65,21 @@ function app_startup_interface_views()
 	view_control_pos = vec2(0, 0)
 	view_control_flip = false
 	view_control_value = 0
+	view_control_targets = [ ds_map_create(), ds_map_create(), ds_map_create() ]
 	view_control_move_distance = 0
 	view_control_scale_coords = vec2(0)
 	view_control_scale_amount = 1
 	view_control_scale_start = 0
+	view_control_scale_values = ds_map_create()
+	view_control_bend_values = ds_map_create()
+	view_control_bend_targets = [ ds_map_create(), ds_map_create(), ds_map_create() ]
 	view_control_value_scale = vec3(1)
 	view_control_matrix = null
+	view_control_rotation_angle = 0
+	view_control_rotation_matrix = matrix_copy(MAT_IDENTITY)
+	view_control_move_applied = vec3(0)
+	view_control_show_all = false
+	view_control_history_started = false
 	view_control_length = null
 	view_control_ray_dir = vec3(0)
 	view_control_plane_normal = vec3(0)

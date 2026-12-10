@@ -171,12 +171,18 @@ function bench_tab_select(tab, key = false)
 				break
 			}
 
+			case e_bench_tab.CAMERA_EFFECT:
+			{
+				type = e_tl_type.CAMERA_EFFECT
+				action_bench_camera_effect_camera()
+				break
+			}
+			
 			case e_bench_tab.WORLD:
 			case e_bench_tab.SCHEMATIC:			type = e_temp_type.SCENERY; break
 			case e_bench_tab.TEXT:				type = e_temp_type.TEXT; break
 			case e_bench_tab.PATH:				type = e_tl_type.PATH; break
 			case e_bench_tab.CAMERA:			type = e_tl_type.CAMERA; break
-			case e_bench_tab.CAMERA_EFFECT:		type = e_tl_type.CAMERA_EFFECT; break
 			case e_bench_tab.AUDIO_TRACK:		type = e_tl_type.AUDIO_TRACK; break
 			case e_bench_tab.PARTICLE_SPAWNER:  type = e_temp_type.PARTICLE_SPAWNER; break
 			case e_bench_tab.LIGHT_SOURCE:		type = light_type; break

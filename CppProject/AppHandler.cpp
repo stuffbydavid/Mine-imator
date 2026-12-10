@@ -9,6 +9,7 @@
 #include "Generated/Scripts.hpp"
 #include "Render/GLWidget.hpp"
 #include "Render/GraphicsApiHandler.hpp"
+#include "Render/GpuProfiler.hpp"
 #include "Render/PrimitiveRenderer.hpp"
 #include "Render/Raycast.hpp"
 #include "Render/TexturePage.hpp"
@@ -85,6 +86,13 @@ namespace CppProject
 				else if (arg == "--saveShaders" && !RELEASE_MODE)
 				{
 					Shader::saveConverted = true;
+					continue;
+				}
+				else if (arg == "--gpuProfile")
+				{
+				#if OS_WINDOWS
+					GpuProfiler::Get().enabled = true;
+				#endif
 					continue;
 				}
 				else if (arg == "--test" && !RELEASE_MODE)
@@ -238,28 +246,7 @@ namespace CppProject
 				GFX->Init();
 
 			// Initialize audio
-			try
-			{
-				DEBUG("Initialize OpenAL");
-				openALDevice = alcOpenDevice(nullptr);
-				if (!openALDevice)
-					throw QString("alcOpenDevice failed");
-
-				openALContext = alcCreateContext(openALDevice, nullptr);
-				if (!openALContext)
-					throw QString("alcCreateContext failed");
-
-				if (!alcMakeContextCurrent(openALContext))
-					throw QString("alcMakeContextCurrent failed");
-
-				DEBUG("Audio is supported");
-				audioSupported = true;
-			}
-			catch (const QString& err)
-			{
-				DEBUG("Audio not supported: " + err);
-				audioSupported = false;
-			}
+			audio.Init();
 
 			if (headless)
 			{
@@ -286,18 +273,16 @@ namespace CppProject
 	AppHandler::~AppHandler()
 	{
 		StringType::qThreadActive = false;
-
-		if (audioSupported)
-		{
-			alcMakeContextCurrent(nullptr);
-			alcDestroyContext(openALContext);
-			alcCloseDevice(openALDevice);
-		}
 	}
 
 	int AppHandler::Run()
 	{
 		int result = qApp->exec();
+
+	#if OS_WINDOWS
+		if (!result)
+			GpuProfiler::Get().Finish();
+	#endif
 
 		PackCacheFinishWrites();
 
@@ -385,6 +370,11 @@ namespace CppProject
 	void AppHandler::timerEvent(QTimerEvent* event)
 	{
 		stepTimer.stop();
+
+	#if OS_WINDOWS
+		GpuProfiler::Get().Collect();
+	#endif
+
 		auto stepStart = std::chrono::steady_clock::now();
 		BoolType loading = (!headless && global::_app && load_active());
 		BoolType drawFrame = (!loading || stepStart >= loadDrawDeadline);
@@ -398,6 +388,7 @@ namespace CppProject
 			loadDrawDeadline = stepStart + std::chrono::milliseconds(33);
 		}
 		
+		audio.Update();
 		Sound::UpdateLoads();
 
 		// Debug

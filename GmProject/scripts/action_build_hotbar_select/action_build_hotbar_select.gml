@@ -40,6 +40,8 @@ function action_build_hotbar_select(slot)
 		
 		asset_picker_view(picker, build_tool.build_selected)
 		
+		build_tool.state_picker.center_on_draw = true
+		
 		window_focus = string(view_main)
 		
 		app_mouse_clear()

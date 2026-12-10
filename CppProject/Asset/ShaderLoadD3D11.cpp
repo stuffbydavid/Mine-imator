@@ -26,6 +26,7 @@ namespace CppProject
         // Free resources
         releaseAndReset(d3dVertexShader);
         releaseAndReset(d3dPixelShader);
+        releaseAndReset(d3dPixelShaderOpaque);
         releaseAndReset(d3dPointShader);
         releaseAndReset(d3dPointBuffer);
         releaseAndReset(d3dObjectBuffer);
@@ -193,16 +194,27 @@ namespace CppProject
         {
             // Texture2D function to sample using UvRect uniform
             if (code.contains("texture2D("))
-                code = "\n"
+            {
+                // Sun-depth textures use the base mip throughout the pass
+                const bool baseMip = depthOnly && !isVertex;
+                QString header = "\n"
                     "float4 _sampleUvRect(Texture2D tex, SamplerState s, float4 uvRect, bool repeat, float2 uv)\n"
-                    "{\n"
-                    "\tfloat2 lodUv = uvRect.xy + uv * uvRect.zw;\n"
-                    "\tfloat2 derivX = ddx(lodUv);\n"
-                    "\tfloat2 derivY = ddy(lodUv);\n"
-                    "\tif (repeat) uv = mod(uv, float2(1.0, 1.0));\n"
-                    "\tuv = uvRect.xy + uv * uvRect.zw;\n"
-                    "\treturn tex.SampleGrad(s, uv, derivX, derivY);\n"
-                    "}\n\n"
+                    "{\n";
+
+                if (!baseMip)
+                    header += "\tfloat2 lodUv = uvRect.xy + uv * uvRect.zw;\n"
+                        "\tfloat2 derivX = ddx(lodUv);\n"
+                        "\tfloat2 derivY = ddy(lodUv);\n";
+
+                header += "\tif (repeat) uv = mod(uv, float2(1.0, 1.0));\n"
+                    "\tuv = uvRect.xy + uv * uvRect.zw;\n";
+
+                if (baseMip)
+                    header += "\treturn tex.SampleLevel(s, uv, 0.0);\n";
+                else
+                    header += "\treturn tex.SampleGrad(s, uv, derivX, derivY);\n";
+
+                header += "}\n\n"
                     "// Optimized depth lookup\n"
                     "float4 _sampleDepth(Texture2D tex, SamplerState s, bool repeat, float2 uv)\n"
                     "{\n"
@@ -210,7 +222,10 @@ namespace CppProject
                     "\tfloat2 derivY = ddy(uv);\n"
                     "\tif (repeat) uv = mod(uv, float2(1.0, 1.0));\n"
                     "\treturn tex.SampleGrad(s, uv, derivX, derivY);\n"
-                    "}\n\n" + code;
+                    "}\n\n";
+
+                code.prepend(header);
+            }
 
             // Pro RegEx hacker way to replace M * expr with mul(M, expr), beats writing a GLSL parser
             QStringList matrices = gmMatrixUniformName;
@@ -411,12 +426,19 @@ namespace CppProject
         vsCode = staticBufferDecl + bufferDecl + samplersDecl + funcsDecl + vsCode;
         fsCode = staticBufferDecl + bufferDecl + samplersDecl + funcsDecl + fsCode;
 
-        Heap<char> vsData, fsData;
-        QString vsCacheName, fsCacheName;
-    #if !RELEASE_MODE
-        vsCacheName = ASSETS_DIR"/Shaders/Compiled/" + name + ".vsh.d3d";
-        fsCacheName = ASSETS_DIR"/Shaders/Compiled/" + name + ".fsh.d3d";
+        auto cachePath = [&](const QString& suffix)
+        {
+        #if !RELEASE_MODE
+            return QString(ASSETS_DIR"/Shaders/Compiled/") + name + suffix;
+        #else
+            return QString(":/Shaders/Compiled/") + name + suffix;
+        #endif
+        };
 
+        QString vsCacheName = cachePath(".vsh.d3d");
+        QString fsCacheName = cachePath(".fsh.d3d");
+
+    #if !RELEASE_MODE
         if (useCache && QFile::exists(vsCacheName) && QFile::exists(fsCacheName))
         {
             QDateTime cacheModified = std::min(QFileInfo(vsCacheName).lastModified(), QFileInfo(fsCacheName).lastModified());
@@ -433,35 +455,49 @@ namespace CppProject
                 }
             }
         }
-    #else
-        vsCacheName = ":/Shaders/Compiled/" + name + ".vsh.d3d";
-        fsCacheName = ":/Shaders/Compiled/" + name + ".fsh.d3d";
     #endif
 
-        if (!useCache || !QFile::exists(vsCacheName) || !QFile::exists(fsCacheName))
+        auto loadStage = [&](const QString& code, const QString& target, const QString& suffix, Heap<char>& dst, BoolType required)
         {
-        #if !RELEASE_MODE
-            if (!CompileCodeD3D11(vsCode, "vs_4_0", vsCacheName, vsData) ||
-                !CompileCodeD3D11(fsCode, "ps_4_0", fsCacheName, fsData))
-                return;
-        #else
-            WARNING("No cache found for shader: " + name);
-            return;
-        #endif
-        }
-        else
-        {
-            QFile vsFile(vsCacheName), fsFile(fsCacheName);
-            if (!vsFile.open(QFile::ReadOnly) || !fsFile.open(QFile::ReadOnly))
+            QString path = cachePath(suffix);
+            if (!useCache || !QFile::exists(path))
             {
-                WARNING("Could not open shader cache for " + name);
-                return;
+            #if !RELEASE_MODE
+                return CompileCodeD3D11(code, target, path, dst);
+            #else
+                if (required)
+                    WARNING("No cache found for shader: " + name);
+               
+                return false;
+            #endif
             }
-            vsData = vsFile.readAll();
-            fsData = fsFile.readAll();
-        }
+
+            QFile file(path);
+            if (!file.open(QFile::ReadOnly))
+            {
+                if (required)
+                    WARNING("Could not open shader cache for " + name);
+                
+                return false;
+            }
+
+            dst = file.readAll();
+            return true;
+        };
+
+        Heap<char> vsData, fsData;
+        if (!loadStage(vsCode, "vs_4_0", ".vsh.d3d", vsData, true) ||
+            !loadStage(fsCode, "ps_4_0", ".fsh.d3d", fsData, true))
+            return;
+
         D3DCheckError(D3DDevice->CreateVertexShader(vsData.Data(), vsData.Size(), nullptr, &d3dVertexShader));
         D3DCheckError(D3DDevice->CreatePixelShader(fsData.Data(), fsData.Size(), nullptr, &d3dPixelShader));
+
+        // Compile an opaque pixel shader variant (no discard) to enable hardware Early-Z
+        Heap<char> opaqueData;
+        if (!depthOnly && fsCode.contains("CPP_OPAQUE") &&
+            loadStage("#define CPP_OPAQUE 1\n" + fsCode, "ps_4_0", "_opaque.fsh.d3d", opaqueData, false))
+            D3DCheckError(D3DDevice->CreatePixelShader(opaqueData.Data(), opaqueData.Size(), nullptr, &d3dPixelShaderOpaque));
 
         QString gsCode = LoadPointD3D11(varsDecl, useCache);
 

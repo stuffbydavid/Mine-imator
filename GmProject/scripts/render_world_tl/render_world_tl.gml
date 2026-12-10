@@ -28,7 +28,7 @@ function render_world_tl()
 	// Click mode
 	if (render_mode = e_render_mode.CLICK)
 	{
-		if (selected || lock || !tl_update_list_filter(id))
+		if (selected || lock || placed || parent_is_placed)
 			return 0
 		
 		render_set_uniform_color(e_uniform.REPLACE_COLOR, id, 1)
@@ -145,6 +145,12 @@ function render_world_tl()
 	{
 		shader_uniform_roughness = value_inherit[e_value.ROUGHNESS]
 		render_set_uniform(e_uniform.ROUGHNESS, shader_uniform_roughness)
+	}
+
+	if (value_inherit[e_value.NORMAL_STRENGTH] != shader_uniform_normal_strength)
+	{
+		shader_uniform_normal_strength = value_inherit[e_value.NORMAL_STRENGTH]
+		render_set_uniform(e_uniform.NORMAL_STRENGTH, shader_uniform_normal_strength)
 	}
 	
 	if (wind != shader_uniform_wind)

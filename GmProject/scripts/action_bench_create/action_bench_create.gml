@@ -231,6 +231,14 @@ function action_bench_create(button = e_bench_button.CREATE)
 					with (tl)
 						tl_set_parent(par)
 				}
+
+				// Reveal the effect in the camera hierarchy
+				var cam = par;
+				while (cam != app)
+				{
+					cam.tree_extend = true
+					cam = cam.parent
+				}
 				
 				with (tl)
 				{

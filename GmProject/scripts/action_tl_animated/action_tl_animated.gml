@@ -57,6 +57,7 @@ function action_tl_animated(enabled)
 					}
 				}
 				
+				keyframe_value_cache_valid = false
 				tl_update_values()
 				update_matrix = true
 			}
@@ -155,6 +156,7 @@ function action_tl_animated(enabled)
 					hobj.new_hide[t] = hide
 					animated = enabled
 					
+					keyframe_value_cache_valid = false
 					tl_update_values()
 					
 					for (var v = 0; v < e_value.amount; v++)

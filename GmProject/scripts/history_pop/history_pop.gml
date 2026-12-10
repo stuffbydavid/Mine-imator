@@ -1,6 +1,6 @@
 /// @desc Clears the history in front of the marker.
 
-function history_pop()
+function history_pop(refreshscene = true)
 {
 	action_tl_play_break()
 	
@@ -27,8 +27,11 @@ function history_pop()
 	history_pos = 0
 	
 	render_samples = -1
-	view_changed()
-	
-	history_resource_update = true
+	if (refreshscene)
+	{
+		view_changed()
+		history_resource_update = true
+	}
+
 	project_changed = true
 }

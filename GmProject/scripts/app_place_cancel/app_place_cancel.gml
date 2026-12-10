@@ -1,5 +1,11 @@
 function app_place_cancel()
 {
+	if (place_selection)
+	{
+		app_place_stop_selection(false)
+		return 0
+	}
+
 	if (place_block && place_block_data != null)
 	{
 		with (place_tl)

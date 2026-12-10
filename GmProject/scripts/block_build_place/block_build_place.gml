@@ -435,12 +435,7 @@ function block_build_place(block, stateid, target, blockpos, transform, standalo
 
 		case "lantern":
 		{
-			// Standing lanterns use top-face hits and other placements need support above
-			if (face != ZP && !block_build_supported(target, blockpos, ZP))
-				return null
-			
-			stateid = block_set_state_id_value(block, stateid, "hanging", face = ZP ? "false" : "true")
-			
+			stateid = block_set_state_id_value(block, stateid, "hanging", face = ZN ? "true" : "false")
 			break
 		}
 

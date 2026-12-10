@@ -961,6 +961,9 @@ function app_startup_interface_tabs()
 			tbx_roughness = new_textbox_integer()
 			tbx_roughness.suffix = "%"
 			
+			tbx_normal_strength = new_textbox_ninteger()
+			tbx_normal_strength.suffix = "%"
+			
 			tbx_subsurface = new_textbox_decimals()
 			tbx_subsurface_radius[X] = new_textbox_integer()
 			tbx_subsurface_radius[X].suffix = "%"

@@ -441,6 +441,24 @@ function model_file_load_part(map, root, res, model)
 		else
 			shape_list = null
 		
+		// Hide endpoints when all bending shapes turn the split axis perpendicular
+		bend_end_valid = (bend_part != null && abs(bend_offset) >= .000001 &&
+			(bend_end_offset > 0 || bounds_start[Z] <= bounds_end[Z]))
+		if (bend_end_valid && shape_list != null)
+		{
+			var normal = vec3_normalize(bend_pos_offset);
+			bend_end_valid = false
+			for (var p = 0; p < ds_list_size(shape_list); p++)
+			{
+				var shape = shape_list[|p];
+				if (shape.bend_shape && abs(vec3_dot(normal, vec3_mul_matrix(normal, matrix_create(vec3(0), shape.rotation, vec3(1))))) > .000001)
+				{
+					bend_end_valid = true
+					break
+				}
+			}
+		}
+
 		// Default bounds (including parts)
 		bounds_parts_start = bounds_start
 		bounds_parts_end = bounds_end

@@ -111,7 +111,7 @@ float filterShadow(ShadowReceiver receiver, float radius, int samples)
 
 bool findShadowBlockerDepth(
 	ShadowReceiver receiver, int samples, float minimumRadius,
-	float centerDepth, float surfaceDepth, out float blockerDepth
+	float centerDepth, float surfaceDepth, out float blockerDepth, out bool fullyBlocked
 )
 {
 	float depthSum = 0.0;
@@ -158,10 +158,12 @@ bool findShadowBlockerDepth(
 	if (blockers == 0.0)
 	{
 		blockerDepth = receiver.depth;
+		fullyBlocked = false;
 		return false;
 	}
 
 	blockerDepth = depthSum / blockers;
+	fullyBlocked = (blockers >= float(samples) + 1.0);
 	
 	return true;
 }
@@ -174,8 +176,12 @@ float getPCSSShadow(ShadowReceiver receiver, int quality, float minimumRadius, f
 	int samples = getPCSSBlockerSamples(quality);
 
 	float blockerDepth;
-	if (!findShadowBlockerDepth(receiver, samples, minimumRadius, centerDepth, surfaceDepth, blockerDepth))
+	bool fullyBlocked;
+	if (!findShadowBlockerDepth(receiver, samples, minimumRadius, centerDepth, surfaceDepth, blockerDepth, fullyBlocked))
 		return getPCSSVisibility(surfaceDepth, centerDepth, receiver.bias);
+
+	if (fullyBlocked)
+		return 0.0;
 
 	float radius = getShadowFilterRadius(receiver, blockerDepth, minimumRadius);
 	if (radius <= 0.0)

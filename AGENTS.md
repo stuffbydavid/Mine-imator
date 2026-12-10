@@ -47,7 +47,7 @@ General development practices:
     * Local variables in GML code do not use `_`
 
 ## Validation/benchmarking
-If asked for validation of changes, pass in the `--test <.miproject>` flag into Mine-imator to start running a project in headless mode, which should be assumed to be `<build_folder>/dev_project/dev_project.miproject`, where every frame in the timeline is treated as a separate "test". If asked to validate rendering effects, use `<repo_dir>/rendering/test_project/test_project.miproject`. The rendering output and timing data is saved in a timestamped folder under the runs/ subdirectory and should be validated against the files in baselines/ for correctness, if available. Always check that the expected images are available/non-black/non-zero bytes and no runtime errors are printed/logged. Report deviations in image output or unexpected performance drops.
+If asked for validation of changes, pass in the `--test <.miproject>` flag into Mine-imator to start running a project in headless mode, which should be assumed to be `<build_folder>/dev_project/dev_project.miproject`, where every frame in the timeline is treated as a separate "test". If asked to validate rendering effects, use `<repo_dir>/rendering/test_project/test_project.miproject`. The rendering output and timing data is saved in a timestamped folder under the runs/ subdirectory and should be validated against the files in baselines/ for correctness, if available. Always check that the expected images are available/non-black/non-zero bytes and no runtime errors are printed/logged. For performance tests only without PNG output, pass in the `--no_export` flag.
 
 On Windows, if tests succeed in the default DirectX mode, run Mine-imator again with `--gfx OpenGL` added to test OpenGL unless asked otherwise.
 
@@ -80,6 +80,6 @@ For debugging a rendering issue in the pipeline, use `--pass <pass>` to save a h
 
 `depth`, `normal`, and `material` are available in the `all` grid but are not accepted as individual `--pass` values. To debug the generated HLSL/GLSL code from GML shaders, pass in `--saveShaders` to save the converted output into ShaderConverted/ in the build folder.
 
-To test render settings, use `--set "<settings>"` and pass in a comma-separated list of values, such as `"shadows=true,samples=64"`. You are advised to combine settings using spaces to perform multiple tests if needed, rather than multiple runs, for example `"shadows=true,samples=8 samples=16 samples=32"`. Consult RENDER.md for the full list of render and camera settings. For each frame, settings are restored to the defaults in `test_base.mirender`, if available.
+To test render settings, use `--set "<settings>"` and pass in a comma-separated list of values, such as `"shadows=true,samples=64"`. You are advised to combine settings using spaces to perform multiple tests if needed, rather than multiple runs, for example `"shadows=true,samples=8 samples=16 samples=32"`. Consult RENDER.md for the full list of render and camera settings.
 
 Agents must include `--agent <agent-name>` in benchmark invocations, such as `--agent Codex` or `--agent Gemini`, so the run directory identifies its producer.

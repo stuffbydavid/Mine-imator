@@ -160,7 +160,7 @@ function action_build_place_timeline(blockdata = null, target = null, blockpos =
 			}
 
 			// Keep source data for retained cells and blocks with an additional timeline model
-			if (block.timeline && (block.tl_model_double || block.tl_mesh))
+			if (block.timeline && (block.tl_model_double || block.tl_mesh) && type_is_structure(target.type))
 			{
 				var prev, meshstate;
 				prev = null
@@ -210,8 +210,6 @@ function action_build_place_timeline(blockdata = null, target = null, blockpos =
 		tl = tl_new_block(tltype, source, true)
 		with (tl)
 		{
-			tl_set_parent(target)
-			
 			if (block != null)
 			{
 				// Retain the source block state for later build interactions
@@ -263,6 +261,7 @@ function action_build_place_timeline(blockdata = null, target = null, blockpos =
 			
 			tl_update_display_name()
 			tl_value_set_matrix(id, placemat)
+			tl_set_parent(target, -1, true)
 			update_matrix = true
 		}
 

@@ -183,6 +183,7 @@ function enums()
 		EMISSIVE,
 		METALLIC,
 		ROUGHNESS,
+		NORMAL_STRENGTH,
 		SUBSURFACE,
 		SUBSURFACE_RADIUS_RED,
 		SUBSURFACE_RADIUS_GREEN,
@@ -541,7 +542,8 @@ function enums()
 		POS,
 		ROT,
 		SCA,
-		LOCK
+		LOCK,
+		ROT_POINT
 	}
 
 	// Icons
@@ -689,6 +691,7 @@ function enums()
 		FIRE,
 		FIREWORKS,
 		FLAG,
+		FOG,
 		FOLDER,
 		FOLDER_ADD,
 		FOLDER_EDIT,
@@ -824,6 +827,7 @@ function enums()
 		PIN,
 		PIN_SMALL,
 		PIVOT,
+		PLACE,
 		PLANE,
 		PLANE_3D,
 		PLANE_3D_DARK,
@@ -855,6 +859,7 @@ function enums()
 		RESET,
 		RESET_ALL,
 		RESET_SMALL,
+		RESET_ZERO,
 		ROCKETSHIP,
 		ROTATE,
 		ROTATE_180,
@@ -922,9 +927,7 @@ function enums()
 		TORUS_DARK,
 		TRANSFORM,
 		TRANSFORM_SMALL,
-		TRANSFORMATION_GIMBAL,
-		TRANSFORMATION_GLOBAL,
-		TRANSFORMATION_LOCAL,
+		TRANSFORM_SPACE,
 		TROPHY,
 		TUTORIALS,
 		TWITTER,
@@ -1071,6 +1074,7 @@ function enums()
 		COLOR_OFFSET,
 		COLORS_EXT,
 		CONTRAST,
+		CUSTOM_BLEND_MODE,
 		DEFAULT_EMISSIVE,
 		DEFAULT_SUBSURFACE,
 		DEPTH,
@@ -1144,6 +1148,7 @@ function enums()
 		MIX_COLOR,
 		NEAR,
 		NOISE_SIZE,
+		NORMAL_STRENGTH,
 		ONLY_RENDER_GLOW,
 		OUTLINE_SIZE,
 		PCSS_KERNEL,
@@ -1209,6 +1214,7 @@ function enums()
 		TONEMAPPER,
 		TRANSITION,
 		VIBRANCE,
+		VIEW_MATRIX,
 		VIEW_MATRIX_INV,
 		VIEWPORT_SIZE,
 		WATER_MATERIAL_OCTAVES,
@@ -1454,6 +1460,15 @@ function enums()
 		NEGATIVE
 	}
 	
+	// Transform space
+	enum e_transform_space
+	{
+		GIMBAL,
+		LOCAL,
+		GLOBAL,
+		amount
+	}
+
 	// Viewport tools
 	enum e_view_tool
 	{
@@ -1463,6 +1478,7 @@ function enums()
 		SCALE,
 		BEND,
 		TRANSFORM,
+		PLACE,
 		amount
 	}
 	
@@ -1480,6 +1496,7 @@ function enums()
 		ROT_X,
 		ROT_Y,
 		ROT_Z,
+		ROT_FREE,
 		
 		SCA_X,
 		SCA_Y,
@@ -1492,9 +1509,11 @@ function enums()
 		BEND_X,
 		BEND_Y,
 		BEND_Z,
+		BEND_END_POS,
 		
 		ROT_ANGLE_XY,
 		ROT_ANGLE_Z,
+		ROT_ANGLE_FREE,
 		ROT_DISTANCE
 	}
 	
@@ -1782,6 +1801,7 @@ function enums()
 		SECONDARY_VIEW,
 		PARTICLES_SPAWN,
 		PARTICLES_CLEAR,
+		TRANSFORM_SPACE,
 		
 		// Tools
 		WORKBENCH,
@@ -1790,9 +1810,10 @@ function enums()
 		TOOL_SELECT,
 		TOOL_MOVE,
 		TOOL_ROTATE,
-		TOOL_SCALE,
 		TOOL_BEND,
+		TOOL_SCALE,
 		TOOL_TRANSFORM,
+		TOOL_PLACE,
 		SNAP,
 		
 		// Navigation
@@ -1808,7 +1829,7 @@ function enums()
 		CAM_ROLL_RESET,
 		CAM_FAST,
 		CAM_SLOW,
-		CAM_VIEW_TIMELINE,
+		CAM_VIEW_OBJECT,
 		
 		amount
 	}

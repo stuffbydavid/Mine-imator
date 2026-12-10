@@ -21,11 +21,14 @@ function camera_control_pan(cam)
 	}
 	else
 	{
+		if (mx = 0 && my = 0)
+			return 0
+
 		mat = matrix_create(vec3(0, 0, 0), vec3(-cam.value[e_value.ROT_X], 0, cam.value[e_value.ROT_Z] + 180), vec3(1))
 		vert = vec3_mul_matrix(vec3(mx * move, 0, my * move), mat)
 		
 		// Set
-		tl_value_set_start(camera_control_pan, true)
+		tl_value_set_start(camera_control_pan, true, false)
 		tl_value_set(e_value.POS_X, vert[X], true)
 		tl_value_set(e_value.POS_Y, vert[Y], true)
 		tl_value_set(e_value.POS_Z, vert[Z], true)

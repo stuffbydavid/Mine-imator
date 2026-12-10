@@ -1,6 +1,6 @@
 /// @desc Applies lighting to the scene.
 
-function render_high_lighting()
+function render_high_lighting(ssaosurf = null)
 {
 	var resultsurf;
 	
@@ -20,7 +20,7 @@ function render_high_lighting()
 		with (render_shader_obj)
 		{
 			shader_set(shader)
-			shader_high_lighting_apply_set(render_surface_shadows, render_surface[0], render_surface_mask, render_surface_material)
+			shader_high_lighting_apply_set(render_surface_shadows, ssaosurf, render_surface_mask, render_surface_material)
 		}
 		draw_surface_exists(render_surface_diffuse, 0, 0)
 		

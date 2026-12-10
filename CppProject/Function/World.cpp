@@ -17,15 +17,18 @@ namespace CppProject
 		World::saves.clear();
 
 		// List all worlds
-		QDirIterator it(minecraft_java_directory_get() + "/saves", QDir::Dirs | QDir::NoDotAndDotDot);
-		while (it.hasNext())
+		ArrType dirs = minecraft_java_world_directory_get();
+		for (IntType i = 0; i < dirs.Size(); i++)
 		{
-			QDir saveDir = it.next();
-			StringType saveRoot = saveDir.path();
+			QDirIterator it(dirs.Value(i).ToStr(), QDir::Dirs | QDir::NoDotAndDotDot);
+			while (it.hasNext())
+			{
+				StringType saveRoot = QFileInfo(it.next()).canonicalFilePath();
 
-			// Add save to menu if valid
-			if (World::AddSave(saveRoot))
-				menu_add_item(saveRoot, StringType(World::saves[saveRoot].name));
+				// Add save to menu if valid and not already reached through another directory
+				if (!World::saves.contains(saveRoot) && World::AddSave(saveRoot))
+					menu_add_item(saveRoot, StringType(World::saves[saveRoot].name));
+			}
 		}
 	}
 

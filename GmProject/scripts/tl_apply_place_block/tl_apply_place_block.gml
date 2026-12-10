@@ -85,6 +85,8 @@ function tl_apply_place_block(data, hobj, resolved)
 				{
 					var back, pos, rotation, scale;
 					back = (p > 0 || !hobj.sign_front_text)
+					if (app.place_selection)
+						back = (dcos(texts[p].value_default[e_value.ROT_Z] - block.tl_text_front_rotation[Z]) < 0)
 
 					if (back)
 					{
@@ -105,12 +107,44 @@ function tl_apply_place_block(data, hobj, resolved)
 					with (texts[p])
 					{
 						tl_set_parent(textparent)
+
+						// Move existing text and its animation with the changed sign layout
+						if (app.place_selection)
+						{
+							for (var axis = X; axis <= Z; axis++)
+							{
+								var poschange, rotchange, scaleratio;
+								poschange = pos[axis] - value_default[e_value.POS_X + axis]
+								rotchange = rotation[axis] - value_default[e_value.ROT_X + axis]
+								
+								scaleratio = 1
+								if (value_default[e_value.SCA_X + axis] != 0)
+									scaleratio = scale / value_default[e_value.SCA_X + axis]
+
+								value[e_value.POS_X + axis] += poschange
+								value[e_value.ROT_X + axis] += rotchange
+								value[e_value.SCA_X + axis] *= scaleratio
+								
+								for (var k = 0; k < ds_list_size(keyframe_list); k++)
+								{
+									var kf = keyframe_list[|k];
+									kf.value[e_value.POS_X + axis] += poschange
+									kf.value[e_value.ROT_X + axis] += rotchange
+									kf.value[e_value.SCA_X + axis] *= scaleratio
+								}
+							}
+						}
+						else
+						{
+							tl_value_set_vec3(e_value.POS_X, pos)
+							tl_value_set_vec3(e_value.ROT_X, rotation)
+							tl_value_set_vec3(e_value.SCA_X, vec3(scale))
+						}
+
 						tl_value_set_vec3(e_value.POS_X, pos, true)
 						tl_value_set_vec3(e_value.ROT_X, rotation, true)
 						tl_value_set_vec3(e_value.SCA_X, vec3(scale), true)
-						tl_value_copy_vec3(e_value.POS_X, value, value_default)
-						tl_value_copy_vec3(e_value.ROT_X, value, value_default)
-						tl_value_copy_vec3(e_value.SCA_X, value, value_default)
+						
 						update_matrix = true
 					}
 					
@@ -119,7 +153,8 @@ function tl_apply_place_block(data, hobj, resolved)
 			}
 		}
 
-		tl_scenery_apply_block_parts(block, stateid)
+		if (!app.place_selection)
+			tl_scenery_apply_block_parts(block, stateid)
 	}
 
 	// Retain the resolved state for block queries without claiming an existing mesh cell
@@ -141,4 +176,8 @@ function tl_apply_place_block(data, hobj, resolved)
 		temp_update_rot_point()
 
 	tl_update_display_name()
+
+	// Refresh the timeline list before parenting can update matrices
+	with (app)
+		tl_update_list()
 }

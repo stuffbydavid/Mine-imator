@@ -54,8 +54,6 @@ function settings_startup()
 	setting_separate_tool_modes = false
 	setting_show_shortcuts_bar = true
 	setting_work_camera_fov = 45
-	setting_gizmos_face_camera = true
-	setting_fade_gizmos = true
 	setting_camera_lock_mouse = true
 	setting_place_new = true
 	setting_interface_scale_auto = true
@@ -83,8 +81,8 @@ function settings_startup()
 	setting_panel_top_size = panel_top_height
 	setting_panel_left_top_size = panel_width
 	setting_panel_right_top_size = panel_width
-	setting_bench_width = bench_initial_width
-	setting_bench_height = bench_initial_height
+	setting_bench_width = bench_default_width
+	setting_bench_height = bench_default_height
 	
 	setting_properties_location = "right"
 	setting_renderer_settings_location = "right_secondary"
@@ -121,8 +119,8 @@ function settings_startup()
 	setting_view_second_particles = true
 	setting_view_second_transparent_background = false
 	setting_view_second_location = "right_bottom"
-	setting_view_second_width = 440
-	setting_view_second_height = 280
+	setting_view_second_width = view_second_default_width
+	setting_view_second_height = view_second_default_height
 	
 	setting_overlay_view_controls = true
 	setting_overlay_view_shapes = true
@@ -171,9 +169,15 @@ function settings_startup()
 	setting_tool_select = false
 	setting_tool_move = true
 	setting_tool_rotate = true
-	setting_tool_scale = false
 	setting_tool_bend = true
+	setting_tool_scale = false
 	setting_tool_transform = false
+	
+	view_tool_move = setting_tool_move
+	view_tool_rotate = setting_tool_rotate
+	view_tool_bend = setting_tool_bend
+
+	transform_space = e_transform_space.LOCAL
 	
 	setting_main_window_rect = null
 	setting_main_window_maximized = true

@@ -1,7 +1,18 @@
 function tl_get_place_parent_action(target)
 {
+	if (app.place_build && target.type = e_tl_type.MODEL_PART &&
+		(target.model_part_name = "left_arm" || target.model_part_name = "right_arm"))
+		return null
+
+	var action = tl_get_parent_action(target);
+	if (is_array(action) && (array_length(action) > e_parent_action.SCA || action[e_parent_action.TARGET] = app))
+		return action
+
+	if (!app.place_build && !app.place_snap)
+		return [ app ]
+
 	if (!type_is_block(type))
-		return tl_get_parent_action(target)
+		return action
 
 	var block = target;
 	if (block.type = e_tl_type.MODEL_PART && block.part_of != null && type_is_block(block.part_of.type))
@@ -12,7 +23,7 @@ function tl_get_place_parent_action(target)
 		if (app.place_build)
 			return null
 
-		return tl_get_parent_action(target)
+		return action
 	}
 
 	// A directly hit structure is itself a valid parent

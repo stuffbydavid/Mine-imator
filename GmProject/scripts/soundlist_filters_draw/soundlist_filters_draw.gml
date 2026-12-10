@@ -15,6 +15,7 @@ function soundlist_filters_draw()
 	
 	scroll = settings_menu_scroll.needed ? -settings_menu_scroll.value : 0
 	slist.filter_scroll = settings_menu_scroll.value
+	
 	content_capwid = 0
 
 	clip_begin(content_x, content_y, settings_menu_w, settings_menu_h)
@@ -22,13 +23,19 @@ function soundlist_filters_draw()
 	draw_set_font(font_label)
 	for (var i = 0; i < ds_list_size(list); i++)
 	{
-		var filter, active;
+		var filter, active, label;
 		filter = list[|i]
-		content_capwid = max(content_capwid, string_width(text_get(prefix + filter)))
+		
+		if (text_exists(prefix + filter))
+			label = text_get(prefix + filter)
+		else
+			label = minecraft_parse_asset_key(filter)[1]
+
+		content_capwid = max(content_capwid, string_width(label))
 		active = ds_list_find_index(slist.filter_list, i) >= 0
 
 		tab_control_checkbox()
-		if (draw_checkbox(prefix + filter, dx, dy + floor(scroll), active, null))
+		if (draw_checkbox(prefix + filter, dx, dy + floor(scroll), active, null, "", label))
 		{
 			var scrollvalue = slist.scroll.value;
 			if (active)

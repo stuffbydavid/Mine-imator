@@ -118,7 +118,7 @@ namespace CppProject
 
 		QMainWindow::setGeometry(QStyle::alignedRect(Qt::LeftToRight, Qt::AlignCenter, newSize, qApp->primaryScreen()->geometry()));
 		
-		QTimer::singleShot(100, [&]()
+		QTimer::singleShot(0, this, [&]()
 		{
 			QMainWindow::showNormal();
 			QMainWindow::activateWindow();

@@ -5,9 +5,9 @@ function macros()
 	// Versions
 	#macro mineimator_version			"2.1"				// Base Mine-imator version
 	#macro mineimator_version_sub		""					// Mod name and version (e.g. "Community Build 1.0.0")
-	#macro mineimator_version_extra		"WIP"				// Additional suffix (e.g. "Alpha 1" or "Pre-Release 2")
-	#macro mineimator_version_date		"2026.11.XX"
-	#macro minecraft_assets_version		"26.4-pre-2"
+	#macro mineimator_version_extra		"Pre-release 1"		// Additional suffix (e.g. "Alpha 1" or "Pre-release 2")
+	#macro mineimator_version_date		"2026.12.12"
+	#macro minecraft_assets_version		"26.4"
 	
 	// File formats
 	#macro project_format				e_project.FORMAT_210
@@ -37,6 +37,7 @@ function macros()
 	#macro temp_image						file_directory_get() + "tmp.png"
 	#macro download_image_file				file_directory_get() + "download.png"
 	#macro unzip_directory					file_directory_get() + "unzip/"
+	#macro packcache_directory				file_directory_get() + "packcache/"
 	#macro render_default					"performance"
 	#macro render_default_file				render_directory + render_default + ".mirender"
 	#macro render_presets					[ "performance.mirender", "balanced.mirender", "extreme.mirender" ]
@@ -153,15 +154,17 @@ function macros()
 	#macro transform_snap				0.0001
 	#macro dragger_width				112
 	#macro label_height					9
-	#macro load_assets_width			780
-	#macro load_assets_height			450
+	#macro load_assets_width			400
+	#macro load_assets_height			52
 	#macro panel_width					360
 	#macro panel_bottom_height			300
 	#macro panel_top_height				205
+	#macro view_second_default_width	590
+	#macro view_second_default_height	320
 	#macro bench_min_width				530
 	#macro bench_max_width				800
-	#macro bench_initial_width			604
-	#macro bench_initial_height			345
+	#macro bench_default_width			604
+	#macro bench_default_height			345
 	#macro bench_header_height			144
 	#macro bench_footer_height			56
 	#macro list_header_height			32
@@ -180,6 +183,7 @@ function macros()
 	#macro texture_page_ui				0
 	#macro texture_page_res				1
 	#macro texture_page_res_threshold	512
+	#macro pack_copy_threshold			50 * 1024 * 1024 // 50MB
 	#macro no_limit						100000000
 	#macro pitch_limit					89.9
 	#macro normal_buffer_scale			8
@@ -209,8 +213,6 @@ function macros()
 	#macro scenery_timeline_enabled_max		10
 	#macro scenery_timeline_warning			50
 	#macro block_build_lists				[ "building", "colored", "natural", "functional", "redstone" ]
-	#macro sound_filters					[ "ambient", "block", "damage", "dig", "enchant", "entity", "event", "fire", "fireworks", "item", "liquid", "minecart", "mob", "note", "portal", "random", "step", "tile", "ui", "other" ]
-	#macro music_filters					[ "game", "menu", "records", "other" ]
 	#macro default_sound					"Step / Grass 1"
 	#macro default_music					"Records / Cat"
 	#macro particle_folders					[ "Effects", "Weather" ]

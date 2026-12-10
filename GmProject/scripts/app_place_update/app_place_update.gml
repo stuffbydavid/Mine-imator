@@ -30,6 +30,9 @@ function app_place_update()
 	
 	if (place_view_pos = null)
 		return 0
+
+	// Modifiers allow free placement
+	place_snap = (place_build || !(keyboard_check(vk_control) || keyboard_check(vk_shift)))
 	
 	// Update placed object or wireframe using the adjusted placement hit
 	var oldpos, oldrot, oldtlroot, oldboxmat, oldboxrender;
@@ -41,9 +44,12 @@ function app_place_update()
 
 	place_target_tl = null
 	place_target_tl_root = null
+	place_block_pos = null
+	
 	place_pos = place_view_pos
 	place_rot = vec3(0)
-	place_block_pos = null
+	if (place_selection)
+		place_rot = point3D_copy(place_hobj.place_rot)
 	
 	build_box_render = null
 		
@@ -60,7 +66,8 @@ function app_place_update()
 				place_target_tl_root = place_target_tl.part_of
 					
 			// Snap placement to the target's block grid
-			app_place_update_scenery()
+			if (place_snap)
+				app_place_update_scenery()
 
 			// Build placement
 			if (place_build)
@@ -93,7 +100,7 @@ function app_place_update()
 		}
 			
 		// Ground placement
-		else
+		else if (place_snap)
 		{
 			var rotpoint = point3D(block_half_size, block_half_size, 0);
 			if (place_build)
@@ -118,10 +125,11 @@ function app_place_update()
 		}
 	}
 		
-	var newparent, newparentindex, parentchanged, blockchanged;
+	var newparent, newparentindex, parentchanged, blockchanged, reparent;
 	newparent = null
 	newparentindex = -1
 	blockchanged = false
+	reparent = false
 			
 	// Placement mode
 	if (!place_build)
@@ -141,8 +149,60 @@ function app_place_update()
 		if (is_array(action) && array_length(action) > e_parent_action.TARGET)
 			newparent = action[e_parent_action.TARGET]
 
+		reparent = (place_tl.type = e_tl_type.ITEM || type_is_block(place_tl.type) ||
+			(is_array(action) && array_length(action) > e_parent_action.SCA))
+
+		if (!place_snap && newparent = null && reparent)
+			newparent = app
+
+		// Remove the frame's pivot before resolving the next placement state
+		var framed;
+		with (place_tl)
+			framed = tl_get_framed()
+		if (framed && (!is_array(action) || array_length(action) <= e_parent_action.ROT_POINT))
+		{
+			var save = null;
+			if (place_selection)
+				save = place_hobj.place_old_tl[0]
+			
+			with (place_tl)
+			{
+				if ((type = e_tl_type.BLOCK || type = e_tl_type.SPECIAL_BLOCK) &&
+					app.place_block_source != null && app.place_block_data != null)
+				{
+					tl_apply_place_block(app.place_block_source, app.place_hobj, false)
+					app.place_block_data = null
+				}
+
+				if (save != null)
+				{
+					rot_point_custom = save.rot_point_custom
+					rot_point = point3D_copy(save.rot_point)
+				}
+				else
+				{
+					rot_point_custom = false
+
+					if (has_temp)
+						rot_point = point3D_copy(temp.rot_point)
+					else
+						temp_update_rot_point()
+				}
+
+				tl_update_rot_point()
+			}
+		}
+
 		if (place_block)
 			blockchanged = app_place_update_block(newparent)
+
+		if (place_selection)
+		{
+			if (!reparent)
+				newparent = place_tl_parent
+			else if (newparent = null)
+				newparent = (place_target_tl != null ? place_target_tl : app)
+		}
 			
 		place_target_tl_root = (newparent != app ? newparent : null)
 			
@@ -195,7 +255,9 @@ function app_place_update()
 	}
 
 	// Update timeline and parent to compatible objects
-	action_tl_lock_tree(place_tl, false, null)
+	if (!place_selection)
+		action_tl_lock_tree(place_tl, false, null)
+	
 	tl_value_set_matrix(place_tl, matrix_create(place_pos, place_rot, place_sca), place_spawn)
 	place_tl.update_matrix = true
 		
@@ -211,21 +273,33 @@ function app_place_update()
 	if (!parentchanged && newparentindex < 0)
 		newparentindex = ds_list_find_index(newparent.tree_list, place_tl)
 		
-	with (place_tl)
-		tl_set_parent(newparent, newparentindex, true)
+	if (!place_selection || reparent || parentchanged)
+		with (place_tl)
+			tl_set_parent(newparent, newparentindex, true, null, !app.place_selection || reparent)
 
-	if (parentchanged || blockchanged)
+	// Timelines with keyframes need their world transform converted after changing parents
+	if (place_selection && parentchanged && ds_list_size(place_tl.keyframe_list) > 0 &&
+		(!is_array(action) || array_length(action) <= e_parent_action.SCA))
+		tl_value_set_matrix(place_tl, matrix_create(place_pos, place_rot, place_sca), false)
+
+	if (parentchanged)
 		tl_update_list()
+	
 	tl_update_matrix()
 		
-	// Update history defaults
-	with (place_hobj)
+	// Update the remaining roots or the workbench creation defaults
+	if (place_selection)
+		app_place_update_selection()
+	else
 	{
-		tl_value_copy_vec3(e_value.POS_X, value_default, app.place_tl.value_default)
-		tl_value_copy_vec3(e_value.ROT_X, value_default, app.place_tl.value_default)
-		tl_value_copy_vec3(e_value.SCA_X, value_default, app.place_tl.value_default)
+		with (place_hobj)
+		{
+			tl_value_copy_vec3(e_value.POS_X, value_default, app.place_tl.value_default)
+			tl_value_copy_vec3(e_value.ROT_X, value_default, app.place_tl.value_default)
+			tl_value_copy_vec3(e_value.SCA_X, value_default, app.place_tl.value_default)
+		}
 	}
-
+	
 	place_view_pos = null
 	
 	// Force re-render in Realistic mode

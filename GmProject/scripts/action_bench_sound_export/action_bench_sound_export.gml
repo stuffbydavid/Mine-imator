@@ -1,6 +1,6 @@
 function action_bench_sound_export()
 {
-	var slist, selected, source, filename;
+	var slist, selected, src, filename;
 	slist = bench_settings.sound_list_current
 	selected = slist.selected
 	if (selected = null)
@@ -23,7 +23,7 @@ function action_bench_sound_export()
 	// Export Minecraft sound
 	if (is_string(selected))
 	{
-		source = minecraft_java_directory_get() + "/assets/objects/" + string_copy(selected, 1, 2) + "/" + selected
+		src = minecraft_game_asset_file_get(selected)
 		
 		var split = string_split_escaped(filename, " / ");
 		filename = filename_get_valid(split[array_length(split) - 1]) + ".ogg"
@@ -32,13 +32,13 @@ function action_bench_sound_export()
 	// Export resource
 	else if (instance_exists(selected) && selected.type = e_res_type.SOUND)
 	{
-		source = project_folder + "/" + selected.filename
+		src = project_folder + "/" + selected.filename
 		filename = selected.filename
 	}
 	else
 		return 0
 
-	if (!file_exists_lib(source))
+	if (!file_exists_lib(src))
 		return 0
 
 	var ext, fn;
@@ -47,5 +47,5 @@ function action_bench_sound_export()
 	if (fn = "")
 		return 0
 
-	file_copy_lib(source, filename_new_ext(fn, ext))
+	file_copy_lib(src, filename_new_ext(fn, ext))
 }

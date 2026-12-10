@@ -199,8 +199,6 @@ function settings_load()
 			setting_build_tool_grid_view = value_get_real(interfacemap[?"build_tool_grid_view"], true)
 
 			setting_work_camera_fov = value_get_real(interfacemap[?"work_camera_fov"], setting_work_camera_fov)
-			setting_gizmos_face_camera = value_get_real(interfacemap[?"gizmos_face_camera"], setting_gizmos_face_camera)
-			setting_fade_gizmos = value_get_real(interfacemap[?"fade_gizmos"], setting_fade_gizmos)
 			setting_camera_lock_mouse = value_get_real(interfacemap[?"camera_lock_mouse"], setting_camera_lock_mouse)
 			window_mouse_set_permission(setting_camera_lock_mouse)
 			setting_place_new = value_get_real(interfacemap[?"place_new"], setting_place_new)
@@ -226,7 +224,7 @@ function settings_load()
 			setting_panel_left_top_size = value_get_real(interfacemap[?"panel_left_top_size"], setting_panel_left_top_size)
 			setting_panel_right_top_size = value_get_real(interfacemap[?"panel_right_top_size"], setting_panel_right_top_size)
 			setting_bench_width = clamp(value_get_real(interfacemap[?"bench_width"], setting_bench_width), bench_min_width, bench_max_width)
-			setting_bench_height = max(bench_initial_height, value_get_real(interfacemap[?"bench_height"], setting_bench_height))
+			setting_bench_height = max(bench_default_height, value_get_real(interfacemap[?"bench_height"], setting_bench_height))
 			
 			setting_properties_location = value_get_string(interfacemap[?"properties_location"], setting_properties_location)
 			setting_renderer_settings_location = value_get_string(interfacemap[?"renderer_settings_location"], setting_renderer_settings_location)
@@ -323,8 +321,8 @@ function settings_load()
 				keybinds[e_keybind.TOOL_BEND].keybind = keybind_new("B", false, true)
 
 			if (is_undefined(controlsmap[?"tool/build_first_person"]) && array_equals(keybinds[e_keybind.SNAP].keybind, keybind_new("F")))
-				keybinds[e_keybind.SNAP].keybind = keybind_new("Q")
-			
+				keybinds[e_keybind.SNAP].keybind = keybind_new("S", false, true)
+
 			setting_move_speed = value_get_real(controlsmap[?"move_speed"], setting_move_speed)
 			setting_look_sensitivity = value_get_real(controlsmap[?"look_sensitivity"], setting_look_sensitivity)
 			setting_fast_modifier = value_get_real(controlsmap[?"fast_modifier"], setting_fast_modifier)

@@ -161,7 +161,8 @@
 		"group/": {
 			"copy": "Copy all values",
 			"paste": "Paste all values",
-			"reset": "Reset all values",
+			"reset": "Reset all values to defaults",
+			"reset_zero": "Reset all values to zero",
 			"copy_global_position": "Copy global position"
 		},
 		"tl/": {
@@ -217,8 +218,8 @@
 		"scale_combine": "Combine scale",
 		"bend_sliders": "Display as sliders",
 		"bend_wheels": "Display as wheels",
-		"clear_keybind": "Clear keybind",
 		"restore_keybind": "Restore keybind",
+		"clear_keybind": "Clear keybind",
 		"path_set_length": "Set path length",
 		"set_color": "Set color...",
 		"mix_color": "Mix in color..."
@@ -233,7 +234,7 @@
 			"select_part": "Select model part",
 			"select_add": "Select object (Add)",
 			"select_part_add": "Select model part (Add)",
-			"view_object": "View object",
+			"place_object": "Place object",
 			"orbit": "Orbit view",
 			"pan": "Pan view",
 			"zoom": "Zoom",
@@ -303,9 +304,18 @@
 		"upgrade": "Upgrade",
 		"tutorials": "Tutorials",
 		"recent_projects": "Recent projects",
-		"loading_assets": "Preparing %1 assets... %2%",
+		"loading_assets": "Preparing %1 assets",
 		"splash_author": "Art by %1",
 		"sort_by": "Sort by"
+	},
+	"load_assets/": {
+		"unzip": "Extracting resources...",
+		"biomes": "Loading biomes...",
+		"textures": "Loading textures...",
+		"misc": "Loading misc. assets...",
+		"models": "Loading models...",
+		"blocks": "Loading blocks...",
+		"done": "Done"
 	},
 	"welcome/": {
 		"caption": "Welcome to Mine-imator!",
@@ -620,7 +630,6 @@
 		"path_point": "Path point"
 	},
 	"sound_filter/": {
-		"other": "Other",
 		"ambient": "Ambient",
 		"block": "Block",
 		"damage": "Damage",
@@ -645,8 +654,7 @@
 	"music_filter/": {
 		"game": "Game",
 		"menu": "Menu",
-		"records": "Records",
-		"other": "Other"
+		"records": "Records"
 	},
 	"bench/": {
 		"project/": {
@@ -780,7 +788,6 @@
 		"video_size_custom_width": "W",
 		"video_size_custom_height": "H",
 		"video_size_custom_keep_aspect_ratio": "Keep aspect ratio",
-		"video_size_custom_error": "MP4 and MOV formats don't support odd-numbered video sizes.",
 		"format": "Format",
 		"format/": {
 			"mp4": "MP4",
@@ -972,9 +979,11 @@
 			"select_tip": "Select tool",
 			"move_tip": "Move tool",
 			"rotate_tip": "Rotate tool",
-			"scale_tip": "Scale tool",
 			"bend_tip": "Bend tool",
+			"scale_tip": "Scale tool",
 			"transform_tip": "Transform tool",
+			"place_object_tip": "Place object",
+			"view_object_tip": "View object",
 			"first_person_tip": "First-person mode",
 			"block_timeline_tip": "Create block timeline"
 		},
@@ -1016,6 +1025,14 @@
 			"active": "Active camera (%1)",
 			"selected": "Selected camera (%1)"
 		},
+		"set_camera": "Set view camera",
+		"set_transform_space": "Set transform space for view controls",
+		"transform_space": "Transform space",
+		"transform_space/": {
+			"gimbal": "Gimbal",
+			"local": "Local",
+			"global": "Global"
+		},
 		"grid/": {
 			"columns": "Columns",
 			"rows": "Rows"
@@ -1035,13 +1052,17 @@
 			"enable": "Enable snapping",
 			"disable": "Disable snapping"
 		},
+		"render_settings": "Render settings",
 		"close": "Close view",
+		"move": "Move view",
 		"pop_out": "Open in new window",
 		"pop_in": "Close view window",
 		"second_enable": "Enable secondary viewport",
 		"second_disable": "Disable secondary viewport",
 		"particles_enable": "Enable particles",
 		"particles_disable": "Disable particles",
+		"fog_enable": "Enable fog",
+		"fog_disable": "Disable fog",
 		"effects_enable": "Enable camera effects",
 		"effects_disable": "Disable camera effects",
 		"grid_enable": "Enable grid overlay",
@@ -4862,6 +4883,7 @@
 		"create_template": "Create template",
 		"name": "Name",
 		"animated": "Animated",
+		"animated_tip": "When enabled, changes will create or modify keyframes.",
 		"type": "Type",
 		"effect": "Effect",
 		"rot_point/": {
@@ -5263,6 +5285,7 @@
 		},
 		"material": "MATERIAL",
 		"opacity": "Opacity",
+		"opacity_tip": "Controls how see-through the object is, being completely invisible at 0%.",
 		"blend_color": "Blend color",
 		"rgb_add": "Add (RGB)",
 		"rgb_sub": "Subtract (RGB)",
@@ -5274,8 +5297,10 @@
 		"glow_color": "Glow color",
 		"mix_percent": "Mix percent",
 		"emissive": "Emissive",
+		"emissive_tip": "Brightens the object independently of scene lighting.",
 		"metallic": "Metallic",
 		"roughness": "Roughness",
+		"normal_strength": "Normal strength",
 		"color": "Color properties",
 		"surface": "Surface properties",
 		"subsurface": "Subsurface properties",
@@ -5426,9 +5451,7 @@
 		"quick_mode_aa": "Quick mode anti-aliasing",
 		"z_is_up": "Z is up",
 		"separate_tool_modes": "Separate tool modes",
-		"separate_tool_modes_tip": "Switch between separate viewport tools, instead of toggling tools together.",
-		"gizmos_face_camera": "View controls always face camera",
-		"fade_gizmos": "Fade view controls",
+		"separate_tool_modes_tip": "Switch between separate viewport tools, instead of grouping Move, Rotate and Bend tools together.",
 		"camera_lock_mouse": "Camera locks mouse",
 		"camera_lock_mouse_tip": "Rotating or moving any camera will lock the mouse cursor in place.",
 		"place_new": "Place new objects with cursor",
@@ -5480,12 +5503,14 @@
 				"select": "Select tool",
 				"move": "Move tool",
 				"rotate": "Rotate tool",
-				"scale": "Scale tool",
 				"bend": "Bend tool",
-				"transform": "Multi-transform tool"
+				"scale": "Scale tool",
+				"transform": "Multi-transform tool",
+				"place": "Place object"
 			},
 			"snap": "Toggle snapping",
 			"render_mode": "Render mode",
+			"transform_space": "Transform space",
 			"secondary_view": "Secondary view",
 			"particles_spawn": "Spawn particles",
 			"particles_clear": "Clear particles",
@@ -5509,7 +5534,7 @@
 				"roll_reset": "Reset roll",
 				"fast": "Faster",
 				"slow": "Slower",
-				"view_timeline": "View timeline"
+				"view_object": "View object"
 			}
 		},
 		"move_speed": "Move speed",

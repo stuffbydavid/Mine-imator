@@ -55,7 +55,7 @@ namespace CppProject
 
 	IntType audio_play_sound(IntType index, IntType priority, BoolType loop)
 	{
-		if (App->audioSupported)
+		if (App->audio.supported)
 			if (Sound* sound = FindSound(index))
 				return (new SoundInstance(sound, loop))->id;
 		

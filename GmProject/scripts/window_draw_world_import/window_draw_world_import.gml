@@ -94,7 +94,15 @@ function window_draw_world_import()
 	
 	if (draw_button_icon("world_import/browse", dx, dy, dw, dw, false, icons.FOLDER, null, false, "world_import/browse_tip"))
 	{
-		var leveldat = file_dialog_open(text_get("world_import/browse_worlds") + " (level.dat)|level.dat;", "", minecraft_java_directory_get() + "/saves", text_get("world_import/browse_caption"));
+		var dirs, dir, leveldat;
+		dirs = minecraft_java_world_directory_get()
+		dir = minecraft_java_directory_get() + "/saves"
+		if (world_import_world_root != "")
+			dir = world_import_world_root
+		else if (array_length(dirs) > 0)
+			dir = dirs[0]
+
+		leveldat = file_dialog_open(text_get("world_import/browse_worlds") + " (level.dat)|level.dat;", "", dir, text_get("world_import/browse_caption"))
 		if (file_exists_lib(leveldat))
 			world_import_select_world(filename_dir(leveldat))
 	}

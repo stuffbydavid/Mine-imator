@@ -1,4 +1,7 @@
-function shader_high_ssao_set()
+/// @arg width
+/// @arg height
+
+function shader_high_ssao_set(wid, hei)
 {
 	texture_set_stage(sampler_handle[e_sampler.DEPTH_BUFFER], surface_get_texture(render_surface_depth))
 	texture_set_stage(sampler_handle[e_sampler.NORMAL_BUFFER], surface_get_texture(render_surface_normal))
@@ -14,7 +17,7 @@ function shader_high_ssao_set()
 	render_set_uniform(e_uniform.FAR, depth_far)
 	render_set_uniform(e_uniform.PROJ_MATRIX, proj_matrix)
 	render_set_uniform(e_uniform.PROJ_MATRIX_INV, matrix_inverse_ext(proj_matrix))
-	render_set_uniform_vec2(e_uniform.SCREEN_SIZE, render_width, render_height)
+	render_set_uniform_vec2(e_uniform.SCREEN_SIZE, wid, hei)
 	render_set_uniform(e_uniform.NOISE_SIZE, render_sample_noise_size)
 	
 	render_set_uniform(e_uniform.KERNEL, render_ssao_kernel)

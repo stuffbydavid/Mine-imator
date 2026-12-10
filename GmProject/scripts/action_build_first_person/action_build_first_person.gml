@@ -10,6 +10,8 @@ function action_build_first_person(enabled, exitbuild = false)
 	
 	if (enabled)
 	{
+		action_tl_play_break()
+
 		build_first_person_exit = exitbuild
 		build_first_person_lock = false
 		build_first_person_move_speed_scroll = setting_move_speed_scroll

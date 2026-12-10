@@ -271,23 +271,17 @@ function app_update_animate()
 	{
 		with (obj_resource)
 			res_update_colors()
+		
 		properties.library.preview.update = true
 		env_biome_prev = env_biome
 	}
 	
-	// Update sun direction
+	// Update sun lighting
 	env_sky_update_sun()
 	
 	// Colors
-	env_night_alpha = env_sky_night_alpha()
-	env_sunset_alpha = env_sky_rise_set_alpha(false)
-	env_sunrise_alpha = env_sky_rise_set_alpha(true)
-	
-	var twilightcolor = merge_color(env_sunlight_color, env_twilight ? c_red : c_white, max(env_sunrise_alpha, env_sunset_alpha) * 0.75);
-	env_sunlight_color_final = merge_color(twilightcolor, c_black, env_night_alpha)
 	env_ambient_color_final = merge_color(env_ambient_color, env_night_color, env_night_alpha)
 	env_fog_color_final = env_fog_color
-	
 	env_sky_color_final = merge_color(env_sky_color, env_night_sky_color, env_sky_night_alpha())
 	
 	// Benchmark

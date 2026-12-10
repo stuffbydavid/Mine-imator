@@ -6,6 +6,7 @@ void main() {}
 
 uniform sampler2D uTextureNormal; // static
 uniform int uHasNormalMap;
+uniform float uNormalStrength;
 uniform float uWaterMaterialTime; // static
 uniform float uWaterMaterialStrength; // static
 uniform float uWaterMaterialScale; // static
@@ -58,7 +59,9 @@ vec3 getMappedNormal(vec2 uv, mat3 tbn)
 	n.xy = sign(n.xy) * max(abs(n.xy) - 1.0 / 255.0, 0.0) * (255.0 / 254.0); // 127/128 rg fix, 8bit tex can't represent perfect 0
 	n.z = sqrt(max(0.0, 1.0 - dot(n.xy, n.xy))); // Get Z
 	n.y *= -1.0; // Convert Y- to Y+
-	return normalize(tbn * n.xyz);
+	
+	vec3 smoothNormal = normalize(mix(vec3(0.0, 0.0, 1.0), n.xyz, uNormalStrength));
+	return normalize(tbn * smoothNormal);
 }
 
 vec3 getMaterialNormal(vec2 uv, vec3 position, mat3 tbn)
@@ -72,19 +75,6 @@ vec3 getMaterialNormal(vec2 uv, vec3 position, mat3 tbn)
 	}
 
 	return getMappedNormal(uv, tbn);
-}
-
-vec3 transformMaterialNormal(vec3 normal, mat3 sourceTbn, mat3 targetTbn)
-{
-	vec3 sourceTangent = sourceTbn * vec3(1.0, 0.0, 0.0);
-	vec3 sourceBitangent = sourceTbn * vec3(0.0, 1.0, 0.0);
-	vec3 sourceNormal = sourceTbn * vec3(0.0, 0.0, 1.0);
-	vec3 normalTangent = vec3(
-		dot(normal, sourceTangent),
-		dot(normal, sourceBitangent),
-		dot(normal, sourceNormal)
-	);
-	return normalize(targetTbn * normalTangent);
 }
 
 #pragma shady: macro_end
@@ -220,19 +210,23 @@ float hash(vec2 c)
 
 void handleAlphaDiscard(vec3 pos, inout vec4 col)
 {
-	if (col.a > .99)
-		col.a = 1.0;
-	
-	if (col.a < 0.001)
-		discard;
-	
-	if (uAlphaHash > 0)
-	{
-		if (col.a < hash(vec2(hash(pos.xy + (uSampleIndex / 255.0)), pos.z + (uSampleIndex / 255.0))))
-			discard;
-		else
+	#ifndef CPP_OPAQUE
+		if (col.a > .99)
 			col.a = 1.0;
-	}
+		
+		if (col.a < 0.001)
+			discard;
+		
+		if (uAlphaHash > 0)
+		{
+			if (col.a < hash(vec2(hash(pos.xy + (uSampleIndex / 255.0)), pos.z + (uSampleIndex / 255.0))))
+				discard;
+			else
+				col.a = 1.0;
+		}
+	#else
+		col.a = 1.0;
+	#endif
 }
 
 #pragma shady: macro_end

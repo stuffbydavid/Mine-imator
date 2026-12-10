@@ -363,8 +363,8 @@ function list_init_context_menu(name)
 		// Keybind
 		case "keybind":
 		{
-			list_item_add(text_get("context_menu/clear_keybind"), context_menu_value, "", null, icons.DELETE, null, keybind_clear)
 			list_item_add(text_get("context_menu/restore_keybind"), context_menu_value, "", null, icons.RESET, null, keybind_restore)
+			list_item_add(text_get("context_menu/clear_keybind"), context_menu_value, "", null, icons.DELETE, null, keybind_clear)
 			break
 		}
 	}

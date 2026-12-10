@@ -22,8 +22,14 @@ function draw_circle_ext(xx, yy, rad, outline, detail, color, alpha)
 		draw_vertex(xx, yy)
 	}
 	
-	for (var s = 0; s <= pi * 2; s += (pi * 2) / detail)
-		draw_vertex(xx + cos(s) * rad, yy + sin(s) * rad)
+	for (var i = 0; i < detail; i++)
+	{
+		var angle = i * pi * 2 / detail;
+		draw_vertex(xx + cos(angle) * rad, yy + sin(angle) * rad)
+	}
+
+	// Close the circle at the exact starting vertex
+	draw_vertex(xx + rad, yy)
 	
 	draw_primitive_end()
 	

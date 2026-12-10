@@ -67,9 +67,10 @@ function tab_settings_controls()
 		draw_keybind(e_keybind.TOOL_SELECT, dx, dy)
 		draw_keybind(e_keybind.TOOL_MOVE, dx, dy)
 		draw_keybind(e_keybind.TOOL_ROTATE, dx, dy)
-		draw_keybind(e_keybind.TOOL_SCALE, dx, dy)
 		draw_keybind(e_keybind.TOOL_BEND, dx, dy)
+		draw_keybind(e_keybind.TOOL_SCALE, dx, dy)
 		draw_keybind(e_keybind.TOOL_TRANSFORM, dx, dy)
+		draw_keybind(e_keybind.TOOL_PLACE, dx, dy)
 		draw_keybind(e_keybind.SNAP, dx, dy)
 		dy += 8
 		
@@ -89,6 +90,7 @@ function tab_settings_controls()
 		draw_keybind(e_keybind.SECONDARY_VIEW, dx, dy)
 		draw_keybind(e_keybind.PARTICLES_SPAWN, dx, dy)
 		draw_keybind(e_keybind.PARTICLES_CLEAR, dx, dy)
+		draw_keybind(e_keybind.TRANSFORM_SPACE, dx, dy)
 		dy += 8
 		
 		tab_collapse_end()
@@ -136,7 +138,7 @@ function tab_settings_controls()
 		draw_keybind(e_keybind.CAM_ROLL_RESET, dx, dy)
 		draw_keybind(e_keybind.CAM_FAST, dx, dy)
 		draw_keybind(e_keybind.CAM_SLOW, dx, dy)
-		draw_keybind(e_keybind.CAM_VIEW_TIMELINE, dx, dy)
+		draw_keybind(e_keybind.CAM_VIEW_OBJECT, dx, dy)
 		dy += 8
 		
 		tab_collapse_end()

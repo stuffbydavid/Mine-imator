@@ -48,7 +48,7 @@ function tab_timeline_header(headerx, headery, headerw, headerh, listw)
 	context_menu_area(headerx, headery, timex, headerh, "toolbar/view/timeline/playback", null, null, null, null)
 	
 	var buttonsxstart, buttonsx, buttonsy;
-	buttonsx = listw + 4
+	buttonsx = headerx + listw + 4
 	buttonsy = headery + 4
 	
 	// Run/Walk cycles

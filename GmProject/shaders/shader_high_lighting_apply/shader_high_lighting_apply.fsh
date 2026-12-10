@@ -16,6 +16,7 @@ uniform int uReflectionsEnabled;
 uniform vec4 uFallbackColor;
 uniform vec4 uFogColor;
 uniform int uFallbackOnly;
+uniform int uCustomBlendMode;
 
 uniform float uGamma;
 uniform float uBackgroundBrightness;
@@ -52,10 +53,17 @@ void main()
 	if (uFallbackOnly == 0)
 	{
 		float unlitCoverage = coverage - litCoverage;
-		vec3 unlitColor = max(baseColor.rgb * coverage - litColor.rgb, vec3(0.0));
-		unlitColor = unlitCoverage > 0.0001 ? unlitColor / unlitCoverage : vec3(0.0);
+		vec3 unlitColor = baseColor.rgb;
+
+		// Use diffuse RGB when the scene contains blend modes the mask does not record
+		if (uCustomBlendMode == 0)
+		{
+			unlitColor = max(baseColor.rgb * coverage - litColor.rgb, vec3(0.0));
+			unlitColor = unlitCoverage > 0.0001 ? unlitColor / unlitCoverage : vec3(0.0);
+			baseColor.rgb = litCoverage > 0.0001 ? litColor.rgb / litCoverage : vec3(0.0);
+		}
+
 		unlitColor = pow(unlitColor, vec3(uGamma)) * uBackgroundBrightness * unlitCoverage;
-		baseColor.rgb = litCoverage > 0.0001 ? litColor.rgb / litCoverage : vec3(0.0);
 		
 		// Apply gamma to base
 		baseColor.rgb = pow(baseColor.rgb, vec3(uGamma));

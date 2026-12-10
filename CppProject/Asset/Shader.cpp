@@ -4,6 +4,7 @@
 #include "AppHandler.hpp"
 #include "AppWindow.hpp"
 #include "Render/GLWidget.hpp"
+#include "Render/GpuProfiler.hpp"
 #include "Render/GraphicsApiHandler.hpp"
 #include "Render/Texture.hpp"
 #include "Render/TexturePage.hpp"
@@ -239,7 +240,11 @@ namespace CppProject
 		// Depth output only
 		depthOnly = fsCode.contains("#define CPP_DEPTH_ONLY");
 		if (depthOnly)
-			fsCode.remove(GetRegex("#ifndef CPP_DEPTH_ONLY[\\s\\S]*?#endif"));
+		{
+			const QRegularExpression gmOnly = GetRegex("#ifndef CPP_DEPTH_ONLY[\\s\\S]*?#endif");
+			vsCode.remove(gmOnly);
+			fsCode.remove(gmOnly);
+		}
 
 		// Point light shader
 		pointShader = vsCode.contains("#define CPP_POINT_MULTIVIEW");
@@ -448,6 +453,12 @@ namespace CppProject
 			return false;
 
 	#if OS_WINDOWS
+		GpuProfiler::Get().BeginSpan(name);
+	#endif
+
+		opaquePass = false;
+
+	#if OS_WINDOWS
 		if (IS_D3D11)
 		{
 			D3DContext->VSSetShader(d3dVertexShader, 0, 0);
@@ -544,6 +555,11 @@ namespace CppProject
 		if (!IsLoaded())
 			return false;
 
+	#if OS_WINDOWS
+		GpuProfiler::Get().EndSpan();
+	#endif
+
+		opaquePass = false;
 		GFX->ResetTextureBindings();
 
 		if (IS_OPENGL)
@@ -554,6 +570,21 @@ namespace CppProject
 		}
 
 		return true;
+	}
+
+	void Shader::SetOpaquePass(BoolType opaque)
+	{
+	#if OS_WINDOWS
+		if (!IS_D3D11 || !d3dPixelShaderOpaque || opaque == opaquePass || !IsLoaded())
+			return;
+
+		GFX->SubmitBatch();
+
+		opaquePass = opaque;
+
+		GpuProfiler::Get().BeginSpan(opaque ? (name + "_opaque") : name);
+		D3DContext->PSSetShader(opaque ? d3dPixelShaderOpaque : d3dPixelShader, 0, 0);
+	#endif
 	}
 
 	void Shader::SubmitInt(IntType index, int32_t in)
@@ -841,13 +872,20 @@ namespace CppProject
 		if (matrix == M && useBatching) // Submit world matrix to SSBO
 		{
 			float m[16];
-			value.Copy(m);
-			WriteUniformValue(state.uniform, m);
+			if (state.active)
+			{
+				value.Copy(m);
+				WriteUniformValue(state.uniform, m);
+			}
 
 			// Send in MVP (better precision to multiply on CPU)
-			Matrix objMvp = value * GFX->matrixVP;
-			objMvp.Copy(m);
-			WriteUniformValue(matrixState[MVP].uniform, m);
+			const MatrixState& mvp = matrixState[MVP];
+			if (mvp.active)
+			{
+				const Matrix objMvp = value * GFX->matrixVP;
+				objMvp.Copy(m);
+				WriteUniformValue(mvp.uniform, m);
+			}
 		}
 
 		state.current = value;

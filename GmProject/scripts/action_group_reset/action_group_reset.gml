@@ -25,10 +25,7 @@ function action_group_reset()
 		
 		case e_context_group.ROTATION:
 		{
-			if (tl_edit.type = e_tl_type.CAMERA)
-				def = vec3(0)
-			else
-				def = vec3(tl_edit.value_default[e_value.ROT_X], tl_edit.value_default[e_value.ROT_Y], tl_edit.value_default[e_value.ROT_Z])
+			def = vec3(tl_edit.value_default[e_value.ROT_X], tl_edit.value_default[e_value.ROT_Y], tl_edit.value_default[e_value.ROT_Z])
 			
 			action_tl_frame_rot_xyz(def)
 			break

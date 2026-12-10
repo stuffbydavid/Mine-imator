@@ -20,9 +20,6 @@ function tl_value_clamp(vid, val)
 	
 	switch (vid)
 	{
-		case e_value.POS_X:
-		case e_value.POS_Y:
-		case e_value.POS_Z: return clamp(val, -app.project_render_distance, app.project_render_distance)
 		case e_value.SCA_X:
 		case e_value.SCA_Y:
 		case e_value.SCA_Z: return max(val, 0.0001)
@@ -103,7 +100,7 @@ function tl_value_clamp(vid, val)
 		case e_value.ENV_FOG_SIZE: return clamp(val, 10, app.project_render_distance)
 		case e_value.ENV_FOG_HEIGHT: return clamp(val, 10, 2000)
 		case e_value.ENV_WIND_SPEED: return clamp(val, 0, 1)
-		case e_value.ENV_WIND_STRENGTH: return clamp(val, 0, 8)
+		case e_value.ENV_WIND_STRENGTH: return clamp(val, 0, no_limit)
 		case e_value.ENV_TEXTURE_ANI_SPEED: return max(val, 0)
 		case e_value.ENV_BRIGHTNESS: return max(val, 0)
 		case e_value.SOUND_VOLUME: return clamp(val, 0, 1)

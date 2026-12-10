@@ -34,6 +34,20 @@ function tab_frame_editor_buttons()
 		draw_set_alpha(alpha)
 	}
 	
+	if ((context_menu_group_temp = e_context_group.POSITION || context_menu_group_temp = e_context_group.ROTATION) &&
+		(tl_edit.type != e_tl_type.MODEL_PART || tl_edit.part_of = null) && tl_edit.type != e_tl_type.PATH_POINT)
+	{
+		if (draw_button_icon(content_name + "reset_zero", bx, by, 24, 24, false, icons.RESET_ZERO, null, false, "context_menu/group/reset_zero"))
+		{
+			if (context_menu_group_temp = e_context_group.POSITION)
+				action_tl_frame_pos_xyz(point3D(0))
+			else
+				action_tl_frame_rot_xyz(vec3(0))
+		}
+
+		bx -= 28
+	}
+
 	draw_button_icon(content_name + "reset", bx, by, 24, 24, false, icons.RESET, action_group_reset, false, "context_menu/group/reset")
 	bx -= 28
 	

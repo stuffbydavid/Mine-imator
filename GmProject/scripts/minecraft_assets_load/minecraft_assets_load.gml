@@ -9,7 +9,8 @@ function minecraft_assets_load()
 			// Unzip archive
 			case "unzip":
 			{
-				if (current_step < 5)
+				// Present the loading window before extracting resources
+				if (current_step < 2)
 					break
 				
 				// Check already unzipped
@@ -251,7 +252,7 @@ function minecraft_assets_load()
 					texture_page_set_current(pack_texture_page)
 					res_load_pack_render_textures()
 					
-					var cachefile = file_directory_get() + app.setting_minecraft_assets_version + ".zip.packcache";
+					var cachefile = packcache_directory + app.setting_minecraft_assets_version + ".zip.packcache";
 					pack_cache_loaded = file_exists_lib(cachefile) && res_load_pack_cache(cachefile)
 					if (pack_cache_loaded)
 					{
@@ -576,7 +577,9 @@ function minecraft_assets_load()
 					return false
 				}
 				
-				repeat (20)
+				// Load in batches of ~0.2 seconds to stay responsive
+				var batchtimer = get_timer();
+				while (get_timer() - batchtimer < 200000)
 				{
 					if (load_assets_block_index = ds_list_size(blocklist))
 					{

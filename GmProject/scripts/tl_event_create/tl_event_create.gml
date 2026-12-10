@@ -5,10 +5,14 @@
 /// CppGen vec transform_local_pos
 /// CppGen vec transform_local_rot
 /// CppGen vec transform_local_scale
+/// CppGen vec transform_pose_scale
 /// CppGen vec transform_part_cache_pos
 /// CppGen vec transform_part_cache_rot
 /// CppGen matrix matrix_render
 /// CppGen matrix matrix_parent
+/// CppGen matrix matrix_parent_rotation
+/// CppGen matrix matrix_rotation
+/// CppGen matrix matrix_parent_position
 /// CppGen matrix matrix_parent_pre_ik
 /// CppGen matrix matrix_local
 /// CppGen array model_part_shape_render_matrix
@@ -108,7 +112,7 @@ function tl_event_create()
 	camera_effect_value = null
 	camera_effect_enabled = null
 	camera_effect_scope = null
-	camera_effect_aperture_scope = null
+	camera_effect_aperture = null
 	
 	for (var v = 0; v < e_value.amount; v++)
 	{
@@ -124,6 +128,9 @@ function tl_event_create()
 	}
 	
 	show_tool_position = true
+	show_tool_rotation = false
+	show_tool_bend = false
+	show_tool_selected = false
 	
 	selected = false
 	
@@ -233,13 +240,18 @@ function tl_event_create()
 	
 	matrix = MAT_IDENTITY
 	matrix_render = MAT_IDENTITY
-	matrix_parent = MAT_IDENTITY
-	matrix_parent_pre_ik = MAT_IDENTITY
+	matrix_rotation = MAT_IDENTITY
 	matrix_local = MAT_IDENTITY
+	matrix_parent = MAT_IDENTITY
+	matrix_parent_rotation = MAT_IDENTITY
+	matrix_parent_position = MAT_IDENTITY
+	matrix_parent_pre_ik = MAT_IDENTITY
+	
 	transform_local_cache_valid = false
 	transform_local_pos = vec3(0)
 	transform_local_rot = vec3(0)
 	transform_local_scale = vec3(1)
+	transform_pose_scale = vec3(1)
 	transform_part_cache_valid = false
 	transform_part_cache_id = null
 	transform_part_cache_pos = vec3(0)
@@ -248,6 +260,7 @@ function tl_event_create()
 	
 	update_matrix = true
 	update_value_flags = 0
+	
 	bend_pose_inherit = vec3(0)
 	bend_rot_last = vec3(0)
 	bend_model_part_last = null

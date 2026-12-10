@@ -12,6 +12,9 @@ function view_update_surface(view, cam, buildedit = false)
 	render_view_current = view
 
 	app_update_cameras(view.renderer, false)
+
+	var fogshow = env_fog_show;
+	env_fog_show = (env_fog_show && view.fog)
 	
 	// Render
 	renderer_current = view.renderer
@@ -35,9 +38,11 @@ function view_update_surface(view, cam, buildedit = false)
 	}
 	
 	// Selected objects
-	if (view.gizmos && !place_build)
+	if (view.gizmos && !place_build && !place_selection)
 	{
-		if (tl_edit_amount > 0)
+		var cameraonly = (tl_edit_amount = 1 && tl_edit != null && tl_edit.type = e_tl_type.CAMERA &&
+			ds_list_size(tl_edit.tree_list) = 0);
+		if (tl_edit_amount > 0 && !cameraonly)
 			view.surface_select = render_select_outline(e_render_mode.SELECT, view.surface_select)
 		
 		if (!view.transparent_background && surface_exists(render_target))
@@ -57,7 +62,7 @@ function view_update_surface(view, cam, buildedit = false)
 	if (place_build)
 		showplace = (content_mouseon || (build_structure != null && instance_exists(build_structure)))
 	else
-		showplace = (place_tl != null && (content_mouseon || place_content_mouseon = null || place_content_mouseon = "timeline"))
+		showplace = (place_tl != null && (place_selection || content_mouseon || place_content_mouseon = null || place_content_mouseon = "timeline"))
 	
 	if (showplace)
 	{
@@ -101,6 +106,7 @@ function view_update_surface(view, cam, buildedit = false)
 	}
 	
 	view.surface = render_done()
+	env_fog_show = fogshow
 	
 	// Save the view state
 	view.surface_cam_from = point3D_copy(cam_from)
@@ -123,6 +129,7 @@ function view_update_surface(view, cam, buildedit = false)
 	view.surface_renderer = view.renderer
 	view.surface_camera_last = cam
 	view.surface_particles = view.particles
+	view.surface_fog_enabled = view.fog
 	view.surface_effects = view.effects
 	view.surface_gizmos_enabled = view.gizmos
 	view.surface_transparent_background = view.transparent_background

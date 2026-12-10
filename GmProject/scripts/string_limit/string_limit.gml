@@ -4,11 +4,11 @@
 
 function string_limit(str, wid, ellipsis = "...")
 {
+	if (string_width(str) <= wid)
+		return str
+
 	if (string_width(ellipsis) > wid)
 		return ""
-	
-	if (string_width(str) <= wid) 
-		return str
 	
 	var nstr, pos;
 	

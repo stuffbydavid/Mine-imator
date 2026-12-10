@@ -136,8 +136,8 @@ void Accessor::resolve(ResolveScope* scope)
 					static_cast<Accessor*>(this->callParameters[0])->markAsAssign(this);
 				this->resolvedType->reset(*userFunction->getReturnType());
 			}
-			else if (this->name == STR(save_id_find)) // save_id_find returns unknown object
-				this->resolvedType->reset(DataType::Type::Reference, "");
+			else if (this->name == STR(save_id_find)) // Preserve dynamic object types when merging references
+				this->resolvedType->reset(DataType::Type::Reference, STR(any));
 
 			else if (this->name == STR(ds_int_map_create)) // ds_int_map_create returns IntMap
 				this->resolvedType->reset(DataType::Type::IntMap, DataType());
@@ -282,7 +282,10 @@ void Accessor::resolve(ResolveScope* scope)
 	{
 		this->resolvedType->reset(DataType::Type::Reference, scope->previous);
 		if (scope->location->level == 1)
+		{
 			this->func->hasInstanceVars = true;
+			this->func->assignScope(scope->previous, this->func, this->line);
+		}
 	}
 	else if (this->name == STR(object_index)) // Type name
 		this->resolvedType->reset(DataType::Type::Integer);

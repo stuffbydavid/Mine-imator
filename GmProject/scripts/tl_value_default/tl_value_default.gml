@@ -9,7 +9,8 @@ function tl_value_default(valueid)
 		case e_value.SCA_Y:
 		case e_value.SCA_Z:
 		case e_value.ALPHA:
-		case e_value.ROUGHNESS: return 1
+		case e_value.ROUGHNESS:
+		case e_value.NORMAL_STRENGTH: return 1
 		case e_value.SUBSURFACE: return 0
 		case e_value.SUBSURFACE_RADIUS_RED:
 		case e_value.SUBSURFACE_RADIUS_GREEN:

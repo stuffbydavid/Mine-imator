@@ -44,9 +44,10 @@ function tab_timeline_markers(tlx, tly, tlw, bary, barw, barh, markerh, markerba
 		return 0
 	
 	// Markers
-	var barmouseon, markermouseon, markermouseonx;
+	var barmouseon, markermouseon, markermouseonx, contentmouseon;
 	barmouseon = app_mouse_box(markerbarx, markerbary, markerbarw, markerbarh, "place")
 	markermouseon = null
+	contentmouseon = content_mouseon
 	content_mouseon = app_mouse_box(markerbarx, markerbary, markerbarw, markerbarh, "place") && !popup_mouseon && !toast_mouseon && !context_menu_mouseon
 		
 	draw_set_font(font_label)
@@ -165,4 +166,6 @@ function tab_timeline_markers(tlx, tly, tlw, bary, barw, barh, markerh, markerba
 			marker_list_sort()
 		}
 	}
+
+	content_mouseon = contentmouseon
 }

@@ -1,12 +1,17 @@
 function view_toolbar_draw(view)
 {
-	var xx, yy, padding, wid, hei, starty;
+	var xx, yy, padding, wid, hei, starty, toolbusy;
 	xx = content_x + 16
 	yy = content_y + 16 + 86 + 12
+
+	if (view_second.show && view_second.location = "left_top" && !window_exists(e_window.VIEW_SECOND) && window_busy != "view/move")
+		xx += min(view_area_width, view_second.width)
+
 	padding = 6
 	wid = 24 + padding * 2
 	hei = view.toolbar_height
 	starty = yy
+	toolbusy = (place_selection ? place_busy : "")
 	
 	if (yy + hei > content_y + content_height)
 	{
@@ -16,7 +21,7 @@ function view_toolbar_draw(view)
 	
 	microani_prefix = string(view)
 	
-	if ((app_mouse_box(xx, yy, wid, hei) && !popup_mouseon && !toast_mouseon && !context_menu_mouseon && !(view_second.show && view_second.mouseon)) || bench_button_hover)
+	if ((app_mouse_box(xx, yy, wid, hei, toolbusy) && !popup_mouseon && !toast_mouseon && !context_menu_mouseon && !(view_second.show && view_second.mouseon)) || bench_button_hover)
 		view.toolbar_mouseon = true
 	else
 		view.toolbar_mouseon = false
@@ -59,146 +64,79 @@ function view_toolbar_draw(view)
 		if (setting_separate_tool_modes)
 		{
 			tip_set_keybind(e_keybind.TOOL_SELECT)
-		
+
 			if (draw_button_icon("view/tool/select", xx, yy, 24, 24, setting_tool_select, icons.SELECT, null, false, "view/tool/select_tip"))
-			{
-				action_tools_disable_all()
-				setting_tool_select = true
-			}
-		
+				action_view_tool(e_view_tool.SELECT)
+
 			yy += 24 + padding
 		}
-	
+
 		// Position tool
 		tip_set_keybind(e_keybind.TOOL_MOVE)
-	
+
 		if (draw_button_icon("view/tool/move", xx, yy, 24, 24, setting_tool_move, icons.MOVE, null, false, "view/tool/move_tip"))
-		{
-			if (setting_separate_tool_modes)
-			{
-				action_tools_disable_all()
-				setting_tool_move = true
-			}
-			else
-			{
-				setting_tool_move = !setting_tool_move
-				setting_tool_scale = false
-			}
-		}
-	
+			action_view_tool(e_view_tool.MOVE)
+
 		yy += 24 + padding
-	
+
 		// Rotation tool
 		tip_set_keybind(e_keybind.TOOL_ROTATE)
-	
+
 		if (draw_button_icon("view/tool/rotate", xx, yy, 24, 24, setting_tool_rotate, icons.ROTATE, null, false, "view/tool/rotate_tip"))
-		{
-			if (setting_separate_tool_modes)
-			{
-				action_tools_disable_all()
-				setting_tool_rotate = true
-			}
-			else
-			{
-				setting_tool_rotate = !setting_tool_rotate
-				setting_tool_scale = false
-			}
-		}
-	
+			action_view_tool(e_view_tool.ROTATE)
+
 		yy += 24 + padding
-	
-		// Scale tool (separate tool modes)
-		if (setting_separate_tool_modes)
-		{
-			tip_set_keybind(e_keybind.TOOL_SCALE)
-		
-			if (draw_button_icon("view/tool/scale", xx, yy, 24, 24, setting_tool_scale, icons.SCALE, null, false, "view/tool/scale_tip"))
-			{
-				if (setting_separate_tool_modes)
-				{
-					action_tools_disable_all()
-					setting_tool_scale = true
-				}
-				else
-				{
-					setting_tool_scale = !setting_tool_scale
-		
-					if (setting_tool_scale)
-					{
-						setting_tool_move = false
-						setting_tool_rotate = false
-						setting_tool_bend = false
-					}
-				}
-			}
-		
-			yy += 24 + padding
-		}
-	
+
 		// Bend tool
 		tip_set_keybind(e_keybind.TOOL_BEND)
-	
+
 		if (draw_button_icon("view/tool/bend", xx, yy, 24, 24, setting_tool_bend, icons.BEND, null, false, "view/tool/bend_tip"))
-		{
-			if (setting_separate_tool_modes)
-			{
-				action_tools_disable_all()
-				setting_tool_bend = true
-			}
-			else
-			{
-				setting_tool_bend = !setting_tool_bend
-				setting_tool_scale = false
-			}
-		}
-	
+			action_view_tool(e_view_tool.BEND)
+
 		yy += 24 + padding
-	
-		// Transform tool
-		if (setting_separate_tool_modes)
-		{
-			tip_set_keybind(e_keybind.TOOL_TRANSFORM)
-		
-			if (draw_button_icon("view/tool/transform", xx, yy, 24, 24, setting_tool_transform, icons.MULTITRANSFORM, null, false, "view/tool/transform_tip"))
-			{
-				action_tools_disable_all()
-				setting_tool_transform = true
-			}
-		
-			yy += 24 + padding
-		}
-	
-		// Scale tool (toggleable tools)
+
 		if (!setting_separate_tool_modes)
 		{
 			draw_divide(xx, yy, 24)
-		
 			yy += 1 + padding
-		
-			tip_set_keybind(e_keybind.TOOL_SCALE)
-		
-			if (draw_button_icon("view/tool/scale", xx, yy, 24, 24, setting_tool_scale, icons.SCALE, null, false, "view/tool/scale_tip"))
-			{
-				if (setting_separate_tool_modes)
-				{
-					action_tools_disable_all()
-					setting_tool_scale = true
-				}
-				else
-				{
-					setting_tool_scale = !setting_tool_scale
-		
-					if (setting_tool_scale)
-					{
-						setting_tool_move = false
-						setting_tool_rotate = false
-						setting_tool_bend = false
-					}
-				}
-			}
-		
-			yy += 24 + padding
 		}
+
+		// Scale tool
+		tip_set_keybind(e_keybind.TOOL_SCALE)
+
+		if (draw_button_icon("view/tool/scale", xx, yy, 24, 24, setting_tool_scale, icons.SCALE, null, false, "view/tool/scale_tip"))
+			action_view_tool(e_view_tool.SCALE)
+
+		yy += 24 + padding
+
+		// Transform tool
+		tip_set_keybind(e_keybind.TOOL_TRANSFORM)
+
+		if (draw_button_icon("view/tool/transform", xx, yy, 24, 24, setting_tool_transform, icons.MULTITRANSFORM, null, false, "view/tool/transform_tip"))
+			action_view_tool(e_view_tool.TRANSFORM)
+
+		yy += 24 + padding
+
+		draw_divide(xx, yy, 24)
+		yy += 1 + padding
+
+		// Place tool
+		var placedisabled = (!place_selection && (tl_edit = null || tl_edit.part_of != null || tl_edit.parent_is_selected ||
+			tl_edit.lock || !tl_edit.value_type[e_value_type.TRANSFORM_POS]));
+		tip_set_keybind(e_keybind.TOOL_PLACE)
+		if (draw_button_icon("view/tool/place", xx, yy, 24, 24, place_selection, icons.PLACE, null, placedisabled, "view/tool/place_object_tip", null, false, toolbusy))
+			action_view_tool(e_view_tool.PLACE)
+
+		yy += 24 + padding
+
+		// View object
+		var viewdisabled = (tl_edit = null || !tl_edit.value_type[e_value_type.TRANSFORM_POS] ||
+			(view_main.surface_camera_last != view_camera_work && (!view_second.show || view_second.surface_camera_last != view_camera_work)));
+		tip_set_keybind(e_keybind.CAM_VIEW_OBJECT)
+		if (draw_button_icon("view/tool/view_object", xx, yy, 24, 24, false, icons.SEARCH, null, viewdisabled, "view/tool/view_object_tip"))
+			action_view_object()
+
+		yy += 24 + padding
 	}
 	else
 	{

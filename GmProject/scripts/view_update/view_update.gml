@@ -3,6 +3,9 @@
 
 function view_update(view, cam)
 {
+	if (timeline_move_obj != null)
+		return 0
+	
 	// Camera object disabled while placing or object locked
 	var editcamobj, buildedited;
 	editcamobj = false
@@ -26,6 +29,7 @@ function view_update(view, cam)
 		view.surface_width != content_width || view.surface_height != content_height ||
 		view.surface_renderer != view.renderer || view.surface_camera_last != cam ||
 		view.surface_particles != view.particles || view.surface_effects != view.effects ||
+		view.surface_fog_enabled != view.fog ||
 		view.surface_gizmos_enabled != view.gizmos || view.surface_transparent_background != view.transparent_background)
 	{
 		view_changed(view)
@@ -52,6 +56,19 @@ function view_update(view, cam)
 	// Mouse press
 	if (!window_place && content_mouseon && (mouse_left_pressed || mouse_right_pressed || mouse_left_released || mouse_right_released))
 		view_changed(view)
+
+	// Start or confirm placement
+	if (mouse_middle_released && !place_build && window_state = "" && !textbox_isediting && content_mouseon &&
+		!view.overlay_mouseon && (window_busy = "" || (place_selection && window_busy = place_busy)) )
+	{
+		if (place_selection)
+		{
+			app_place_stop(true)
+			return 0
+		}
+
+		action_tl_place()
+	}
 	
 	// Refresh gizmo hover only when the mouse moves or enters/leaves the view
 	var mousechanged = (view.surface_mouseon != content_mouseon || (content_mouseon &&
@@ -63,7 +80,7 @@ function view_update(view, cam)
 
 	if (!surface_exists(view.surface_gizmos) ||
 		view.surface_tool_move != setting_tool_move || view.surface_tool_rotate != setting_tool_rotate ||
-		view.surface_tool_scale != setting_tool_scale || view.surface_tool_bend != setting_tool_bend ||
+		view.surface_tool_bend != setting_tool_bend || view.surface_tool_scale != setting_tool_scale ||
 		view.surface_tool_transform != setting_tool_transform ||
 		(view.gizmos && view.surface_control_edit != view_control_edit) ||
 		(view.gizmos && mousechanged))
@@ -170,50 +187,11 @@ function view_update(view, cam)
 	if (view_second.show && (view_second.mouseon || view_main.surface_camera_last != view_camera_work))
 		focusview = view_second
 
-	if (window_state = "" && window_busy = "" && !textbox_isediting && view = focusview &&
-		focustl != null && instance_exists(focustl) && focustl.value_type[e_value_type.TRANSFORM_POS] &&
-		focustl != cam && !cam && keybinds[e_keybind.CAM_VIEW_TIMELINE].pressed)
-	{
-		tl_focus = focustl
-		cam_work_angle_xy = cam_work_angle_look_xy
-		cam_work_angle_z = -cam_work_angle_look_z
-		cam_work_angle_goal_xy = cam_work_angle_xy
-		cam_work_angle_goal_z = cam_work_angle_z
-		cam_work_angle_goal_look_xy = cam_work_angle_look_xy
-		cam_work_angle_goal_look_z = cam_work_angle_look_z
-		
-		var bounds = null;
-		with (focustl)
-			bounds = tl_get_bounds(true)
-
-		if (bounds != null)
-		{
-			cam_work_focus = vec3_mul(vec3_add(bounds[0], bounds[1]), 0.5)
-			
-			// Project the bounds onto the view axes
-			var halfsize, viewmat, fovtan, aspect;
-			halfsize = vec3_mul(vec3_sub(bounds[1], bounds[0]), 0.5)
-			viewmat = array_copy_1d(view.surface_view_matrix)
-			for (var i = 0; i < 12; i++)
-				viewmat[@i] = abs(viewmat[@i])
-
-			halfsize = vec3_mul_matrix(halfsize, viewmat)
-			fovtan = tan(degtorad(45 * 0.5))
-			aspect = content_width / content_height
-
-			// Fit width and height while keeping the nearest face in view
-			cam_work_zoom_goal = (halfsize[Z] + max(halfsize[X] / (fovtan * aspect), halfsize[Y] / fovtan, clip_near)) * 1.25
-		}
-		else
-			cam_work_focus = focustl.world_pos
-
-		cam_work_zoom_goal = max(block_size, cam_work_zoom_goal)
-		cam_work_focus_last = point3D_copy(cam_work_focus)
-		
-		camera_work_set_from()
-		
-		cam_work_jump = true
-	}
+	// View object
+	if (keybinds[e_keybind.CAM_VIEW_OBJECT].pressed && window_state = "" && window_busy = "" && !textbox_isediting &&
+		view = focusview && focustl != null && instance_exists(focustl) && focustl.value_type[e_value_type.TRANSFORM_POS] &&
+		focustl != cam && !cam)
+		action_view_object(view, focustl)
 	
 	// Mousewheel
 	if (mouse_wheel <> 0 &&

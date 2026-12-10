@@ -25,7 +25,7 @@ function view_control_rotate_axis(view, control, vid, color, mat, len)
 	
 	var alpha = percent(anglevis, .05, .1);
 	
-	if ((window_busy = "render/control" && view_control_edit = control) || view.control_mouseon_last = control || !setting_fade_gizmos)
+	if ((window_busy = "render/control" && view_control_edit = control) || view.control_mouseon_last = control)
 		alpha = 1
 	
 	if (alpha = 0)
@@ -43,10 +43,8 @@ function view_control_rotate_axis(view, control, vid, color, mat, len)
 			return 0
 		}
 		
-		// Invert input?
+		// Invert input and update the active wheel
 		view_control_flip = (vec3_dot(facevec, camvec) < 0)
-		
-		// Update dragging
 		view_control_pos = pos2d
 		
 		draw_set_color(c_white)
@@ -60,9 +58,32 @@ function view_control_rotate_axis(view, control, vid, color, mat, len)
 			view_control_edit = control
 			view_control_edit_view = view
 			view_control_value = tl_edit.value[vid]
+			view_control_flip = (vec3_dot(facevec, camvec) < 0)
 			view_control_pos = pos2d
 			view_control_matrix = mat
 			view_control_length = len
+			view_control_move_distance = 0
+			view_control_history_started = false
+
+			if (control >= e_view_control.ROT_X && control <= e_view_control.ROT_Z && transform_space != e_transform_space.GIMBAL)
+			{
+				view_control_rotation_angle = 0
+				view_control_value = 0
+				
+				if (transform_space = e_transform_space.GLOBAL)
+				{
+					var orientation, axis1, axis2;
+					orientation = tl_edit.matrix_rotation
+					axis1 = (vid - e_value.ROT_X + 1) mod 3
+					axis2 = (vid - e_value.ROT_X + 2) mod 3
+					
+					// Project onto the rotation plane, falling back when the first axis is perpendicular to it
+					if (sqr(orientation[axis1 * 4 + axis1]) + sqr(orientation[axis1 * 4 + axis2]) > 0.000001)
+						view_control_value = radtodeg(arctan2(-orientation[axis1 * 4 + axis2], orientation[axis1 * 4 + axis1]))
+					else
+						view_control_value = radtodeg(arctan2(orientation[axis2 * 4 + axis1], orientation[axis2 * 4 + axis2]))
+				}
+			}
 		}
 		
 		// Right click

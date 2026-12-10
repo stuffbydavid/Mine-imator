@@ -412,7 +412,7 @@ function tab_properties_environment()
 				textfield_group_add("environment/sky/clouds/offset_y", env_sky_clouds_offset_y, 0, action_env_sky_clouds_offset_y, axis_edit, tab.environment.tbx_sky_clouds_offset_y, null, 10)
 			}
 			axis_edit = Z
-			textfield_group_add("environment/sky/clouds/offset_" + (setting_z_is_up ? "z" : "y"), env_sky_clouds_offset_z, 1024, action_env_sky_clouds_offset_z, axis_edit, tab.environment.tbx_sky_clouds_offset_z, null, 10)
+			textfield_group_add("environment/sky/clouds/offset_" + (setting_z_is_up ? "z" : "y"), env_sky_clouds_offset_z, 2048, action_env_sky_clouds_offset_z, axis_edit, tab.environment.tbx_sky_clouds_offset_z, null, 10)
 			if (!setting_z_is_up)
 			{
 				axis_edit = Y

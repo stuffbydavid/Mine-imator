@@ -6,6 +6,8 @@
 
 function render_start(target, camera, owner, wid = null, hei = null)
 {
+	gpu_profile_frame(true)
+	
 	render_start_time = get_timer()
 	render_start_surface_time = benchmark_surface_total_time
 
@@ -13,6 +15,7 @@ function render_start(target, camera, owner, wid = null, hei = null)
 	render_camera = camera
 	render_camera_effects = null
 	render_camera_effect_enabled = null
+	render_camera_aperture = null
 	
 	render_pack_current = res_eval(project_pack_res)
 	
@@ -23,6 +26,7 @@ function render_start(target, camera, owner, wid = null, hei = null)
 			render_camera_effects = tl_camera_effects_get()
 		
 		render_camera_effect_enabled = fxscope.camera_effect_enabled
+		render_camera_aperture = fxscope.camera_effect_aperture
 	}
 	
 	render_width = project_video_width
@@ -45,7 +49,7 @@ function render_start(target, camera, owner, wid = null, hei = null)
 	// Apply render preset
 	render_apply_settings(render_preset_map[?project_render_preset[renderer_current]], renderer_current)
 	
-	// Update timeline visibility and glow/glint/alpha hashing usage
+	// Update timeline visibility and check which rendering features are in use
 	var checkglow, checkglint, alphahashused, boundsowner, boundsvisible, boundscount, boundsupdate;
 	checkglow = (project_render_glow && renderer_current != e_renderer.QUICK)
 	checkglint = (project_render_glint_strength != 0)
@@ -58,6 +62,7 @@ function render_start(target, camera, owner, wid = null, hei = null)
 	
 	render_glow = false
 	render_glint = false
+	render_custom_blend_mode = false
 	render_fog_combined = false
 	render_sun_combined = false
 	render_color_combined = false
@@ -82,6 +87,9 @@ function render_start(target, camera, owner, wid = null, hei = null)
 		
 			if (checkglint && !render_glint && glint_enabled && glint_strength != 0)
 				render_glint = true
+
+			if (!render_custom_blend_mode && renderer_current != e_renderer.QUICK && blend_mode != "normal")
+				render_custom_blend_mode = true
 				
 			if (renderer_current = e_renderer.REALISTIC && !alphahashused && tl_get_alpha_hashing())
 				alphahashused = true

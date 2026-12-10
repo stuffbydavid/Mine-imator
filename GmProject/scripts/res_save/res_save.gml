@@ -2,8 +2,33 @@
 
 function res_save()
 {
-	if (load_folder != save_folder)
-		file_copy_lib(load_folder + "/" + filename, save_folder + "/" + filename)
+	var fn, newfn, packfn;
+	fn = load_folder + "/" + filename
+	newfn = save_folder + "/" + filename
+
+	if (type = e_res_type.PACK || type = e_res_type.PACK_UNZIPPED)
+	{
+		if (!file_exists_lib(fn))
+			fn = packs_directory_get() + filename
+
+		directory_create_lib(packs_directory_get())
+		
+		packfn = packs_directory_get() + filename
+		if (fn != packfn && !file_copy_lib(fn, packfn))
+			return 0
+
+		if (file_get_size(fn) > pack_copy_threshold)
+		{
+			// Remove a stale project copy after preserving the replacement in Packs/
+			if (fn != newfn && file_exists_lib(newfn))
+				file_delete_lib(newfn)
+
+			return 0
+		}
+	}
+
+	if (fn != newfn)
+		file_copy_lib(fn, newfn)
 	
 	// Save model's own textures
 	if (type = e_res_type.MODEL)

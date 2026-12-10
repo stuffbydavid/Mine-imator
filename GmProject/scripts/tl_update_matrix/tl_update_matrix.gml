@@ -8,8 +8,9 @@
 
 function tl_update_matrix(usepaths = false, updateik = true, updatepose = false)
 {
-	var tlamount, viewupdate, worldupdate, start;
+	var tlamount, matrixchanged, viewupdate, worldupdate, start;
 	tlamount = ds_list_size(app.project_timeline_list)
+	matrixchanged = false
 	viewupdate = false
 	worldupdate = false
 	
@@ -57,7 +58,24 @@ function tl_update_matrix(usepaths = false, updateik = true, updatepose = false)
 		
 		with (curtl)
 		{
-			viewupdate = true
+			matrixchanged = true
+
+			if (type = e_tl_type.TEXT && name = "")
+				tl_update_display_name()
+
+			// A camera used as a texture affects every view
+			if (type = e_tl_type.CAMERA && cam_surf = null && !cam_surf_required)
+			{
+				with (obj_view)
+				{
+					if (surface_camera_last = other.id)
+						update = true
+
+					update_gizmos = true
+				}
+			}
+			else
+				viewupdate = true
 			
 			if (type_is_visible(type) && type != e_tl_type.CAMERA && !type_is_light(type))
 				worldupdate = true
@@ -135,6 +153,7 @@ function tl_update_matrix(usepaths = false, updateik = true, updatepose = false)
 				value_inherit[e_value.EMISSIVE] = value[e_value.EMISSIVE] // Added
 				value_inherit[e_value.METALLIC] = value[e_value.METALLIC] // Added
 				value_inherit[e_value.ROUGHNESS] = value[e_value.ROUGHNESS] // Added
+				value_inherit[e_value.NORMAL_STRENGTH] = value[e_value.NORMAL_STRENGTH] // Added
 				value_inherit[e_value.SUBSURFACE] = value[e_value.SUBSURFACE] // Added
 				value_inherit[e_value.SUBSURFACE_RADIUS_RED] = value[e_value.SUBSURFACE_RADIUS_RED] // Multiplied
 				value_inherit[e_value.SUBSURFACE_RADIUS_GREEN] = value[e_value.SUBSURFACE_RADIUS_GREEN] // Multiplied
@@ -236,6 +255,7 @@ function tl_update_matrix(usepaths = false, updateik = true, updatepose = false)
 				{
 					value_inherit[e_value.TEXTURE_MATERIAL_OBJ] = par.value[e_value.TEXTURE_MATERIAL_OBJ]
 					value_inherit[e_value.TEXTURE_NORMAL_OBJ] = par.value[e_value.TEXTURE_NORMAL_OBJ]
+					value_inherit[e_value.NORMAL_STRENGTH] = par.value[e_value.NORMAL_STRENGTH]
 					value_inherit[e_value.METALLIC] = clamp(value_inherit[e_value.METALLIC] + par.value[e_value.METALLIC], 0, 1)
 					value_inherit[e_value.ROUGHNESS] = clamp(value_inherit[e_value.ROUGHNESS] * par.value[e_value.ROUGHNESS], 0, 1)
 					value_inherit[e_value.EMISSIVE] = (value_inherit[e_value.EMISSIVE] + par.value[e_value.EMISSIVE])
@@ -362,7 +382,7 @@ function tl_update_matrix(usepaths = false, updateik = true, updatepose = false)
 		}
 	}
 	
-	if (viewupdate)
+	if (matrixchanged)
 		app.project_matrix_update_id++
 
 	// Update view buffers for accurate object placing

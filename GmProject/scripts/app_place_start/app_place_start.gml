@@ -6,6 +6,14 @@ function app_place_start(build, source = null, spawn = false)
 		return 0
 	}
 
+	// Store second view visibility
+	if (build && !place_build)
+	{
+		build_second_show = view_second.show && !window_exists(e_window.VIEW_SECOND)
+		if (build_second_show)
+			view_second.show = false
+	}
+
 	window_place = true
 	place_build = build
 	place_pos = null
@@ -109,6 +117,8 @@ function app_place_start(build, source = null, spawn = false)
 		picker.center_on_draw = (build_tool.build_selected != null)
 		
 		build_hotbar_hide = true
+		view_main.hotbar_name_time = 0
+		view_main.hotbar_name_height = 0
 
 		place_tl_parent = app
 		place_tl_parent_index = -1

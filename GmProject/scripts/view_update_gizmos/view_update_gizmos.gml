@@ -14,6 +14,8 @@ function view_update_gizmos(view, cam)
 	view.update_gizmos = false
 	view.surface_control_edit = view_control_edit
 	view.control_mouseon = null
+	view_control_show_all = (transform_space != e_transform_space.GIMBAL && window_busy = "render/control" &&
+		view_control_edit_view = view && view_control_edit >= e_view_control.ROT_X && view_control_edit <= e_view_control.ROT_Z)
 	
 	// Re-use this view's camera without rendering the scene
 	render_view_current = view
@@ -33,6 +35,7 @@ function view_update_gizmos(view, cam)
 	view_proj_matrix = array_copy_1d(view.surface_view_proj_matrix)
 	
 	view.surface_gizmos = surface_require(view.surface_gizmos, content_width, content_height, false)
+	view.surface_gizmos_temp = surface_require(view.surface_gizmos_temp, content_width, content_height, false)
 	
 	render_set_projection_ortho(0, 0, content_width, content_height, 0)
 	matrix_set(matrix_world, MAT_IDENTITY)
@@ -41,7 +44,7 @@ function view_update_gizmos(view, cam)
 	draw_set_color(c_white)
 	draw_set_alpha(1)
 	
-	surface_set_target(view.surface_gizmos)
+	surface_set_target(view.surface_gizmos_temp)
 	{
 		draw_clear_alpha(c_black, 0)
 		gpu_set_blendmode_ext_sepalpha(bm_src_alpha, bm_inv_src_alpha, bm_one, bm_inv_src_alpha)
@@ -59,7 +62,10 @@ function view_update_gizmos(view, cam)
 						if (tl.hide || !tl.value_inherit[e_value.VISIBLE])
 							continue
 					
-						draw_set_color((tl.selected || tl.parent_is_selected) ? c_white : c_controls)
+						if ((tl.selected || tl.parent_is_selected) && place_selection)
+							draw_set_color(c_yellow)
+						else
+							draw_set_color((tl.selected || tl.parent_is_selected) ? c_white : c_controls)
 					
 						if (tl.type = e_tl_type.SPOT_LIGHT)
 							view_shape_spotlight(tl)
@@ -83,7 +89,7 @@ function view_update_gizmos(view, cam)
 			}
 			
 			// Controls
-			if (setting_overlay_view_controls && tl_edit != null && tl_edit != cam)
+			if (setting_overlay_view_controls && tl_edit != null && tl_edit != cam && !place_selection)
 			{
 				var vis;
 				with (tl_edit)
@@ -97,25 +103,45 @@ function view_update_gizmos(view, cam)
 				{
 					view_control_ratio = 1//max(1, (100 / content_height) * 1.25)
 					
-					if (tl_edit.value_type[e_value_type.TRANSFORM_SCA] && (setting_tool_scale || setting_tool_transform))
-						view_control_scale(view)
+					// Hide the other controls while freely rotating
+					if (window_busy != "render/control" || (view_control_edit != e_view_control.ROT_FREE && view_control_edit != e_view_control.ROT_ANGLE_FREE))
+					{
+						if (tl_edit.value_type[e_value_type.TRANSFORM_SCA] && (setting_tool_scale || setting_tool_transform))
+							view_control_scale(view)
+
+						if (tl_edit.value_type[e_value_type.CAMERA] && tl_edit.value[e_value.CAM_ROTATE])
+							view_control_camera(view)
+
+						if (tl_edit.value_type[e_value_type.TRANSFORM_POS] && (setting_tool_move || setting_tool_transform))
+							view_control_move(view)
+
+						if (tl_edit.value_type[e_value_type.TRANSFORM_ROT] && (setting_tool_rotate || setting_tool_transform))
+							view_control_rotate(view)
+
+						if (tl_edit.value_type[e_value_type.TRANSFORM_BEND] && setting_tool_bend)
+							view_control_bend(view)
+
+						if (tl_edit.value_type[e_value_type.TRANSFORM_BEND] && (setting_tool_rotate || setting_tool_bend || setting_tool_transform))
+							view_control_bend_move(view)
+					}
 					
+					// Give every other handle priority over the rotation sphere
 					if (tl_edit.value_type[e_value_type.CAMERA] && tl_edit.value[e_value.CAM_ROTATE])
-						view_control_camera(view)
-					
-					if (tl_edit.value_type[e_value_type.TRANSFORM_POS] && (setting_tool_move || setting_tool_transform))
-						view_control_move(view)
-					
+						view_control_rotate_free(view, true)
+
 					if (tl_edit.value_type[e_value_type.TRANSFORM_ROT] && (setting_tool_rotate || setting_tool_transform))
-						view_control_rotate(view)
-					
-					if (tl_edit.value_type[e_value_type.TRANSFORM_BEND] && setting_tool_bend)
-						view_control_bend(view)
+						view_control_rotate_free(view)
 					
 					if (window_busy = "render/control" && view_control_edit_view = view)
 						app_mouse_wrap(content_x, content_y, content_width, content_height)
 					
-					if (!tl_edit.world_pos_2d_error && tl_edit.value_type[e_value_type.TRANSFORM_POS])
+					if (view_control_edit = e_view_control.ROT_ANGLE_FREE)
+					{
+						var pos = view_shape_project(tl_edit.world_pos_rotate);
+						if (!point3D_project_error)
+							draw_circle_ext(pos[X] + 1, pos[Y] + 1, 6, false, 64, c_white, 1)
+					}
+					else if (!tl_edit.world_pos_2d_error && (tl_edit.value_type[e_value_type.TRANSFORM_POS] || view_control_edit = e_view_control.ROT_FREE))
 						draw_circle_ext(tl_edit.world_pos_2d[X] + 1, tl_edit.world_pos_2d[Y] + 1, 6, false, 64, c_white, 1)
 				}
 			}
@@ -150,6 +176,32 @@ function view_update_gizmos(view, cam)
 	}
 	
 	surface_reset_target()
+	
+	// Anti-alias the premultiplied gizmo overlay before caching it
+	gpu_set_texrepeat(false)
+	gpu_set_texfilter(true)
+	gpu_set_blendmode_ext(bm_one, bm_zero)
+	draw_set_alpha(1)
+	
+	surface_set_target(view.surface_gizmos)
+	{
+		render_shader_obj = shader_map[?shader_high_aa]
+		with (render_shader_obj)
+		{
+			shader_set(shader)
+			render_set_uniform_vec2(e_uniform.SCREEN_SIZE, render_width, render_height)
+			render_set_uniform(e_uniform.POWER, 0.75)
+		}
+		
+		draw_surface_exists(view.surface_gizmos_temp, 0, 0)
+		
+		with (render_shader_obj)
+			shader_clear()
+	}
+	surface_reset_target()
+	
+	gpu_set_texfilter(false)
+	gpu_set_texrepeat(true)
 	gpu_set_blendmode(bm_normal)
 	
 	draw_set_color(prevcolor)

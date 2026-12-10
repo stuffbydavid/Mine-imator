@@ -169,6 +169,7 @@ function res_event_create()
 	sound_min_sample = []
 	
 	load_stage = ""
+	load_directory = ""
 	load_audio_sample = 0
 	
 	material_format = e_material.FORMAT_LABPBR

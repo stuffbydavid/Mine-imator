@@ -42,6 +42,7 @@ function render_world_ground()
 	render_set_uniform(e_uniform.METALLIC, 0)
 	render_set_uniform(e_uniform.ROUGHNESS, waterreflections ? app.project_render_water_roughness : 1)
 	render_set_uniform(e_uniform.EMISSIVE, 0)
+	render_set_uniform(e_uniform.NORMAL_STRENGTH, 1)
 	
 	// Texture
 	shader_texture_filter_mipmap = app.project_render_texture_filtering

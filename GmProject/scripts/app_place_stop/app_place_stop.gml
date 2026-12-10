@@ -1,5 +1,11 @@
 function app_place_stop(keep = false, clearmouse = true)
 {
+	if (place_selection)
+	{
+		app_place_stop_selection(keep, clearmouse)
+		return 0
+	}
+
 	if (place_build && build_drag_block != null)
 		build_drag_stop(true)
 
@@ -8,6 +14,11 @@ function app_place_stop(keep = false, clearmouse = true)
 
 	if (place_build)
 	{
+		// Restore second view
+		if (build_second_show)
+			view_second.show = true
+
+		build_second_show = false
 		action_build_structure(null, false)
 			
 		place_build = false

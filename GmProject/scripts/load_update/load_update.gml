@@ -10,7 +10,10 @@ function load_update()
 	{
 		popup_loading.load_wait = false
 		with (popup_loading.load_object)
+		{
+			load_folder = load_directory
 			script_execute(app.popup_loading.load_script)
+		}
 		
 		if (!load_active() || popup_loading.load_wait)
 			return false

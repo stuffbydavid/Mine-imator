@@ -190,11 +190,12 @@ function render_high()
 			render_high_indirect()
 		
 		// SSAO
+		var ssaosurf = null;
 		if (render_ssao)
-			render_high_ssao()
+			ssaosurf = render_high_ssao()
 		
 		// Composite current effects, avoid render surf 0 going forward
-		finalsurf = render_high_lighting()
+		finalsurf = render_high_lighting(ssaosurf)
 		
 		// Reflections
 		if (render_reflections)

@@ -58,6 +58,31 @@ function draw_state_settings_picker(picker, element, script, xx, yy, wid, res)
 
 	// Clamp scrolling and find the visible images
 	maxscroll = max(0, contenthei - viewhei)
+	
+	if (picker.view_value != null || picker.center_on_draw)
+	{
+		var target = picker.center_on_draw ? selected : picker.view_value;
+		for (var i = 0; i < count; i++)
+		{
+			if (values[i] = target)
+			{
+				var top = (i div columns) * slotsize;
+				if (picker.center_on_draw)
+					scroll.value_goal = top - floor((viewhei - slotsize) / 2)
+				else if (top < scroll.value_goal)
+					scroll.value_goal = top
+				else if (top + slotsize > scroll.value_goal + viewhei)
+					scroll.value_goal = top + slotsize - viewhei
+
+				scroll.value = scroll.value_goal
+				break
+			}
+		}
+		
+		picker.view_value = null
+		picker.center_on_draw = false
+	}
+
 	scroll.value = clamp(scroll.value, 0, maxscroll)
 	scroll.value_goal = clamp(scroll.value_goal, 0, maxscroll)
 	first = clamp(floor(scroll.value / slotsize) * columns, 0, count)

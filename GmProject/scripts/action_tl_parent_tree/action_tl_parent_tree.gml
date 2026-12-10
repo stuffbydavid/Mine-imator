@@ -19,6 +19,8 @@ function action_tl_parent_tree(hobj, newparent, newindex)
 					hobj.tl_old_default_rot[hobj.tl_amount] = tl_value_get_vec3(e_value.ROT_X, true)
 					hobj.tl_old_default_sca[hobj.tl_amount] = tl_value_get_vec3(e_value.SCA_X, true)
 					hobj.tl_old_lock_bend[hobj.tl_amount] = lock_bend
+					hobj.tl_old_rot_point_custom[hobj.tl_amount] = rot_point_custom
+					hobj.tl_old_rot_point[hobj.tl_amount] = point3D_copy(rot_point)
 					
 					with (hobj)
 					{

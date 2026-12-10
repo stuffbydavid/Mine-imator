@@ -4,19 +4,17 @@ function view_control_rotate(view)
 	len = point3D_distance(cam_from, tl_edit.world_pos) * view_3d_control_size * 0.6
 	
 	// Create matrices
-	with (tl_edit)
+	zrot = view_control_get_matrix()
+	if (transform_space = e_transform_space.GIMBAL)
 	{
-		// Start from the parent matrix (body part transforms included), restore the position and remove all scaling
-		zrot = array_copy_1d(matrix_parent)
-		zrot[MAT_X] = matrix[MAT_X]
-		zrot[MAT_Y] = matrix[MAT_Y]
-		zrot[MAT_Z] = matrix[MAT_Z]
-		
-		matrix_remove_scale(zrot)
+		xrot = matrix_multiply(matrix_build(0, 0, 0, 0, -90, tl_edit.value[e_value.ROT_Z], 1, 1, 1), zrot)
+		yrot = matrix_multiply(matrix_build(0, 0, 0, tl_edit.value[e_value.ROT_X] + 90, 0, tl_edit.value[e_value.ROT_Z], 1, 1, 1), zrot)
 	}
-	
-	xrot = matrix_multiply(matrix_build(0, 0, 0, 0, -90, tl_edit.value[e_value.ROT_Z], 1, 1, 1), zrot)
-	yrot = matrix_multiply(matrix_build(0, 0, 0, tl_edit.value[e_value.ROT_X] + 90, 0, tl_edit.value[e_value.ROT_Z], 1, 1, 1), zrot)
+	else
+	{
+		xrot = matrix_multiply(matrix_build(0, 0, 0, 0, -90, 0, 1, 1, 1), zrot)
+		yrot = matrix_multiply(matrix_build(0, 0, 0, 90, 0, 0, 1, 1, 1), zrot)
+	}
 	
 	// Draw each axis
 	view_control_rotate_axis(view, e_view_control.ROT_X, e_value.ROT_X, c_control_red, xrot, len)
@@ -51,12 +49,17 @@ function view_control_rotate(view)
 			if (setting_snap_absolute || !dragger_snap)
 				newval = snap(newval, snapval)
 			
-			newval -= tl_edit.value[e_value.ROT_X + axis_edit]
-			
-			// Update
-			tl_value_set_start(action_tl_frame_rot, true)
-			tl_value_set(e_value.ROT_X + axis_edit, newval, true)
-			tl_value_set_done()
+			if (transform_space = e_transform_space.GIMBAL)
+			{
+				newval -= tl_edit.value[e_value.ROT_X + axis_edit]
+
+				// Update the original Euler channel
+				tl_value_set_start(action_tl_frame_rot, true)
+				tl_value_set(e_value.ROT_X + axis_edit, newval, true)
+				tl_value_set_done()
+			}
+			else
+				view_control_rotate_apply(newval - view_control_value)
 		}
 		
 		// Release

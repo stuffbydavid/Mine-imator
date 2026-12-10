@@ -24,7 +24,7 @@ function tab_timeline_editor_info()
 
 	draw_label_value(dx, dy + labeloffset, max(0, dw - buttonwid - (buttonwid > 0 ? 8 : 0)), ui_small_height, text_get("timeline_editor/type"), typename)
 	
-	if (button != "" && draw_button_label(button, dx + dw, dy, null, null, create ? e_button.SECONDARY : e_button.PRIMARY, null, e_anchor.RIGHT))
+	if (button != "" && draw_button_label(button, dx + dw, dy, null, null, e_button.SECONDARY, null, e_anchor.RIGHT))
 	{
 		if (create)
 			action_tl_create_temp()
@@ -53,7 +53,7 @@ function tab_timeline_editor_info()
 	if (tl_edit.type != e_tl_type.AUDIO_TRACK)
 	{
 		tab_control_checkbox()
-		draw_switch("timeline_editor/animated", dx, dy, tl_edit.animated, action_tl_animated)
+		draw_switch("timeline_editor/animated", dx, dy, tl_edit.animated, action_tl_animated, "timeline_editor/animated_tip")
 		tab_next()
 	}
 	

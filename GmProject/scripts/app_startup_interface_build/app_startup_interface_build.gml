@@ -4,6 +4,7 @@ function app_startup_interface_build()
 	
 	build_structure = null
 	build_structure_custom = false
+	build_second_show = false
 	
 	build_first_person = false
 	build_first_person_second = false
