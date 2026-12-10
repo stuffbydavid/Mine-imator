@@ -506,6 +506,7 @@ namespace CppProject
 			if (win && drawFrame)
 			{
 				win->mouseWheel = 0;
+				win->mouseWheelDelta = QPointF();
 				win->mouseLastPos = win->mousePos;
 				if (win->mouseUnlock)
 					win->mouseLocked = win->mouseUnlock = false;

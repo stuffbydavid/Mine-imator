@@ -2247,6 +2247,8 @@
     {"id":{"name":"model_shape_get_bend_scale","path":"scripts/model_shape_get_bend_scale/model_shape_get_bend_scale.yy",},},
     {"id":{"name":"model_shape_get_bend","path":"scripts/model_shape_get_bend/model_shape_get_bend.yy",},},
     {"id":{"name":"model_shape_update_color","path":"scripts/model_shape_update_color/model_shape_update_color.yy",},},
+    {"id":{"name":"mouse_wheel_delta_x","path":"scripts/mouse_wheel_delta_x/mouse_wheel_delta_x.yy",},},
+    {"id":{"name":"mouse_wheel_delta_y","path":"scripts/mouse_wheel_delta_y/mouse_wheel_delta_y.yy",},},
     {"id":{"name":"move_all_to_texture_page","path":"scripts/move_all_to_texture_page/move_all_to_texture_page.yy",},},
     {"id":{"name":"movie_audio_file_add","path":"scripts/movie_audio_file_add/movie_audio_file_add.yy",},},
     {"id":{"name":"movie_audio_file_decode","path":"scripts/movie_audio_file_decode/movie_audio_file_decode.yy",},},

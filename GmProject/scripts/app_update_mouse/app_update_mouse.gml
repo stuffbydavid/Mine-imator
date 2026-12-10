@@ -19,6 +19,8 @@ function app_update_mouse()
 	mouse_middle_released = (mouse_middle && !mouse_check_button(mb_middle))
 	mouse_middle = mouse_check_button(mb_middle)
 	mouse_wheel = mouse_wheel_down() - mouse_wheel_up()
+	mouse_wheel_dx = mouse_wheel_delta_x()
+	mouse_wheel_dy = mouse_wheel_delta_y()
 	
 	if (mouse_left_pressed || mouse_right_pressed)
 	{

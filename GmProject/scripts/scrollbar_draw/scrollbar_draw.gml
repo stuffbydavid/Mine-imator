@@ -116,6 +116,8 @@ function scrollbar_draw(sb, dir, xx, yy, size, maxsize)
 			else
 				sb.value_goal += (mouse_wheel * sb.snap_value) * 4
 		}
+		
+		sb.value_goal += sb.wheel_delta * sb.wheel_speed
 	}
 	
 	// Dragging
