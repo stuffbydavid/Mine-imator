@@ -1493,6 +1493,7 @@ function enums()
 		ROT_Y,
 		ROT_Z,
 		ROT_FREE,
+		ROT_VIEW,
 		
 		SCA_X,
 		SCA_Y,

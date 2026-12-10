@@ -104,7 +104,7 @@ function view_update_gizmos(view, cam)
 					view_control_ratio = 1//max(1, (100 / content_height) * 1.25)
 					
 					// Hide the other controls while freely rotating
-					if (window_busy != "render/control" || (view_control_edit != e_view_control.ROT_FREE && view_control_edit != e_view_control.ROT_ANGLE_FREE))
+					if (window_busy != "render/control" || (view_control_edit != e_view_control.ROT_FREE && view_control_edit != e_view_control.ROT_VIEW && view_control_edit != e_view_control.ROT_ANGLE_FREE))
 					{
 						if (tl_edit.value_type[e_value_type.TRANSFORM_SCA] && (setting_tool_scale || setting_tool_transform))
 							view_control_scale(view)
@@ -141,7 +141,7 @@ function view_update_gizmos(view, cam)
 						if (!point3D_project_error)
 							draw_circle_ext(pos[X] + 1, pos[Y] + 1, 6, false, 64, c_white, 1)
 					}
-					else if (!tl_edit.world_pos_2d_error && (tl_edit.value_type[e_value_type.TRANSFORM_POS] || view_control_edit = e_view_control.ROT_FREE))
+					else if (!tl_edit.world_pos_2d_error && (tl_edit.value_type[e_value_type.TRANSFORM_POS] || view_control_edit = e_view_control.ROT_FREE || view_control_edit = e_view_control.ROT_VIEW))
 						draw_circle_ext(tl_edit.world_pos_2d[X] + 1, tl_edit.world_pos_2d[Y] + 1, 6, false, 64, c_white, 1)
 				}
 			}
