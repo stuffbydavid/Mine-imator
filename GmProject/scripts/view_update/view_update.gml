@@ -193,21 +193,22 @@ function view_update(view, cam)
 		focustl != cam && !cam)
 		action_view_object(view, focustl)
 	
-	// Mousewheel
+	// Mousewheel, horizontal scrolling also zooms
+	var wheel = (mouse_wheel_dy != 0 ? mouse_wheel_dy : mouse_wheel_dx);
 	if (mouse_wheel <> 0 &&
 		(!keyboard_check(vk_control) || !place_build) &&
 		(((window_busy = "" || window_busy = place_busy) && content_mouseon) ||
 		 (window_busy = "view/rotate_camera" && window_focus = string(view))))
 	{
 		if (!cam)
-			cam_work_zoom_goal = clamp(cam_work_zoom_goal * (1 + 0.25 * mouse_wheel), cam_near, cam_far)
+			cam_work_zoom_goal = clamp(cam_work_zoom_goal * power(1 + 0.25 * sign(wheel), abs(wheel)), cam_near, cam_far)
 		
 		else if (cam.value[e_value.CAM_ROTATE] && editcamobj)
 		{
 			action_tl_select_single(cam)
 			if (cam.cam_goalzoom < 0) // Reset
 				cam.cam_goalzoom = cam.value[e_value.CAM_ROTATE_DISTANCE]
-			cam.cam_goalzoom = max(1, cam.cam_goalzoom * (1 + 0.25 * mouse_wheel))
+			cam.cam_goalzoom = max(1, cam.cam_goalzoom * power(1 + 0.25 * sign(wheel), abs(wheel)))
 		}
 	}
 	
@@ -331,11 +332,7 @@ function view_update(view, cam)
 			// Scroll to slow down movement
 			if (mouse_wheel <> 0)
 			{
-				if (mouse_wheel < 0)
-					setting_move_speed_scroll += (setting_move_speed_scroll / 5)
-				else
-					setting_move_speed_scroll -= (setting_move_speed_scroll / 5)
-					
+				setting_move_speed_scroll *= power(1 - 0.2 * sign(wheel), abs(wheel))
 				setting_move_speed_scroll = clamp(setting_move_speed_scroll, 0.01, 10)
 			}
 			
