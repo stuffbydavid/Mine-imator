@@ -7,12 +7,11 @@ function view_draw(view)
 	var captionx, captiony, captionw, captionh;
 	var boxx, boxy, boxw, boxh;
 	var padding, dx, dy;
-	var location, split, mouseonresizesplit, mouseonresizehor, mouseonresizever, moveview;
+	var location, split, mouseonresizesplit, mouseonresizehor, mouseonresizever;
 	
 	mouseonresizesplit = false
 	mouseonresizehor = false
 	mouseonresizever = false
-	moveview = false
 	
 	if (view = view_main && view_second.show && view_main.renderer = e_renderer.REALISTIC && view_second.renderer = e_renderer.REALISTIC)
 		view_main.renderer = e_renderer.STANDARD
@@ -146,8 +145,8 @@ function view_draw(view)
 	
 	if (window_busy = "view/move" && view = view_second)
 	{
-		boxx = mouse_x - (boxw/2)
-		boxy = mouse_y
+		boxx = mouse_x - view_move_x
+		boxy = mouse_y - view_move_y
 	
 		content_x = boxx
 		content_y = boxy
@@ -215,9 +214,23 @@ function view_draw(view)
 
 			dx -= dw + padding
 
-			// Move view
-			draw_button_icon("view/move", dx, dy, dw, dh, false, icons.MOVE, null, false, "view/move")
-			moveview = (content_mouseon && app_mouse_box(dx, dy, dw, dh) && mouse_left_pressed)
+			// Drag handle
+			var draghover, dragactive;
+			draghover = (content_mouseon && app_mouse_box(dx, dy, dw, dh) && !mouseonresizehor && !mouseonresizever && !mouseonresizesplit)
+			
+			if (draghover)
+			{
+				tip_set(text_get("view/move"), dx, dy, dw, dh)
+				
+				if (mouse_left_pressed)
+					window_busy = "view/click_drag"
+			}
+			
+			dragactive = (draghover || window_busy = "view/click_drag" || window_busy = "view/move")
+			if (dragactive)
+				mouse_cursor = cr_size_all
+			
+			draw_image(spr_icons, icons.DRAGGER, dx + dw/2, dy + dh/2, 1, 1, dragactive ? c_text_secondary : c_text_tertiary, dragactive ? a_text_secondary : a_text_tertiary)
 		}
 		else
 		{
@@ -801,12 +814,14 @@ function view_draw(view)
 				window_busy = "view/click_caption"
 		}
 		
-		if (moveview || window_busy = "view/click_caption")
+		if (window_busy = "view/click_drag" || window_busy = "view/click_caption")
 		{
-			if (moveview || mouse_move > 10)
+			if (mouse_move > (window_busy = "view/click_drag" ? 0 : 10))
 			{
 				view_main.location = "full"
 				window_busy = "view/move"
+				view_move_x = mouse_click_x - boxx
+				view_move_y = mouse_click_y - boxy
 				view_glow_ani = 0
 				view_glow_location_prev = ""
 			}

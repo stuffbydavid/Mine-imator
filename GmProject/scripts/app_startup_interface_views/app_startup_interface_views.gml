@@ -9,6 +9,8 @@ function app_startup_interface_views()
 	view_click_y = 0
 	view_click_right = false
 	
+	view_move_x = 0
+	view_move_y = 0
 	view_resize_width = 0
 	view_resize_height = 0
 	
