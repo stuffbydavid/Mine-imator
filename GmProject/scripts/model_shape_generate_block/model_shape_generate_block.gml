@@ -121,8 +121,9 @@ function model_shape_generate_block(blockbend, usegpu = true)
 	bendsegsize = bendsize / detail
 	invangle = (bend_part = e_part.LOWER || bend_part = e_part.BACK || bend_part = e_part.LEFT)
 
-	var flatnormals, segextent, segfrom, mirrorfactor, pinchaxis, pinchfactor;
-	flatnormals = sharpbend || has_vertex_offsets
+	var flatnormals, offsetnormals, segextent, segfrom, mirrorfactor, pinchaxis, pinchfactor;
+	flatnormals = sharpbend
+	offsetnormals = !sharpbend && has_vertex_offsets
 	segextent = size[segaxis]
 	segfrom = from[segaxis]
 	mirrorfactor = negate(texture_mirror)
@@ -530,6 +531,41 @@ function model_shape_generate_block(blockbend, usegpu = true)
 			nn2 = vec3_normalize(vec3_mul_matrix(basen2, mat))
 			nn3 = vec3_normalize(vec3_mul_matrix(basen3, mat))
 			nn4 = vec3_normalize(vec3_mul_matrix(basen4, mat))
+		}
+		
+		if (offsetnormals)
+		{
+			switch (segaxis)
+			{
+				case X:
+				{
+					nn1 = model_shape_quad_normal(p2, np2, np3, p3, nn1)
+					nn2 = model_shape_quad_normal(np1, p1, p4, np4, nn2)
+					nn3 = model_shape_quad_normal(p1, np1, np2, p2, nn3)
+					nn4 = model_shape_quad_normal(p3, np3, np4, p4, nn4)
+					break
+				}
+				
+				case Y:
+				{
+					nn1 = model_shape_quad_normal(np1, p1, p4, np4, nn1)
+					nn2 = model_shape_quad_normal(p2, np2, np3, p3, nn2)
+					nn3 = model_shape_quad_normal(p2, p1, np1, np2, nn3)
+					nn4 = model_shape_quad_normal(np3, np4, p4, p3, nn4)
+					break
+				}
+				
+				case Z:
+				{
+					nn1 = model_shape_quad_normal(np2, np3, p3, p2, nn1)
+					nn2 = model_shape_quad_normal(np4, np1, p1, p4, nn2)
+					nn3 = model_shape_quad_normal(np1, np2, p2, p1, nn3)
+					nn4 = model_shape_quad_normal(np3, np4, p4, p3, nn4)
+					break
+				}
+			}
+			
+			n1 = nn1; n2 = nn2; n3 = nn3; n4 = nn4;
 		}
 		
 		// Add surrounding faces

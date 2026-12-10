@@ -204,7 +204,8 @@ function model_shape_generate_plane(planebend, usegpu = true)
 	var segpos = 0;
 	while (segpos < segextent)
 	{
-		var segsize, np1, np2, nn1, nn2, ntexp1;
+		var segsize, np1, np2, nn1, nn2, ntexp1, offsetquad;
+		offsetquad = false
 		
 		// Find segment size
 		if (!isbent || segpos >= bendend) // No/Above bend
@@ -318,10 +319,12 @@ function model_shape_generate_plane(planebend, usegpu = true)
 				normal2 = vec3_cross(vec3_sub(p1, p2), vec3_sub(np1, p2))
 			}
 
-			nn1 = vec3_normalize(vec3_add(normal1, normal2))
+			var normalarea = vec3_add(normal1, normal2);
+			offsetquad = (gpubend && vec3_length(normalarea) < 0.000001)
+			nn1 = vec3_normalize(normalarea)
 			nn2 = vec3_mul(nn1, -1)
 			
-			if (gpubend)
+			if (offsetquad)
 			{
 				// Retain front/back orientation even when the rest quad has zero area
 				nn1 = vec4(nn1[X], nn1[Y], nn1[Z], 1)
@@ -342,7 +345,7 @@ function model_shape_generate_plane(planebend, usegpu = true)
 			nn2 = null
 		}
 		
-		if (gpubend && offsetnormals)
+		if (offsetquad)
 			vertex_bend_quad(vbuffer_current, p1, np1, np2, p2)
 
 		// Add faces
