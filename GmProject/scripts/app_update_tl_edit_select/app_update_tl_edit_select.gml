@@ -148,12 +148,12 @@ function app_update_tl_edit_select()
 			if (type = e_tl_type.SCENERY)
 			{
 				app.timeline_editor.structure.name = "timeline_editor/scenery"
-				app.timeline_editor.structure.icon = icons.SCENERY
+				app.timeline_editor.structure.icon = icons.SCENERY_SMALL
 			}
 			else
 			{
 				app.timeline_editor.structure.name = "timeline_editor/structure"
-				app.timeline_editor.structure.icon = icons.BLOCK
+				app.timeline_editor.structure.icon = icons.SCENERY_SMALL
 			}
 		}
 

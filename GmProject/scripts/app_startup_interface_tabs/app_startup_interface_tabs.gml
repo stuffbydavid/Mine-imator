@@ -653,7 +653,7 @@ function app_startup_interface_tabs()
 		}
 
 		// Structure and scenery
-		structure = tab_add_category("timeline_editor/structure", icons.BLOCK, tab_timeline_editor_structure, true)
+		structure = tab_add_category("timeline_editor/structure", icons.SCENERY_SMALL, tab_timeline_editor_structure, true)
 
 		// Block
 		block = tab_add_category("timeline_editor/block", icons.BLOCK_SMALL, tab_timeline_editor_block, true)
