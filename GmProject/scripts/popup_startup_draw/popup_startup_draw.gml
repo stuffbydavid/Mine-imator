@@ -7,9 +7,9 @@ function popup_startup_draw()
 	buttonwidth = panelwidth - (36 * 2)
 	buttonx = dx + 36
 	
-	// Banner
-	if (popup_startup.banner != null)
-		draw_texture(popup_startup.banner, dx, dy, dw / texture_width(popup_startup.banner), bannerheight / texture_height(popup_startup.banner))
+	// Splash
+	if (popup_startup.splash != null)
+		draw_texture(popup_startup.splash, dx, dy, dw / texture_width(popup_startup.splash), bannerheight / texture_height(popup_startup.splash))
 	else
 		draw_box(dx, dy, dw, bannerheight, false, c_overlay, a_overlay)
 	

@@ -7,11 +7,27 @@ function app_startup_interface_popups()
 	popup_startup = new_popup("startup", popup_startup_draw, 760, 548, true, true, false, false)
 	with (popup_startup)
 	{
-		banner = null
-		if (zip_extract_file(load_assets_zip_file, mc_banner_image_file, temp_image))
-			banner = texture_create(temp_image, false, false)
-
+		splash = null
 		recent_scrollbar = new_obj(obj_scrollbar)
+	}
+	
+	if (file_exists_lib(splash_directory + "splashes.json"))
+	{
+		var map = json_load(splash_directory + "splashes.json");
+		if (ds_map_valid(map))
+		{
+			var splashlist = map[?"splashes"];
+			if (ds_list_valid(splashlist) && ds_list_size(splashlist) > 0)
+			{
+				var splashmap, splashfile;
+				splashmap = splashlist[|irandom(ds_list_size(splashlist) - 1)]
+				splashfile = splash_directory + splashmap[?"file"]
+				
+				if (file_exists_lib(splashfile))
+					popup_startup.splash = texture_create(splashfile, false, false)
+			}
+			ds_map_destroy(map)
+		}
 	}
 
 	// Recent projects
