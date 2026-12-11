@@ -57,6 +57,7 @@ namespace CppProject
 
 		QHash<IntType, BoolType> mouseDown;
 		int mouseWheel = 0;
+		QPointF mouseWheelDelta;
 		QPoint mousePos, mouseLastPos, mouseLockPos, mouseLockWinPos;
 		BoolType mouseLocked = false, mouseUnlock = true;
 

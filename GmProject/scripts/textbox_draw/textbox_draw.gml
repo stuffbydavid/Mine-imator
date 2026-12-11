@@ -129,7 +129,9 @@ function textbox_draw(tbx, xx, yy, w, h, contextmenu = true, right = false)
 		// Controls
 		if (!tbx.single_line)
 		{
-			tbx.start += mouse_wheel_down() - mouse_wheel_up() // Mouse wheel to scroll
+			if (mouse_wheel_dy != 0) // Mouse wheel to scroll
+				tbx.start += mouse_wheel_step
+			
 			if (keypress[vk_enter] && !tbx.read_only) // Enter for linebreak
 				inserttext = "\n"
 		}

@@ -91,6 +91,12 @@ function tab_timeline()
 	else
 		mousetl = null
 		
+	// Wheel and trackpad scrolling
+	var wheelscroll = (window_scroll_focus_prev = "timeline/scroll");
+	timeline.ver_scroll.wheel_delta = (wheelscroll ? mouse_wheel_dy : 0)
+	timeline.hor_scroll_tl.wheel_delta = ((wheelscroll && mouseinnames) ? mouse_wheel_dx : 0)
+	timeline.hor_scroll.wheel_delta = ((wheelscroll && !mouseinnames) ? mouse_wheel_dx : 0)
+	
 	// Panning
 	if (window_busy = "timeline/drag")
 	{
@@ -210,7 +216,7 @@ function tab_timeline()
 		if (window_busy = "timeline/scale_keyframes")
 			shortcut_bar_state = "timeline/scale"
 		
-		window_scroll_focus = string(timeline.ver_scroll)
+		window_scroll_focus = "timeline/scroll"
 		
 		if (keyboard_check(vk_shift))
 		{

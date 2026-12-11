@@ -272,13 +272,13 @@ function tab_timeline_bar(barx, bary, barw, barh, headerh, listw, tlx, tly, tlw,
 	content_mouseon = app_mouse_box(content_x, content_y, content_width, content_height, "place") && !popup_mouseon && !toast_mouseon && !context_menu_mouseon
 	
 	// Zoom
-	if (timeline_zoom_button <> 0 || (window_scroll_focus_prev = "timeline/zoom" && window_busy = "" && mouse_wheel <> 0))
+	if (timeline_zoom_button <> 0 || (window_scroll_focus_prev = "timeline/zoom" && window_busy = "" && mouse_wheel_step <> 0))
 	{
 		var m;
 		if (timeline_zoom_button <> 0)
 			m = (timeline_zoom_button = 1 ? .5 : 2)
 		else
-			m = (mouse_wheel = 1 ? .5 : 2)
+			m = power(.5, mouse_wheel_step)
 		timeline_zoom_goal = clamp(timeline_zoom_goal * m, 0.25, 32)
 		if (timeline_zoom_goal > 1)
 			timeline_zoom_goal = round(timeline_zoom_goal)

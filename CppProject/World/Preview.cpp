@@ -419,15 +419,21 @@ namespace CppProject
 				global::_app->shortcut_bar_state = "world_import";
 
 				// Mouse wheel
-				IntType mouseWheelDelta = mouse_wheel_down() - mouse_wheel_up();
-				RealType zoomScalar = mouseWheelDelta * 0.2;
-				RealType worldPosDis = (camPos - mouseWorldPos).GetLength();
+				RealType wheel = mouse_wheel_delta_y();
+				if (wheel == 0.0)
+					wheel = mouse_wheel_delta_x();
+
+				RealType zoomScalar = wheel * 0.2;
+
+				// Continue from ongoing zoom
+				VecType zoomPos = ((camAnim.length && !camAnim.animateCamPos) ? camAnim.posEnd : camPos);
+				RealType worldPosDis = (zoomPos - mouseWorldPos).GetLength();
 
 				if ((zoomScalar < 0.0 && worldPosDis > PREVIEW_ZOOM_MIN) ||
 					(zoomScalar > 0.0 && worldPosDis < PREVIEW_ZOOM_MAX))
 					camAnim = {
 						App->GetMsec(), 100,
-						camPos, camPos + (camPos - mouseWorldPos) * zoomScalar,
+						camPos, zoomPos + (zoomPos - mouseWorldPos) * zoomScalar,
 						camTargetDis, std::clamp(worldPosDis + worldPosDis * zoomScalar, PREVIEW_ZOOM_MIN, PREVIEW_ZOOM_MAX)
 					};
 
