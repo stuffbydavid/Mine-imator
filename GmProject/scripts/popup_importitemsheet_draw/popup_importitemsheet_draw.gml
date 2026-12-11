@@ -54,7 +54,7 @@ function popup_importitemsheet_draw()
 	
 	// Create
 	tab_control_button_label()
-	if (draw_button_label("import_item_sheet/ok", dx + dw, dy, null, null, e_button.PRIMARY, null, e_anchor.RIGHT))
+	if (draw_button_label("import_item_sheet/confirm", dx + dw, dy, null, null, e_button.PRIMARY, null, e_anchor.RIGHT))
 	{
 		if (popup_current.value_script != null)
 			script_execute(popup_current.value_script, e_option.IMPORT_ITEM_SHEET_DONE)

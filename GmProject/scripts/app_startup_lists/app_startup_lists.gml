@@ -583,7 +583,7 @@ function app_startup_lists()
 	timeline_icon_list = ds_list_create()
 	ds_list_add(timeline_icon_list,
 		icons.CHARACTER,
-		icons.SHIELD,
+		icons.ACCESSORY,
 		icons.MODEL,
 		icons.PART,
 		icons.ITEM,
@@ -612,7 +612,7 @@ function app_startup_lists()
 	timeline_icon_list_dark = ds_list_create()
 	ds_list_add(timeline_icon_list_dark,
 		icons.CHARACTER,
-		icons.SHIELD,
+		icons.ACCESSORY,
 		icons.MODEL,
 		icons.PART,
 		icons.ITEM,

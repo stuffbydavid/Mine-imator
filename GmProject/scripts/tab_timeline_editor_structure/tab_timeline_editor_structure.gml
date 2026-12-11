@@ -10,7 +10,7 @@ function tab_timeline_editor_structure()
 	setx = dx + dw - 24
 	tab_control(24)
 
-	if (draw_button_icon("timeline_editor/export_schematic", setx, dy, 24, 24, false, icons.ASSET_EXPORT, null, false, "timeline_editor/export_schematic_" + typename + "_tip"))
+	if (draw_button_icon("timeline_editor/export_schematic", setx, dy, 24, 24, false, icons.SCENERY_EXPORT, null, false, "timeline_editor/export_schematic_" + typename + "_tip"))
 		action_tl_export_schematic()
 	setx -= 28
 
@@ -64,7 +64,7 @@ function tab_timeline_editor_structure()
 		}
 
 		buttonx = (stacked ? dx + (dw - settingswid) / 2 : buttonx + editwid + 8)
-		if (draw_button_label("timeline_editor/block_settings", buttonx, dy, settingswid, icons.BLOCK, e_button.PRIMARY, null, e_anchor.LEFT, res = null || !res.ready))
+		if (draw_button_label("timeline_editor/block_settings", buttonx, dy, settingswid, icons.BLOCK, e_button.SECONDARY, null, e_anchor.LEFT, res = null || !res.ready))
 		{
 			action_res_list(res)
 			popup_block_settings_show(res)

@@ -88,7 +88,7 @@ function popup_importimage_draw()
 	
 	// Create
 	tab_control_button_label()
-	if (draw_button_label("import_image/ok", dx + dw, dy, null, null, e_button.PRIMARY, null, e_anchor.RIGHT))
+	if (draw_button_label("import_image/confirm", dx + dw, dy, null, null, e_button.PRIMARY, null, e_anchor.RIGHT))
 	{
 		if (popup_current.type = e_res_type.ITEM_SHEET)
 		{

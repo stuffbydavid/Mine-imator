@@ -39,7 +39,7 @@ function app_startup_interface_bench()
 	list_item_add("type/project", e_bench_tab.PROJECT, "", null, icons.LIBRARY, null, bench_tab_select)
 	list_item_add("type/character", e_bench_tab.CHARACTER, "", null, icons.CHARACTER, null, bench_tab_select)
 	if (ds_list_size(mc_assets.equipment_list) > 0)
-		list_item_add("type/equipment", e_bench_tab.EQUIPMENT, "", null, icons.SHIELD, null, bench_tab_select)
+		list_item_add("type/equipment", e_bench_tab.EQUIPMENT, "", null, icons.ACCESSORY, null, bench_tab_select)
 	list_item_add("type/model", e_bench_tab.MODEL, "", null, icons.MODEL, null, bench_tab_select)
 	list_item_add("type/model_part", e_bench_tab.MODEL_PART, "", null, icons.PART, null, bench_tab_select)
 	

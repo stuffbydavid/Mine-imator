@@ -129,7 +129,7 @@ function window_draw_world_import()
 		current_microani.active.value = true
 	
 	dx += dw + spacing
-	if (draw_button_icon("world_import/settings", dx, dy, dw, dw, false, icons.SETTINGS, null, false, "world_import/settings_tip"))
+	if (draw_button_icon("world_import/settings", dx, dy, dw, dw, false, icons.SCENERY_SETTINGS, null, false, "world_import/settings_tip"))
 		popup_show(popup_world_settings)
 	
 	dx += dw
@@ -163,7 +163,7 @@ function window_draw_world_import()
 	
 	dx += dw + spacing
 	dw = 24
-	if (draw_button_icon("world_import/export", dx, content_y + 8, dw, dw, false, icons.ASSET_EXPORT, null, !worldpicked || !world_import_has_selection(), "world_import/export_tip"))
+	if (draw_button_icon("world_import/export", dx, content_y + 8, dw, dw, false, icons.SCENERY_EXPORT, null, !worldpicked || !world_import_has_selection(), "world_import/export_tip"))
 		world_import_export_schematic()
 	
 	if (worldpicked && world_import_has_selection())

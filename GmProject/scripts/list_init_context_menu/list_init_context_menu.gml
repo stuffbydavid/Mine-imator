@@ -249,7 +249,7 @@ function list_init_context_menu(name)
 			if (window_state = "")
 			{
 				list_item_add(text_get("toolbar/file/import"), undefined, text_control_name(keybinds[e_keybind.IMPORT_ASSET].keybind), null, icons.ASSET_IMPORT, null, action_toolbar_import_asset, true)
-				list_item_add(text_get("toolbar/file/world_import"), undefined, "", null, icons.SCENERY, null, world_import_begin, false)
+				list_item_add(text_get("toolbar/file/world_import"), undefined, "", null, icons.SCENERY_IMPORT, null, world_import_begin, false)
 			}
 			
 			break
@@ -293,7 +293,7 @@ function list_init_context_menu(name)
 		{
 			if (window_state = "world_import")
 			{
-				list_item_add(text_get("toolbar/export/schematic"), null, "", null, icons.ASSET_EXPORT, null, world_import_export_schematic)
+				list_item_add(text_get("toolbar/export/schematic"), null, "", null, icons.SCENERY_EXPORT, null, world_import_export_schematic)
 				list_item_last.disabled = (world_import_world_root = "" || !world_import_has_selection())
 			}
 			else

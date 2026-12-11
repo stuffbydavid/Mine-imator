@@ -27,11 +27,11 @@ function bench_draw_settings_particle_spawner()
 	tab_control(24)
 
 	// Import particles
-	if (draw_button_icon("bench/particles/import", dx, dy, 24, 24, false, icons.ASSET_ADD, null, false, "tooltip/particles/import"))
+	if (draw_button_icon("bench/particles/import", dx, dy, 24, 24, false, icons.PARTICLES_IMPORT, null, false, "tooltip/particles/import"))
 		action_bench_particles_import()
 
 	// Export particles
-	if (draw_button_icon("bench/particles/export", dx + 28, dy, 24, 24, false, icons.ASSET_EXPORT, null, bench_settings.particle_preset = null, "tooltip/particles/export"))
+	if (draw_button_icon("bench/particles/export", dx + 28, dy, 24, 24, false, icons.PARTICLES_EXPORT, null, bench_settings.particle_preset = null, "tooltip/particles/export"))
 		action_bench_particles_export()
 
 	// Open folder

@@ -26,7 +26,7 @@ function bench_draw_settings_schematic()
 
 	// Import schematic
 	tab_control(24)
-	if (draw_button_icon("bench/schematic/import", dx, dy, 24, 24, false, icons.ASSET_ADD, null, false, "tooltip/schematic/import"))
+	if (draw_button_icon("bench/schematic/import", dx, dy, 24, 24, false, icons.SCENERY_IMPORT, null, false, "tooltip/schematic/import"))
 		action_bench_schematic_import()
 
 	// Export schematic
@@ -37,7 +37,7 @@ function bench_draw_settings_schematic()
 	if (!exportdisabled && !is_string(schematicselected))
 		exportdisabled = (schematicselected.type = e_res_type.FROM_WORLD)
 	
-	if (draw_button_icon("bench/schematic/export", dx + 28, dy, 24, 24, false, icons.ASSET_EXPORT, null, exportdisabled, "tooltip/schematic/export"))
+	if (draw_button_icon("bench/schematic/export", dx + 28, dy, 24, 24, false, icons.SCENERY_EXPORT, null, exportdisabled, "tooltip/schematic/export"))
 		action_bench_schematic_export()
 
 	// Open folder
