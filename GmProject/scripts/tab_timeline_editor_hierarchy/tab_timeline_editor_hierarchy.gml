@@ -159,18 +159,6 @@ function tab_timeline_editor_hierarchy()
 		tab_next()
 			
 		tab_set_columns(false)
-		
-		dy += 8
-
-		// Scale mode
-		if (tl_edit.value_type[e_value_type.TRANSFORM_SCA] && tl_edit.inherit_scale)
-		{
-			tab_control_togglebutton()
-			togglebutton_add("timeline_editor/scale_mode_resize", null, 1, tl_edit.scale_resize = 1, action_tl_scale_resize)
-			togglebutton_add("timeline_editor/scale_mode_stretch", null, 0, tl_edit.scale_resize = 0, action_tl_scale_resize)
-			draw_togglebutton("timeline_editor/scale_mode", dx, dy)
-			tab_next()
-		}
 
 		tab_collapse_end()
 	}

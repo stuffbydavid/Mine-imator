@@ -46,10 +46,20 @@ function shortcut_bar_update()
 			shortcut_bar_add(keybinds[e_keybind.CAM_LEFT].keybind, null, "view/left")
 			shortcut_bar_add(keybinds[e_keybind.CAM_BACK].keybind, null, "view/back")
 			shortcut_bar_add(keybinds[e_keybind.CAM_RIGHT].keybind, null, "view/right")
-			shortcut_bar_add(keybinds[e_keybind.CAM_ASCEND].keybind, null, "view/ascend")
-			shortcut_bar_add(keybinds[e_keybind.CAM_DESCEND].keybind, null, "view/descend")
-			shortcut_bar_add(keybinds[e_keybind.CAM_FAST].keybind, null, "view/faster")
-			shortcut_bar_add(keybinds[e_keybind.CAM_SLOW].keybind, null, "view/slower")
+
+			if (shortcut_bar_state = "first_person" && setting_first_person_minecraft_keybinds)
+			{
+				shortcut_bar_add(keybind_new(vk_space), null, "view/ascend")
+				shortcut_bar_add(keybind_new(vk_shift), null, "view/descend")
+				shortcut_bar_add(keybind_new(vk_control), null, "view/faster")
+			}
+			else
+			{
+				shortcut_bar_add(keybinds[e_keybind.CAM_ASCEND].keybind, null, "view/ascend")
+				shortcut_bar_add(keybinds[e_keybind.CAM_DESCEND].keybind, null, "view/descend")
+				shortcut_bar_add(keybinds[e_keybind.CAM_FAST].keybind, null, "view/faster")
+				shortcut_bar_add(keybinds[e_keybind.CAM_SLOW].keybind, null, "view/slower")
+			}
 			
 			if (shortcut_bar_state = "camera_move" && window_state != "world_import")
 				shortcut_bar_add(null, e_mouse.SCROLL, "view/speed")

@@ -422,8 +422,6 @@ function project_load_timeline(map)
 			inherit_pose = value_get_real(inheritmap[?"pose"], inherit_pose)
 		}
 		
-		scale_resize = value_get_real(map[?"scale_resize"], scale_resize)
-		
 		rot_point_custom = value_get_real(map[?"rot_point_custom"], rot_point_custom)
 		rot_point = value_get_point3D(map[?"rot_point"], rot_point)
 		
@@ -472,6 +470,8 @@ function project_load_timeline(map)
 			alpha_mode = e_alpha_mode.BLEND
 		else
 			alpha_mode = value_get_real(map[?"alpha_mode"], alpha_mode)
+
+		scale_resize = value_get_real(map[?"scale_resize"], scale_resize)
 		
 		var pathmap = map[?"path"];
 		if (ds_map_valid(pathmap))

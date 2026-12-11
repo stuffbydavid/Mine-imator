@@ -33,16 +33,9 @@ function render_preset_load(fn, setname = true)
 		
 	log("load_format", load_format)
 	
-	// Optional name field
+	// Use the filename as the preset name
 	if (setname)
-	{
-		if (!is_string(map[?"name"]))
-		{
-			ds_map_destroy(map)
-			return false
-		}
-		name = map[?"name"]
-	}
+		name = filename_new_ext(filename_name(fn), "")
 		
 	// Settings
 	if (!render_preset_load_settings(map[?"render"]))

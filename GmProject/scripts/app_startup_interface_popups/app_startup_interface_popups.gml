@@ -33,12 +33,14 @@ function app_startup_interface_popups()
 
 	// Recent projects
 	popup_recent = new_popup("recent", popup_recent_draw, 640, null, true)
+	popup_add_button(popup_recent, "popup/cancel", null, popup_cancel, e_button.NORMAL)
+	
 	with (popup_recent)
 		recent_scrollbar = new_obj(obj_scrollbar)
 	
 	// About
 	popup_about = new_popup("about", popup_about_draw, 540, 480, true, true, true, true)
-	popup_add_button(popup_about, "popup/cancel", null, popup_cancel, e_button.NORMAL)
+	popup_add_button(popup_about, "popup/close", null, popup_cancel, e_button.NORMAL)
 	popup_add_button(popup_about, trial_version ? "about/upgrade" : "about/donate", trial_version ? icons.KEY : icons.DONATE, popup_about_confirm)
 	
 	// New project

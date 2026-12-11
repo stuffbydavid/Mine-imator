@@ -254,8 +254,6 @@ function project_save_timeline()
 				json_save_var_bool("select", inherit_select)
 				json_save_var_bool("pose", inherit_pose)
 			json_save_object_done()
-			
-			json_save_var_bool("scale_resize", scale_resize)
 		}
 		
 		if (value_type[e_value_type.ROT_POINT])
@@ -296,6 +294,7 @@ function project_save_timeline()
 			
 			json_save_var("blend_mode", blend_mode)
 			json_save_var("alpha_mode", alpha_mode)
+			json_save_var_bool("scale_resize", scale_resize)
 			
 			json_save_var("mode_visible", mode_visible)
 		}

@@ -549,8 +549,6 @@ function enums()
 	// Icons
 	enum icons
 	{
-		ACCESSORY,
-		ACCESSORY_EDIT,
 		ALIGN_BOTTOM,
 		ALIGN_CENTER,
 		ALIGN_LEFT,
@@ -681,6 +679,8 @@ function enums()
 		ELLIPSIS_VERTICAL,
 		EMOJI,
 		ENVELOPE,
+		EQUIPMENT,
+		EQUIPMENT_EDIT,
 		EXIT,
 		EXTERNAL,
 		FILE,

@@ -7,6 +7,7 @@ function app_startup_interface_build()
 	build_second_show = false
 	
 	build_first_person = false
+	build_first_person_fast = false
 	build_first_person_second = false
 	build_first_person_exit = false
 	build_first_person_lock = false

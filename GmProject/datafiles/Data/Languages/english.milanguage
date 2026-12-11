@@ -12,6 +12,7 @@
 		"show_options": "Show options",
 		"hide_options": "Hide options",
 		"remove": "Remove",
+		"remove_from_list": "Remove from list",
 		"asset_import": "Import asset",
 		"asset_remove": "Remove asset",
 		"pin": "Pin",
@@ -121,6 +122,8 @@
 			"create_hotbar": "Create hotbar",
 			"duplicate_hotbar": "Duplicate hotbar",
 			"remove_hotbar": "Remove hotbar",
+			"move_up": "Move hotbar up",
+			"move_down": "Move hotbar down",
 			"add_slot": "Add slot",
 			"remove_slot": "Remove slot",
 			"reset_hotbar": "Reset hotbar",
@@ -771,6 +774,7 @@
 		"save": "Save",
 		"confirm": "Confirm",
 		"cancel": "Cancel",
+		"close": "Close",
 		"dismiss": "Dismiss",
 		"not_now": "Not now"
 	},
@@ -4957,9 +4961,6 @@
 			"subsurface": "Subsurface",
 			"select": "Select"
 		},
-		"scale_mode": "Scale mode",
-		"scale_mode_resize": "Resize",
-		"scale_mode_stretch": "Stretch",
 		"appearance": "APPEARANCE",
 		"enchanted": "Enchanted",
 		"glint": "Enchantment glint",
@@ -4987,6 +4988,10 @@
 		},
 		"alpha_mode": "Alpha mode",
 		"alpha_mode_tip": "For Realistic rendering, determines the method for blending transparent objects",
+		"scale_mode": "Scale mode",
+		"scale_mode_tip": "For non-combined scaling, determines how the object is transformed.",
+		"scale_mode_resize": "Resize",
+		"scale_mode_stretch": "Stretch",
 		"depth": "Render depth",
 		"depth_tip": "Enables manual control of the object's rendering order, to change the behavior of transparency.",
 		"depth/": {
@@ -5531,8 +5536,11 @@
 			}
 		},
 		"move_speed": "Move speed",
+		"first_person_move_speed": "First-person move speed",
 		"look_sensitivity": "Look sensitivity",
 		"fast_modifier": "Fast modifier",
-		"slow_modifier": "Slow modifier"
+		"slow_modifier": "Slow modifier",
+		"first_person_minecraft_keybinds": "First-person Minecraft keybinds",
+		"first_person_minecraft_keybinds_tip": "Assign Minecraft controls to Shift, Ctrl and Space while in first-person mode."
 	}
 }

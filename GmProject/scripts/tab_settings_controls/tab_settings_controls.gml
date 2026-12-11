@@ -64,6 +64,7 @@ function tab_settings_controls()
 		draw_keybind(e_keybind.WORKBENCH, dx, dy)
 		draw_keybind(e_keybind.BUILD_TOOL, dx, dy)
 		draw_keybind(e_keybind.BUILD_FIRST_PERSON, dx, dy)
+
 		draw_keybind(e_keybind.TOOL_SELECT, dx, dy)
 		draw_keybind(e_keybind.TOOL_MOVE, dx, dy)
 		draw_keybind(e_keybind.TOOL_ROTATE, dx, dy)
@@ -147,7 +148,11 @@ function tab_settings_controls()
 	tab_control_dragger()
 	draw_dragger("settings/move_speed", dx, dy, dragger_width, setting_move_speed, 0.01, 0, no_limit, 1, 0, tab.controls.tbx_move_speed, action_setting_move_speed)
 	tab_next()
-	
+
+	tab_control_dragger()
+	draw_dragger("settings/first_person_move_speed", dx, dy, dragger_width, setting_first_person_move_speed, 0.01, 0, no_limit, 0.8, 0, tab.controls.tbx_first_person_move_speed, action_setting_first_person_move_speed)
+	tab_next()
+
 	tab_control_dragger()
 	draw_dragger("settings/look_sensitivity", dx, dy, dragger_width, setting_look_sensitivity, 0.01, 0, no_limit, 1, 0, tab.controls.tbx_look_sensitivity, action_setting_look_sensitivity)
 	tab_next()
@@ -159,7 +164,11 @@ function tab_settings_controls()
 	tab_control_dragger()
 	draw_dragger("settings/slow_modifier", dx, dy, dragger_width, setting_slow_modifier, 0.01, 0, no_limit, 0.25, 0, tab.controls.tbx_slow_modifier, action_setting_slow_modifier)
 	tab_next()
-	
+
+	tab_control_switch()
+	draw_switch("settings/first_person_minecraft_keybinds", dx, dy, setting_first_person_minecraft_keybinds, action_setting_first_person_minecraft_keybinds, "settings/first_person_minecraft_keybinds_tip")
+	tab_next()
+
 	// Restore controls
 	tab_control_button_label()
 	draw_button_label("settings/controls/restore_defaults", dx + dw/2, dy, null, icons.RESET, e_button.FILLED, action_restore_controls, fa_middle)

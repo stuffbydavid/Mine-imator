@@ -318,7 +318,7 @@ function settings_load()
 			}
 			
 			ds_map_destroy(legacymap)
-
+				
 			if (is_undefined(controlsmap[?"tool/build"]) && array_equals(keybinds[e_keybind.TOOL_BEND].keybind, keybind_new("B")))
 				keybinds[e_keybind.TOOL_BEND].keybind = keybind_new("B", false, true)
 
@@ -326,9 +326,12 @@ function settings_load()
 				keybinds[e_keybind.SNAP].keybind = keybind_new("S", false, true)
 
 			setting_move_speed = value_get_real(controlsmap[?"move_speed"], setting_move_speed)
+			setting_first_person_move_speed = value_get_real(controlsmap[?"first_person_move_speed"], setting_first_person_move_speed)
 			setting_look_sensitivity = value_get_real(controlsmap[?"look_sensitivity"], setting_look_sensitivity)
 			setting_fast_modifier = value_get_real(controlsmap[?"fast_modifier"], setting_fast_modifier)
 			setting_slow_modifier = value_get_real(controlsmap[?"slow_modifier"], setting_slow_modifier)
+			
+			setting_first_person_minecraft_keybinds = value_get_real(controlsmap[?"first_person_minecraft_keybinds"], setting_first_person_minecraft_keybinds)
 			
 			keybinds_update_match()
 		}

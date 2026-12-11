@@ -133,7 +133,17 @@ function tab_timeline_editor_appearance()
 	tab_control_menu()
 	draw_button_menu("timeline_editor/alpha_mode", e_menu.LIST, dx, dy, dw, 24, tl_edit.alpha_mode, content_text, action_tl_alpha_mode, false, null, null, "", null, null, null, "timeline_editor/alpha_mode_tip")
 	tab_next()
-	
+
+	// Scale mode
+	if (tl_edit.value_type[e_value_type.TRANSFORM_SCA] && tl_edit.inherit_scale)
+	{
+		tab_control_togglebutton()
+		togglebutton_add("timeline_editor/scale_mode_resize", null, 1, tl_edit.scale_resize = 1, action_tl_scale_resize)
+		togglebutton_add("timeline_editor/scale_mode_stretch", null, 0, tl_edit.scale_resize = 0, action_tl_scale_resize)
+		draw_togglebutton("timeline_editor/scale_mode", dx, dy, true, true, "timeline_editor/scale_mode_tip")
+		tab_next()
+	}
+
 	tab_set_columns(true, floor(content_width/150))
 		
 	// Texture

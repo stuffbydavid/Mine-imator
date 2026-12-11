@@ -5,7 +5,7 @@
 /// @arg [labels]
 /// @arg [showcaption]
 
-function draw_togglebutton(name, xx, yy, labels = true, showcaption = true)
+function draw_togglebutton(name, xx, yy, labels = true, showcaption = true, tip = "")
 {
 	var h, w, buttonx, buttony, buttonh, buttoncount, buttoncols, buttonrows, buttonsize;
 	var mouseon, script, scriptvalue, axis;
@@ -25,7 +25,10 @@ function draw_togglebutton(name, xx, yy, labels = true, showcaption = true)
 	if (showcaption)
 	{
 		draw_set_font(font_label)
-		draw_label(string_limit(text_get(name), dw), xx, yy - 3, fa_left, fa_top, c_text_secondary, a_text_secondary)
+		var caption = string_limit(text_get(name), dw - (tip != "" ? 24 : 0));
+		draw_label(caption, xx, yy - 3, fa_left, fa_top, c_text_secondary, a_text_secondary)
+		if (tip != "")
+			draw_help_circle(tip, xx + string_width(caption) + 4, yy - 5, false, name + "/help")
 		yy += (label_height + 8)
 	}
 	

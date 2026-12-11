@@ -21,6 +21,13 @@ function tab_build_hotbars()
 	if (draw_button_icon("hotbar/remove", dx + 56, dy, 24, 24, false, icons.DELETE, null, ds_list_size(tab.list.list) <= 1, "tooltip/hotbar/remove_hotbar"))
 		action_build_hotbar_remove()
 	
+	var sorted = (tab.list.column_sort != null);
+	if (draw_button_icon("hotbar/move_up", dx + 84, dy, 24, 24, false, icons.CHEVRON_UP, null, sorted || build_hotbars.selected <= 0, "tooltip/hotbar/move_up"))
+		action_build_hotbar_move(-1)
+
+	if (draw_button_icon("hotbar/move_down", dx + 112, dy, 24, 24, false, icons.CHEVRON_DOWN, null, sorted || build_hotbars.selected >= ds_list_size(tab.list.list) - 1, "tooltip/hotbar/move_down"))
+		action_build_hotbar_move(1)
+
 	tab_next()
 
 	// Selected hotbar name

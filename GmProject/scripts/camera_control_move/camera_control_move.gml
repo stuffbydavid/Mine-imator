@@ -5,8 +5,36 @@
 
 function camera_control_move(cam, lockx, locky, lockmouse = true)
 {
-	var movespeed, mx, my, elapsed;
+	var movespeed, mx, my, elapsed, ascend, descend, fast, slow;
 	movespeed = 3
+	ascend = keybinds[e_keybind.CAM_ASCEND].active
+	descend = keybinds[e_keybind.CAM_DESCEND].active
+	fast = keybinds[e_keybind.CAM_FAST].active
+	slow = keybinds[e_keybind.CAM_SLOW].active
+
+	if (build_first_person)
+	{
+		movespeed *= setting_first_person_move_speed
+
+		if (setting_first_person_minecraft_keybinds)
+		{
+			ascend = keyboard_check(vk_space)
+			descend = keyboard_check(vk_shift)
+
+			// Keep fast travel enabled until horizontal movement stops
+			var moving = (keybinds[e_keybind.CAM_FORWARD].active || keybinds[e_keybind.CAM_BACK].active ||
+				keybinds[e_keybind.CAM_LEFT].active || keybinds[e_keybind.CAM_RIGHT].active);
+			
+			if (!moving)
+				build_first_person_fast = false
+			else if (keyboard_check(vk_control))
+				build_first_person_fast = true
+
+			fast = build_first_person_fast
+			slow = false
+		}
+	}
+
 	elapsed = delta_time / (1000000 / 60)
 	mx = -((display_mouse_get_x() - lockx) / 8) * setting_look_sensitivity
 	my = -((display_mouse_get_y() - locky) / 8) * setting_look_sensitivity
@@ -34,9 +62,9 @@ function camera_control_move(cam, lockx, locky, lockmouse = true)
 		move = movespeed * setting_move_speed * setting_move_speed_scroll * elapsed
 		spd = (keybinds[e_keybind.CAM_FORWARD].active - keybinds[e_keybind.CAM_BACK].active) * move
 		spdm = 1
-		if (keybinds[e_keybind.CAM_FAST].active)
+		if (fast)
 			spdm = setting_fast_modifier
-		if (keybinds[e_keybind.CAM_SLOW].active)
+		if (slow)
 			spdm = setting_slow_modifier
 		
 		xd = 0
@@ -60,7 +88,7 @@ function camera_control_move(cam, lockx, locky, lockmouse = true)
 		
 		xd += -lengthdir_x(spd, cam_work_angle_look_xy)
 		yd += -lengthdir_y(spd, cam_work_angle_look_xy)
-		zd = (keybinds[e_keybind.CAM_ASCEND].active - keybinds[e_keybind.CAM_DESCEND].active) * move
+		zd = (ascend - descend) * move
 		zd += (dsin(cam_work_angle_look_z)) * (keybinds[e_keybind.CAM_FORWARD].active - keybinds[e_keybind.CAM_BACK].active) * move
 		
 		cam_work_from[X] += xd * spdm
@@ -89,9 +117,9 @@ function camera_control_move(cam, lockx, locky, lockmouse = true)
 		move = movespeed * setting_move_speed * setting_move_speed_scroll * elapsed
 		spd = (keybinds[e_keybind.CAM_FORWARD].active - keybinds[e_keybind.CAM_BACK].active) * move
 		spdm = 1
-		if (keybinds[e_keybind.CAM_FAST].active)
+		if (fast)
 			spdm = setting_fast_modifier
-		if (keybinds[e_keybind.CAM_SLOW].active) 
+		if (slow)
 			spdm = setting_slow_modifier
 		
 		xd = 0
@@ -115,7 +143,7 @@ function camera_control_move(cam, lockx, locky, lockmouse = true)
 		
 		xd += -lengthdir_x(spd, cam.value[e_value.ROT_Z] + 90)
 		yd += -lengthdir_y(spd, cam.value[e_value.ROT_Z] + 90)
-		zd = (keybinds[e_keybind.CAM_ASCEND].active - keybinds[e_keybind.CAM_DESCEND].active) * move
+		zd = (ascend - descend) * move
 		zd += (-dsin(cam.value[e_value.ROT_X])) * (keybinds[e_keybind.CAM_FORWARD].active - keybinds[e_keybind.CAM_BACK].active) * move
 		
 		// Roll

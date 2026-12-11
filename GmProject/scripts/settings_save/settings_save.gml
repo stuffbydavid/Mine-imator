@@ -243,9 +243,12 @@ function settings_save()
 		}
 		
 		json_save_var("move_speed", setting_move_speed)
+		json_save_var("first_person_move_speed", setting_first_person_move_speed)
 		json_save_var("look_sensitivity", setting_look_sensitivity)
 		json_save_var("fast_modifier", setting_fast_modifier)
 		json_save_var("slow_modifier", setting_slow_modifier)
+		
+		json_save_var_bool("first_person_minecraft_keybinds", setting_first_person_minecraft_keybinds)
 		
 	json_save_object_done()
 	

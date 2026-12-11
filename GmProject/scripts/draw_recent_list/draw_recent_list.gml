@@ -109,7 +109,7 @@ function draw_recent_list(xx, yy, wid, hei, sb)
 			clip_end()
 			clip_begin(xx, yy, wid, hei)
 			
-			if (draw_button_icon("recent_list/remove" + string(sb) + "_" + string(item), removex, removey, 24, 24, false, icons.DELETE, null, false, "tooltip/remove"))
+			if (draw_button_icon("recent_list/remove" + string(sb) + "_" + string(item), removex, removey, 24, 24, false, icons.DELETE, null, false, "tooltip/remove_from_list"))
 				action_recent_remove(item)
 			
 			clip_end()

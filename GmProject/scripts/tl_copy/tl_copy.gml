@@ -48,7 +48,6 @@ function tl_copy(to)
 	to.inherit_glow_color = inherit_glow_color
 	to.inherit_select = inherit_select
 	to.inherit_pose = inherit_pose
-	to.scale_resize = scale_resize
 	
 	to.rot_point_custom = rot_point_custom
 	to.rot_point = point3D_copy(rot_point)
@@ -67,6 +66,7 @@ function tl_copy(to)
 	
 	to.blend_mode = blend_mode
 	to.alpha_mode = alpha_mode
+	to.scale_resize = scale_resize
 	to.render_depth = render_depth
 	to.render_depth_custom = render_depth_custom
 	to.texture_blur = texture_blur

@@ -17,7 +17,6 @@ function tl_new_part(part)
 		inherit_texture = true
 		inherit_surface = true
 		inherit_subsurface = true
-		scale_resize = false
 		lock_bend = part.lock_bend
 		part_mixing_shapes = part.part_mixing_shapes
 		colors_ext = part_mixing_shapes

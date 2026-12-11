@@ -186,7 +186,6 @@ function tl_event_create()
 	inherit_glow_color = true
 	inherit_select = false
 	inherit_pose = false
-	scale_resize = true
 	
 	rot_point_custom = false
 	rot_point = point3D(0)
@@ -204,6 +203,7 @@ function tl_event_create()
 	only_render_glow = false
 	blend_mode = "normal"
 	alpha_mode = e_alpha_mode.DEFAULT
+	scale_resize = true
 	
 	render_depth = 0
 	render_depth_custom = false

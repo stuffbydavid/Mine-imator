@@ -37,6 +37,14 @@ function app_place_update_scenery()
 	boxcenter = vec3_mul(vec3_add(boxmin, boxmax), 0.5)
 	boxsize = vec3_sub(boxmax, boxmin)
 	facepos = vec3_add(boxcenter, vec3_mul(vec3_mul(place_view_normal, boxsize), 0.5))
+
+	// Place on the actual top surface
+	if (!place_build && place_view_normal[Z] > 0)
+	{
+		var localhit = point3D_mul_matrix(place_view_hit_pos, matrix_inverse_ext(worldtransform));
+		facepos[Z] = localhit[Z]
+	}
+
 	sourceface = point3D_mul_matrix(facepos, worldtransform)
 
 	if (place_build || place_block)

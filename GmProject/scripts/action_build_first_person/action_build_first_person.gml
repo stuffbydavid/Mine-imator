@@ -7,6 +7,7 @@ function action_build_first_person(enabled, exitbuild = false)
 		return 0
 
 	build_first_person = enabled
+	build_first_person_fast = false
 	
 	if (enabled)
 	{

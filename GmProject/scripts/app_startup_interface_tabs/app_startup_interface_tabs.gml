@@ -1028,6 +1028,7 @@ function app_startup_interface_tabs()
 		with (controls)
 		{
 			tbx_move_speed = new_textbox_decimals()
+			tbx_first_person_move_speed = new_textbox_decimals()
 			tbx_look_sensitivity = new_textbox_decimals()
 			tbx_fast_modifier = new_textbox_decimals()
 			tbx_slow_modifier = new_textbox_decimals()
