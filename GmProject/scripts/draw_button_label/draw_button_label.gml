@@ -1,53 +1,57 @@
-/// draw_button_label(name, x, y, [width, [icon, [type, [script, [anchor, [disabled]]]]]])
 /// @arg name
 /// @arg x
 /// @arg y
-/// @arg [width
-/// @arg [icon
-/// @arg [type
-/// @arg [script
-/// @arg [anchor
-/// @arg [disabled]]]]]]
+/// @arg [width]
+/// @arg [icon]
+/// @arg [type]
+/// @arg [script]
+/// @arg [anchor]
+/// @arg [disabled]
 
-function draw_button_label(name, xx, yy, w = null, icon = null, type = e_button.PRIMARY, script = null, anchor = e_anchor.LEFT, disabled = false)
+function draw_button_label(name, xx, yy, wid = null, icon = null, type = e_button.NORMAL, script = null, anchor = e_anchor.LEFT, disabled = false, padding = button_padding_x)
 {
-	var h, font, cap, capwid, customw;
-	h = 32
-	
+	var font, cap, contentwid, hei;
 	cap = text_get(name)
 	
-	h = (type != e_button.TOOLBAR ? 32 : toolbar_size)
-	font = (type != e_button.TOOLBAR ? font_button : font_value)
-	
-	if (type = e_button.BIG)
+	if (type = e_button.FILLED_BIG || type = e_button.NORMAL_BIG)
 	{
-		h = 64
+		hei = 48
+		font = font_button
+	}
+	else if (type = e_button.TOOLBAR)
+	{
+		hei = toolbar_size
+		font = font_value
+	}
+	else if (type = e_button.IMPORT_SELECTION)
+	{
+		hei = 64
 		font = font_heading_big
+	}
+	else
+	{
+		hei = 34
+		font = font_button
 	}
 	
 	// Calculate width/position
 	draw_set_font(font)
-	capwid = string_width(cap)
+	contentwid = button_label_width(name, icon, 0, font)
 	
-	if (w = null)
-	{
-		w = capwid + (icon = null ? 24 : 52)
-		customw = false
-	}
-	else
-		customw = true
+	if (wid = null)
+		wid = contentwid + padding * 2
 	
 	if (anchor = e_anchor.CENTER)
-		xx = xx - floor(w/2)
+		xx = xx - floor(wid/2)
 	else if (anchor = e_anchor.RIGHT)
-		xx -= w
+		xx -= wid
 	
-	if (yy > content_y + content_height || yy + h < content_y || xx > content_x + content_width || xx + w < content_x)
+	if (yy > content_y + content_height || yy + hei < content_y || xx > content_x + content_width || xx + wid < content_x)
 		return 0
 	
 	var mouseon, mouseclick;
 	
-	mouseon = app_mouse_box(xx, yy, w, h) && content_mouseon && !disabled
+	mouseon = app_mouse_box(xx, yy, wid, hei) && content_mouseon && !disabled
 	mouseclick = mouseon && mouse_left
 	microani_set(name, script, mouseon, mouseclick, false)
 	
@@ -57,7 +61,7 @@ function draw_button_label(name, xx, yy, w = null, icon = null, type = e_button.
 	var focus, backcolor, backalpha, linecolor, linealpha, contentcolor, contentalpha, contentx;
 	focus = max(microani_arr[e_microani.ACTIVE], microani_arr[e_microani.PRESS])
 	
-	if (type = e_button.PRIMARY || type = e_button.BIG)
+	if (type = e_button.FILLED || type = e_button.FILLED_BIG || type = e_button.IMPORT_SELECTION)
 	{
 		backcolor = merge_color(c_accent, c_accent_hover, microani_arr[e_microani.HOVER])
 		backcolor = merge_color(backcolor, c_accent_pressed, focus)
@@ -86,36 +90,33 @@ function draw_button_label(name, xx, yy, w = null, icon = null, type = e_button.
 	}
 	
 	// Background
-	draw_box(xx, yy, w, h, false, backcolor, backalpha)
+	draw_box(xx, yy, wid, hei, false, backcolor, backalpha)
 	
 	// Bevel
-	if (type = e_button.PRIMARY || type = e_button.BIG)
-		draw_box_bevel(xx, yy, w, h, 1)
+	if (type = e_button.FILLED || type = e_button.FILLED_BIG || type = e_button.IMPORT_SELECTION)
+		draw_box_bevel(xx, yy, wid, hei, 1)
 	
 	// Background
-	if (type = e_button.SECONDARY)
+	if (type = e_button.NORMAL || type = e_button.NORMAL_BIG)
 	{
-		draw_box(xx, yy, w, h, false, c_level_top, draw_get_alpha())
-		draw_outline(xx, yy, w, h, 1, linecolor, linealpha, 1)
+		draw_box(xx, yy, wid, hei, false, c_level_top, draw_get_alpha())
+		draw_outline(xx, yy, wid, hei, 1, linecolor, linealpha, 1)
 	}
 	
 	// Focus ring
-	draw_box_hover(xx, yy, w, h, microani_arr[e_microani.PRESS])
+	draw_box_hover(xx, yy, wid, hei, microani_arr[e_microani.PRESS])
 	
-	if (customw)
-		contentx = floor((xx + w/2) - ((capwid + (icon = null ? 0 : 32)) / 2))
-	else
-		contentx = floor(xx + (icon = null ? 12 : 8))
+	contentx = floor(xx + (wid - contentwid) / 2)
 	
 	// Draw icon
 	if (icon != null)
 	{
-		draw_image(spr_icons, icon, contentx + 12, yy + h/2, 1, 1, contentcolor, contentalpha)
+		draw_image(spr_icons, icon, contentx + 12, yy + hei/2, 1, 1, contentcolor, contentalpha)
 		contentx += 32
 	}
 	
 	// Draw label
-	draw_label(cap, contentx, yy + h/2, fa_left, fa_middle, contentcolor, contentalpha)
+	draw_label(cap, contentx, yy + hei/2, fa_left, fa_middle, contentcolor, contentalpha)
 	
 	microani_update(mouseon, mouseclick, false, disabled)
 	

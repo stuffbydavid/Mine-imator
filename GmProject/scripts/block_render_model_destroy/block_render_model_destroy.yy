@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"block_render_model_destroy",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"block_render_model_destroy",
+  "parent":{
+    "name":"Load",
+    "path":"folders/Scripts/Minecraft/Blocks/Load.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

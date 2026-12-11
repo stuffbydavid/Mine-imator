@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"action_tl_place",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"action_tl_place",
+  "parent":{
+    "name":"Select",
+    "path":"folders/Scripts/App/Actions/Timeline/Select.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

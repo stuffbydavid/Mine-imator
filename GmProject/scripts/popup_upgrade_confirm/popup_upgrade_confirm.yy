@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"popup_upgrade_confirm",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"popup_upgrade_confirm",
+  "parent":{
+    "name":"Upgrade",
+    "path":"folders/Scripts/App/Interface/Popups/Upgrade.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

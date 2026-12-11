@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"action_setting_first_person_move_speed",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"action_setting_first_person_move_speed",
+  "parent":{
+    "name":"Controls",
+    "path":"folders/Scripts/App/Actions/Settings/Controls.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

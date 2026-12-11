@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"button_label_width",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"button_label_width",
+  "parent":{
+    "name":"Button",
+    "path":"folders/Scripts/App/Interface/Components/Button.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
