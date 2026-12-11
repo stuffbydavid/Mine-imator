@@ -113,7 +113,9 @@ function preview_draw(preview, xx, yy, width, height)
 			}
 		}
 		
-		m = (1 - 0.25 * mouse_wheel * !preview.xy_lock * !keyboard_check(vk_control))
+		// Zoom
+		var wheel = mouse_wheel_d * !preview.xy_lock * !keyboard_check(vk_control);
+		m = power(1 - 0.25 * sign(wheel), abs(wheel))
 		if (m != 1)
 		{
 			var zoommin = 0.1;

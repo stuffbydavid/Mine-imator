@@ -408,11 +408,8 @@ namespace CppProject
 		if (delta == 0)
 			delta = event->angleDelta().x();
 
-		if (delta < 0)
-			mouseWheel = -1;
-		else if (delta > 0)
-			mouseWheel = 1;
-		else
-			mouseWheel = 0;
+		// Ignore events without movement
+		if (delta != 0)
+			mouseWheel = (delta < 0 ? -1 : 1);
 	}
 }

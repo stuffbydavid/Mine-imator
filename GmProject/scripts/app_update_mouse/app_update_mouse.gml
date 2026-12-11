@@ -22,6 +22,31 @@ function app_update_mouse()
 	mouse_wheel_dx = mouse_wheel_delta_x()
 	mouse_wheel_dy = mouse_wheel_delta_y()
 	
+	// Main wheel axis
+	mouse_wheel_d = (mouse_wheel_dy != 0 ? mouse_wheel_dy : mouse_wheel_dx)
+	
+	// Accumulate whole wheel steps
+	var mods = keyboard_check(vk_shift) * 4 + keyboard_check(vk_alt) * 2 + keyboard_check(vk_control);
+	if (mods != mouse_wheel_step_mods)
+	{
+		mouse_wheel_step_acc = 0
+		mouse_wheel_step_mods = mods
+	}
+	
+	if (mouse_wheel_d != 0)
+	{
+		if (sign(mouse_wheel_d) != sign(mouse_wheel_step_acc) || mouse_wheel_step_timer > 500)
+			mouse_wheel_step_acc = 0
+		
+		mouse_wheel_step_acc += mouse_wheel_d
+		mouse_wheel_step_timer = 0
+	}
+	else
+		mouse_wheel_step_timer += (1/max(1, fps)) * 1000
+	
+	mouse_wheel_step = sign(mouse_wheel_step_acc) * floor(abs(mouse_wheel_step_acc) + 0.001)
+	mouse_wheel_step_acc -= mouse_wheel_step
+	
 	if (mouse_left_pressed || mouse_right_pressed)
 	{
 		mouse_click_x = mouse_x
