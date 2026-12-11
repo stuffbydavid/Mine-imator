@@ -16,7 +16,7 @@ function window_draw_load_assets()
 		window_taskbar_progress_state_set()
 		window_flash()
 		
-		window_state = "startup"
+		window_state = (setting_home_screen_fullscreen ? "startup" : "")
 		app_startup_interface()
 		window_set_min_height(100)
 		

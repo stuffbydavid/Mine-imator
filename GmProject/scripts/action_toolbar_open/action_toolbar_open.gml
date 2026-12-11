@@ -5,7 +5,7 @@ function action_toolbar_open(fn = "")
 	if (fn != "" && !file_exists_lib(fn))
 	{
 		error("error/open_project_exists")
-		return 0
+		return false
 	}
 	
 	if (project_changed)
@@ -14,8 +14,8 @@ function action_toolbar_open(fn = "")
 		if (btn = 0)
 			project_save()
 		else if (btn != 1)
-			return 0
+			return false
 	}			
 	
-	project_load(fn)
+	return project_load(fn)
 }
