@@ -24,7 +24,7 @@
   ],
   "name":"spr_pattern_left",
   "nineSlice":null,
-  "origin":9,
+  "origin":0,
   "parent":{
     "name":"Interface",
     "path":"folders/Sprites/Interface.yy",
@@ -82,7 +82,7 @@
       "y":0.0,
     },
     "volume":1.0,
-    "xorigin":-1,
+    "xorigin":0,
     "yorigin":0,
   },
   "swatchColours":null,

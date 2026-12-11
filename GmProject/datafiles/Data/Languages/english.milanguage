@@ -301,6 +301,8 @@
 		"version": "v %1",
 		"new_project": "New project",
 		"browse": "Browse...",
+		"upgrade": "Upgrade",
+		"tutorials": "Tutorials",
 		"recent_projects": "Recent projects",
 		"loading_assets": "Preparing %1 assets",
 		"splash_author": "Art by %1",
@@ -338,6 +340,7 @@
 		"donate": "Donate"
 	},
 	"recent/": {
+		"caption": "Recent projects",
 		"last_opened": "Last opened",
 		"last_opened/": {
 			"recently": "Last opened recently",
@@ -531,7 +534,7 @@
 		"file/": {
 			"new": "New project...",
 			"open": "Open project",
-			"recent": "Open recent...",
+			"recent": "Recent projects...",
 			"last_backup": "Recover last backup",
 			"save": "Save project",
 			"save_as": "Save project as...",
@@ -5428,6 +5431,11 @@
 		"compact": "Compact panels",
 		"compact_timeline": "Compact timeline list",
 		"reduced_motion": "Reduced motion",
+		"home_screen": "Home screen",
+		"home_screen/": {
+			"popup": "Popup",
+			"fullscreen": "Fullscreen"
+		},
 		"timeline": "TIMELINE",
 		"timeline/": {
 			"auto_scroll": "Auto-scroll when playing animation",

@@ -21,6 +21,7 @@ function new_popup(name, script, wid, hei, block, custom = false, revert = false
 		self.block = block
 		self.custom = custom
 		self.revert = revert
+		revert_to = null
 		
 		if (closebutton != null)
 			close_button = closebutton

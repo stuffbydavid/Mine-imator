@@ -8,6 +8,7 @@ function popup_show(popup)
 	
 	popup_current = popup
 	popup_current.height_ready = false
+	popup_current.revert_to = null
 	
 	log("Show popup", popup_current.name)
 	

@@ -3,11 +3,43 @@ function app_startup_interface_popups()
 	// Welcome
 	popup_welcome = new_popup("welcome", popup_welcome_draw, 420, 159, true, false, false, false)
 	
+	// Startup
+	popup_startup = new_popup("startup", popup_startup_draw, 760, 548, true, true, false, false)
+	with (popup_startup)
+	{
+		splash = null
+		recent_scrollbar = new_obj(obj_scrollbar)
+	}
+	
+	if (file_exists_lib(splash_directory + "splashes.json"))
+	{
+		var map = json_load(splash_directory + "splashes.json");
+		if (ds_map_valid(map))
+		{
+			var splashlist = map[?"splashes"];
+			if (ds_list_valid(splashlist) && ds_list_size(splashlist) > 0)
+			{
+				var splashmap, splashfile;
+				splashmap = splashlist[|irandom(ds_list_size(splashlist) - 1)]
+				splashfile = splash_directory + splashmap[?"file"]
+				
+				if (file_exists_lib(splashfile))
+					popup_startup.splash = texture_create(splashfile, false, false)
+			}
+			ds_map_destroy(map)
+		}
+	}
+
+	// Recent projects
+	popup_recent = new_popup("recent", popup_recent_draw, 640, null, true)
+	with (popup_recent)
+		recent_scrollbar = new_obj(obj_scrollbar)
+	
 	// About
-	popup_about = new_popup("about", popup_about_draw, 542, 480, true, true, false, true)
+	popup_about = new_popup("about", popup_about_draw, 542, 480, true, true, true, true)
 	
 	// New project
-	popup_newproject = new_popup("new_project", popup_newproject_draw, 380, null, true)
+	popup_newproject = new_popup("new_project", popup_newproject_draw, 380, null, true, false, true)
 	with (popup_newproject)
 	{
 		folder = ""
