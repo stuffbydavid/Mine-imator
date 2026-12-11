@@ -1,5 +1,7 @@
 function popup_upgrade_draw()
 {
+	popup_current.button_data[1][e_popup_button.VISIBLE] = key_expired
+
 	var pagealpha, pageoff;
 	pagealpha = ease("easeoutcirc", popup_current.page_ani)
 	pageoff = pagealpha * 16
@@ -61,57 +63,12 @@ function popup_upgrade_draw()
 		popup_upgrade.tbx_key.text = string(clipboard_get_text())
 	
 	tab_next()
-	dy += 10
+	dy += 4
 	
 	if (popup_upgrade.warntext != "")
 	{
-		tab_control(16)
+		tab_control(12)
 		draw_label(text_get(popup_upgrade.warntext), dx + dw/2, dy + 8, fa_center, fa_bottom, c_error, 1, font_caption)
 		tab_next()
 	}
-	
-	tab_control_button_label()
-	if (draw_button_label("upgrade/continue", dx + dw/2 + (key_expired ? 8 : 0), dy, null, icons.KEY, e_button.PRIMARY, null, key_expired ? e_anchor.LEFT : e_anchor.CENTER))
-	{
-		var key = popup_upgrade.tbx_key.text;
-		
-		if (key_valid(key))
-		{
-			if (key = key_current && key_expired)
-				popup_upgrade.warntext = "error/key_expired"
-			
-			else if (key = key_current && key_current_date_invalid)
-				popup_upgrade.warntext = "error/upgrade"
-			else
-			{
-				popup_upgrade.warntext = ""
-				
-				trial_upgrade(key)
-				
-				if (popup_switch_from)
-					popup_switch(popup_switch_from)
-				else
-				{
-					// Open "Advanced mode" popup
-					if (popup_current.open_advanced)
-					{
-						popup_switch(popup_advanced)
-						popup_upgrade.open_advanced = false
-					}
-					else
-						popup_close()
-				}
-			}
-		}
-		else
-			popup_upgrade.warntext = "error/upgrade"
-	}
-	
-	if (key_expired && draw_button_label("upgrade/dismiss", dx + dw/2 - 8, dy, null, null, e_button.SECONDARY, null, e_anchor.RIGHT))
-	{
-		key_expired_dismissed = true
-		key_save()
-		popup_close()
-	}
-	tab_next()
 }

@@ -77,7 +77,7 @@ function tab_properties_library_character()
 	{
 		tab_control_button_label()
 				
-		if (draw_button_label("bench/pattern_editor", dx, dy, dw, icons.CUSTOMIZATION, e_button.SECONDARY))
+		if (draw_button_label("bench/pattern_editor", dx + dw / 2, dy, null, icons.CUSTOMIZATION, e_button.NORMAL, null, e_anchor.CENTER))
 			popup_pattern_editor_show(temp_edit)
 				
 		tab_next()
@@ -91,7 +91,7 @@ function tab_properties_library_character()
 	{
 		tab_control_button_label()
 				
-		if (draw_button_label("bench/armor_editor", dx, dy, dw, icons.ACCESSORY_EDIT, e_button.SECONDARY))
+		if (draw_button_label("bench/armor_editor", dx + dw / 2, dy, null, icons.ACCESSORY_EDIT, e_button.NORMAL, null, e_anchor.CENTER))
 			popup_armor_editor_show(temp_edit)
 				
 		tab_next()

@@ -64,14 +64,13 @@ function tab_properties_library_shape()
 			var mappedwid, exportwid;
 			draw_set_font(font_label)
 			mappedwid = 48 + string_width(text_get("library/shape/tex_mapped"))
-			draw_set_font(font_button)
-			exportwid = 52 + string_width(text_get("library/shape/tex_save_map"))
+			exportwid = button_label_width("library/shape/tex_save_map", icons.TEXTURE_EXPORT)
 					
 			if (dw >= mappedwid + exportwid + 8)
 			{
 				tab_control_button_label()
 				draw_checkbox("library/shape/tex_mapped", dx, dy + 4, temp_edit.shape_tex_mapped, action_lib_shape_tex_mapped, "library/shape/tex_mapped_tip")
-				if (draw_button_label("library/shape/tex_save_map", dx + dw, dy, exportwid, icons.TEXTURE_EXPORT, e_button.SECONDARY, null, e_anchor.RIGHT))
+				if (draw_button_label("library/shape/tex_save_map", dx + dw, dy, exportwid, icons.TEXTURE_EXPORT, e_button.NORMAL, null, e_anchor.RIGHT))
 					action_lib_shape_save_map(temp_edit.type)
 				tab_next()
 			}
@@ -82,7 +81,7 @@ function tab_properties_library_shape()
 				tab_next()
 						
 				tab_control_button_label()
-				if (draw_button_label("library/shape/tex_save_map", dx, dy, dw, icons.TEXTURE_EXPORT, e_button.SECONDARY))
+				if (draw_button_label("library/shape/tex_save_map", dx + dw / 2, dy, exportwid, icons.TEXTURE_EXPORT, e_button.NORMAL, null, e_anchor.CENTER))
 					action_lib_shape_save_map(temp_edit.type)
 				tab_next()
 			}

@@ -2,7 +2,7 @@
 
 function project_save_as()
 {
-	var dirname = setting_project_folder + popup_saveas.folder;
+	var dirname = setting_project_folder + popup_save_as.folder;
 	
 	directory_create_lib(setting_project_folder)
 	directory_create_lib(dirname)
@@ -15,9 +15,9 @@ function project_save_as()
 	
 	log("Saving project as new", dirname)
 	
-	project_name = popup_saveas.tbx_name.text
-	project_author = popup_saveas.tbx_author.text
-	project_description = popup_saveas.tbx_description.text
+	project_name = popup_save_as.tbx_name.text
+	project_author = popup_save_as.tbx_author.text
+	project_description = popup_save_as.tbx_description.text
 	
 	load_folder = project_folder
 	project_folder = dirname

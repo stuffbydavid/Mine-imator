@@ -136,9 +136,9 @@ function tab_properties_resources_edit()
 	{
 		// Size
 		axis_edit = X
-		textfield_group_add("resources/item_sheet_size_columns", res_edit.item_sheet_size[X], minecraft_item_sheet_size[e_item_sheet.SIZE16][X], action_res_item_sheet_size, axis_edit, tab.resources.tbx_item_sheet_width, null, 1, 1, no_limit)
+		textfield_group_add("resources/item_sheet_size_columns", res_edit.item_sheet_size[X], minecraft_item_sheet_size[e_item_sheet.SIZE16][X], action_res_item_sheet_size, axis_edit, tab.resources.tbx_item_sheet_width, null, 0.5, 1, no_limit)
 		axis_edit = Y
-		textfield_group_add("resources/item_sheet_size_rows", res_edit.item_sheet_size[Y], minecraft_item_sheet_size[e_item_sheet.SIZE16][Y], action_res_item_sheet_size, axis_edit, tab.resources.tbx_item_sheet_height, null, 1, 1, no_limit)
+		textfield_group_add("resources/item_sheet_size_rows", res_edit.item_sheet_size[Y], minecraft_item_sheet_size[e_item_sheet.SIZE16][Y], action_res_item_sheet_size, axis_edit, tab.resources.tbx_item_sheet_height, null, 0.5, 1, no_limit)
 		
 		tab_control_textfield_group(true)
 		draw_textfield_group("resources/item_sheet_size_grid", dx, dy, dw, 0.1, 1, no_limit, 1, true)
@@ -158,12 +158,10 @@ function tab_properties_resources_edit()
 	
 	if (res_edit.type = e_res_type.SCHEMATIC || res_edit.type = e_res_type.FROM_WORLD)
 	{
-		var settingswid;
-		draw_set_font(font_button)
-		settingswid = string_width(text_get("resources/block_settings")) + 60
+		var settingswid = button_label_width("resources/block_settings", icons.BLOCK);
 	
 		tab_control_button_label()
-		if (draw_button_label("resources/block_settings", dx + dw / 2, dy, settingswid, icons.BLOCK, e_button.SECONDARY, null, e_anchor.CENTER, !res_edit.ready))
+		if (draw_button_label("resources/block_settings", dx + dw / 2, dy, settingswid, icons.BLOCK, e_button.NORMAL, null, e_anchor.CENTER, !res_edit.ready))
 			popup_block_settings_show(res_edit)
 		tab_next()
 
@@ -218,15 +216,14 @@ function tab_properties_resources_edit()
 		tab_control_button_label()
 		
 		var buttonwidth, buttonx;
-		draw_set_font(font_button)
-		buttonwidth = max(string_width(text_get("resources/reload_from_world")), string_width(text_get("resources/open_world_folder"))) + 52
+		buttonwidth = max(button_label_width("resources/reload_from_world", icons.REFRESH), button_label_width("resources/open_world_folder", icons.FOLDER))
 		buttonwidth = min(buttonwidth, floor((dw - 8) / 2))
 		buttonx = dx + (dw - buttonwidth * 2 - 8) / 2
 
-		if (draw_button_label("resources/reload_from_world", buttonx, dy, buttonwidth, icons.REFRESH, e_button.PRIMARY))
+		if (draw_button_label("resources/reload_from_world", buttonx, dy, buttonwidth, icons.REFRESH, e_button.FILLED))
 			action_res_reload_world()
 
-		if (draw_button_label("resources/open_world_folder", buttonx + buttonwidth + 8, dy, buttonwidth, icons.FOLDER, e_button.SECONDARY))
+		if (draw_button_label("resources/open_world_folder", buttonx + buttonwidth + 8, dy, buttonwidth, icons.FOLDER, e_button.NORMAL))
 			action_res_open_world_folder()
 
 		tab_next()

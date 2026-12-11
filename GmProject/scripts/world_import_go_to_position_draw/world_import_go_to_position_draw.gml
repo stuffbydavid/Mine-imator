@@ -12,7 +12,7 @@ function world_import_go_to_position_draw()
 	tab_next()
 	
 	tab_control_button_label()
-	if (draw_button_label("world_import/go_to_position", dx, dy, dw, icons.PATH_POINT, e_button.PRIMARY, null, e_anchor.LEFT))
+	if (draw_button_label("world_import/go_to_position", dx + dw / 2, dy, null, icons.PATH_POINT, e_button.FILLED, null, e_anchor.CENTER))
 		world_import_go_to_position(world_import_settings_go_to_position_x, world_import_settings_go_to_position_z)
 	tab_next()
 	

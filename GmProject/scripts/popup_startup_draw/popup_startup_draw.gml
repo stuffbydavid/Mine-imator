@@ -30,10 +30,9 @@ function popup_startup_draw()
 		var sortwid;
 		draw_textfield("startup/search", listx, listy, 200, 24, tbx_recent_search, action_recent_search, text_get("recent/search_caption"), "none")
 		
-		draw_set_font(font_button)
-		sortwid = string_width(text_get("startup/sort_by")) + button_icon_padding
+		sortwid = button_label_width("startup/sort_by", icons.SORT_DOWN)
 		
-		if (draw_button_label("startup/sort_by", listx + listwidth - sortwid, listy - 4, null, icons.SORT_DOWN, e_button.TERTIARY))
+		if (draw_button_label("startup/sort_by", listx + listwidth - sortwid, listy - 4, null, icons.SORT_DOWN, e_button.NO_FILL))
 		{
 			menu_settings_set(listx + listwidth - sortwid, listy - 4, "startup/sort_by", 32)
 			settings_menu_script = null
@@ -54,14 +53,14 @@ function popup_startup_draw()
 	// Buttons
 	dy += bannerheight + 36
 	
-	if (draw_button_label("startup/new_project", buttonx, dy, buttonwidth, icons.FILE, e_button.PRIMARY))
+	if (draw_button_label("startup/new_project", buttonx, dy, buttonwidth, icons.FILE, e_button.FILLED))
 	{
-		popup_newproject_clear()
-		popup_switch(popup_newproject)
+		popup_new_project_clear()
+		popup_switch(popup_new_project)
 	}
 	dy += 32 + 12
 	
-	if (draw_button_label("startup/browse", buttonx, dy, buttonwidth, icons.FOLDER, e_button.SECONDARY))
+	if (draw_button_label("startup/browse", buttonx, dy, buttonwidth, icons.FOLDER, e_button.NORMAL))
 	{
 		if (project_load())
 		{
@@ -71,13 +70,13 @@ function popup_startup_draw()
 	}
 	dy += 32 + 12
 	
-	if (draw_button_label("startup/tutorials", buttonx, dy, buttonwidth, icons.TUTORIALS, e_button.SECONDARY))
+	if (draw_button_label("startup/tutorials", buttonx, dy, buttonwidth, icons.TUTORIALS, e_button.NORMAL))
 		open_url(link_tutorials)
 	dy += 32 + 12
 
 	if (trial_version)
 	{
-		if (draw_button_label("startup/upgrade", buttonx, dy, buttonwidth, icons.STAR, e_button.SECONDARY))
+		if (draw_button_label("startup/upgrade", buttonx, dy, buttonwidth, icons.STAR, e_button.NORMAL))
 		{
 			popup_switch(popup_upgrade)
 			popup_upgrade.page = 0

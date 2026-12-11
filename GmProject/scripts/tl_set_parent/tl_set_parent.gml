@@ -88,11 +88,15 @@ function tl_set_parent(newparent, index = -1, preserve = false, hobj = null, app
 		tl_value_set_vec3(e_value.SCA_X, action[e_parent_action.SCA], true)
 	}
 
-	// Apply custom rotation point
+	// Apply a custom rotation point or restore the default for false
 	if (is_array(action) && array_length(action) > e_parent_action.ROT_POINT)
 	{
-		rot_point_custom = true
-		rot_point = point3D_copy(action[e_parent_action.ROT_POINT])
+		rot_point_custom = is_array(action[e_parent_action.ROT_POINT])
+		if (rot_point_custom)
+			rot_point = point3D_copy(action[e_parent_action.ROT_POINT])
+		else if (!has_temp)
+			temp_update_rot_point()
+		
 		tl_update_rot_point()
 	}
 

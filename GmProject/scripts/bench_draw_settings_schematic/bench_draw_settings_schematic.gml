@@ -2,7 +2,7 @@ function bench_draw_settings_schematic()
 {
 	// Schematic
 	var settingsh, listh;
-	settingsh = ui_large_height * 2 + 48
+	settingsh = ui_large_height * 2 + 44
 	settingsh += (ui_large_height + 8) * (1 + 2 * project_render_material_maps)
 	listh = bench_get_list_height(settingsh, schematic_list_minimum_items)
 	
@@ -65,6 +65,8 @@ function bench_draw_settings_schematic()
 		draw_button_menu("bench/block_tex_normal", e_menu.LIST, dx, dy, dw, ui_large_height, bench_settings.block_tex_normal, res_eval(bench_settings.block_tex_normal).display_name, action_bench_block_tex_normal, false, res_eval(bench_settings.block_tex_normal).block_preview_texture, null, "", null, null, content_capwid)
 		dy += (ui_large_height + 8)
 	}
+
+	dy -= 4
 
 	bench_create_disabled = (bench_settings.scenery = null)
 	

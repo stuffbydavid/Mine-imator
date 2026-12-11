@@ -1,5 +1,7 @@
 function bench_draw_settings_text()
 {
+	bench_buttons_bottom = false
+
 	// Text
 	var labelhei = 32;
 	tab_control(126 + labelhei)

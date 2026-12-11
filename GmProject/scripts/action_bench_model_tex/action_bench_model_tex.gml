@@ -3,10 +3,22 @@
 
 function action_bench_model_tex(res)
 {
+	var texname, custom;
+	texname = bench_settings.model_name
+	custom = (bench_settings.type = e_temp_type.MODEL)
+
 	if (history_undo)
+	{
 		res = history_undo_res()
+		texname = history_data.old_model_tex_name
+		custom = history_data.model_tex_custom
+	}
 	else if (history_redo)
+	{
 		res = history_redo_res()
+		texname = history_data.new_model_tex_name
+		custom = history_data.model_tex_custom
+	}
 	else
 	{
 		var fn = "";
@@ -35,14 +47,14 @@ function action_bench_model_tex(res)
 			
 			case e_option.DOWNLOAD_SKIN: // Download, start
 			{
-				popup_downloadskin_show(action_bench_model_tex)
+				popup_download_skin_show(action_bench_model_tex)
 				return 0
 			}
 			
 			case e_option.DOWNLOAD_SKIN_DONE: // Download, done
 			{
 				directory_create_lib(skins_directory_get())
-				fn = skins_directory_get() + popup_downloadskin.username + ".png"
+				fn = skins_directory_get() + popup_download_skin.username + ".png"
 				file_copy_lib(download_image_file, fn)
 				
 				res = new_res(fn, e_res_type.DOWNLOADED_SKIN)
@@ -55,12 +67,28 @@ function action_bench_model_tex(res)
 			}
 		}
 		
-		history_set_res(action_bench_model_tex, fn, bench_settings.model_tex, res)
+		var prevres, hobj;
+		prevres = custom ? bench_settings.model_tex : bench_settings.model_tex_saved
+		hobj = history_set_res(action_bench_model_tex, fn, prevres, res)
+		hobj.old_model_tex_name = bench_settings.model_tex_name
+		hobj.new_model_tex_name = texname
+		hobj.model_tex_custom = custom
 	}
 	
 	with (bench_settings)
 	{
-		model_tex = res
+		if (custom)
+		{
+			if (self.type = e_temp_type.MODEL)
+				model_tex = res
+		}
+		else
+		{
+			model_tex_name = texname
+			model_tex_saved = res
+			if (self.type != e_temp_type.MODEL)
+				model_tex = (model_name = model_tex_name ? model_tex_saved : project_pack_res)
+		}
 		temp_update_model_shape()
 		
 		with (preview)

@@ -132,6 +132,7 @@ function res_event_create()
 	scenery_models_reload = false
 	scenery_legacy = false
 	scenery_source = ""
+	scenery_import_hobj = null
 	scenery_block_map = ds_map_create()
 	
 	scenery_tl_set = false

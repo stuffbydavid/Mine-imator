@@ -28,7 +28,7 @@ function app_place_update_selection()
 		// Only placement categories acquire a new parent
 		if (tl.type = e_tl_type.ITEM || type_is_block(tl.type))
 		{
-			target = (place_target_tl != null ? place_target_tl : app)
+			target = app
 			
 			if (place_target_tl != null)
 				with (tl)

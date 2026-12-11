@@ -61,14 +61,14 @@ function settings_save()
 
 			for (var i = 0; i < array_length(hotbar.blocks); i++)
 			{
-				var block, name, state, vars;
+				var block, assetname, state, vars;
 				block = hotbar.blocks[i]
-				name = ""
+				assetname = ""
 				state = ""
 				
 				if (block[0] != null)
 				{
-					name = block[0].name
+					assetname = block[0].name
 					vars = state_vars_remove_build(block[1])
 					
 					for (var s = 0; s < array_length(vars); s += 2)
@@ -79,7 +79,7 @@ function settings_save()
 					}
 				}
 
-				json_save_array_value([ json_string_encode(name), json_string_encode(state) ])
+				json_save_array_value([ json_string_encode(assetname), json_string_encode(state) ])
 			}
 
 			json_save_array_done()

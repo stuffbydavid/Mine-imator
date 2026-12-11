@@ -249,6 +249,8 @@ function tab_object_editor_particles()
 	
 	if (obj_edit.pc_destroy_at_time)
 	{
+		dy += 2
+
 		tab_object_editor_particles_value("particle_editor/destroy/lifespan",
 			obj_edit.pc_destroy_at_time_seconds, obj_edit.pc_destroy_at_time_israndom, obj_edit.pc_destroy_at_time_random_min, obj_edit.pc_destroy_at_time_random_max,
 			0.05, 0, no_limit, [ 5, 5, 10 ], 0,

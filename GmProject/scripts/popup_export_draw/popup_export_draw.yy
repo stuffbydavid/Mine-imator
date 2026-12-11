@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"popup_export_draw",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"popup_export_draw",
+  "parent":{
+    "name":"Export",
+    "path":"folders/Scripts/App/Interface/Popups/Export.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

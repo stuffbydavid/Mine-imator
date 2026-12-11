@@ -45,6 +45,7 @@ function action_res_block_settings(tlalltypes, tltypes, integrity, palette, rand
 			old_filter_enabled = res_edit.scenery_filter_enabled
 			old_filter_mode = res_edit.scenery_filter_mode
 			old_filter_array = array_copy_1d(res_edit.scenery_filter_array)
+			old_filter_mask = array_copy_1d(res_edit.scenery_filter_mask)
 		
 			new_tl_all_types = tlalltypes
 			new_tl_types = array_copy_1d(tltypes)

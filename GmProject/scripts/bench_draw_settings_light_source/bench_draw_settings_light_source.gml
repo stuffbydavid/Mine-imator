@@ -1,5 +1,7 @@
 function bench_draw_settings_light_source()
 {
+	bench_buttons_bottom = false
+
 	tab_control_togglebutton()
 	togglebutton_add("type/point_light", icons.LIGHT_POINT, e_tl_type.POINT_LIGHT, bench_settings.light_type = e_tl_type.POINT_LIGHT, action_bench_light_type)
 	togglebutton_add("type/spot_light", icons.LIGHT_SPOT, e_tl_type.SPOT_LIGHT, bench_settings.light_type = e_tl_type.SPOT_LIGHT, action_bench_light_type)

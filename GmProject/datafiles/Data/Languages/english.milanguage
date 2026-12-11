@@ -767,16 +767,21 @@
 		"environment_tip": "A timeline that can change the environment during the animation.",
 		"path_tip": "A 3D path that can be used for moving objects and particles along. Paths are built by parenting path points."
 	},
+	"popup/": {
+		"save": "Save",
+		"confirm": "Confirm",
+		"cancel": "Cancel",
+		"dismiss": "Dismiss",
+		"not_now": "Not now"
+	},
 	"download_skin/": {
 		"caption": "Download skin",
 		"username": "Username",
 		"downloading": "Downloading...",
-		"name": "Skin of %1",
-		"done": "Done"
+		"name": "Skin of %1"
 	},
 	"save_as/": {
 		"caption": "Save project as",
-		"save": "Save",
 		"copy": "%1 copy"
 	},
 	"export_movie/": {
@@ -805,7 +810,6 @@
 		"blend_mode_warning": "Custom blend modes on objects may not render correctly.",
 		"include_hidden": "Include hidden objects",
 		"watermark": "Show watermark",
-		"save": "Save",
 		"samples": "Sample %1 of %2",
 		"samples_per_second": "%1 samples per second",
 		"frame": "Frame %1 of %2",
@@ -833,9 +837,7 @@
 		"include_hidden": "Include hidden objects",
 		"remove_background": "Remove background",
 		"blend_mode_warning": "Custom blend modes on objects may not render correctly.",
-		"watermark": "Show watermark",
-		"save": "Save",
-		"cancel": "Cancel"
+		"watermark": "Show watermark"
 	},
 	"upgrade/": {
 		"caption": "Upgrade",
@@ -844,20 +846,17 @@
 		"page_1": "Unlock \"Advanced mode\" and get access to all animation features.",
 		"page_2": "Unlock the \"Realistic\" renderer in projects.",
 		"expired_key": "Your key has expired after 6 months, visit the Mine-imator website to get a new one.",
-		"continue": "Upgrade",
-		"dismiss": "Dismiss"
+		"continue": "Upgrade"
 	},
 	"advanced/": {
 		"caption": "Advanced mode",
 		"info": "You're currently in \"Simple mode\". Enabling \"Advanced mode\" unlocks more features, however it's not recommended for new users still learning the basics.",
-		"enable": "Enable",
-		"not_now": "Not now"
+		"enable": "Enable"
 	},
 	"modelbench/": {
 		"caption": "Try out Modelbench!",
 		"info": "Create custom models for your projects with Modelbench, the free and easy to use modeling tool for Mine-imator!",
 		"download": "Get Modelbench",
-		"not_now": "Not now",
 		"dont_show": "Don't show again"
 	},
 	"pattern_editor/": {
@@ -868,8 +867,6 @@
 		"layers": "LAYERS",
 		"colors": "COLORS",
 		"patterns": "PATTERNS",
-		"done": "Done",
-		"cancel": "Cancel",
 		"patterns/": {
 			"base": "Base",
 			"border": "Bordure",
@@ -918,7 +915,6 @@
 	},
 	"armor_editor/": {
 		"caption": "Armor editor",
-		"confirm": "Confirm",
 		"helmet": "Helmet",
 		"chestplate": "Chestplate",
 		"leggings": "Leggings",
@@ -2306,7 +2302,6 @@
 	},
 	"world_settings/": {
 		"caption": "World settings",
-		"confirm": "Confirm",
 		"unload_regions": "Unload regions far away",
 		"unload_regions_tip": "Automatically unload regions to save on memory usage."
 	},
@@ -2329,8 +2324,7 @@
 		"filter_remove": "Remove",
 		"filter_keep": "Keep",
 		"filter_blocks": "Source blocks",
-		"filter_filtered": "Filtered blocks",
-		"confirm": "Confirm"
+		"filter_filtered": "Filtered blocks"
 	},
 	"block/": {
 		"stone": "Stone",
@@ -4811,7 +4805,6 @@
 		"grid": "Grid",
 		"columns": "Columns",
 		"rows": "Rows",
-		"confirm": "Confirm",
 		"do_all": "Do this for all images"
 	},
 	"import_item_sheet/": {
@@ -4819,8 +4812,7 @@
 		"is_sheet": "Item sheet",
 		"grid": "Grid",
 		"columns": "Columns",
-		"rows": "Rows",
-		"confirm": "Confirm"
+		"rows": "Rows"
 	},
 	"build_tool/": {
 		"first_person_tip": "Press Escape or %1 to cancel first-person mode.",

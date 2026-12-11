@@ -14,10 +14,10 @@ function window_draw_world_import()
 	content_x = 0
 	content_y = toolbar_size
 	content_width = window_width
-	content_height = 40
+	content_height = 42
 	
 	dx = content_x + 12
-	dy = content_y + 8
+	dy = content_y + (content_height - 24) / 2
 	dw = content_width
 	dh = content_height
 	
@@ -29,10 +29,7 @@ function window_draw_world_import()
 	confirmh = 64
 	
 	if (hasselection)
-	{
-		draw_set_font(font_heading_big)
-		confirmw = string_width(text_get("world_import/confirm")) + 70
-	}
+		confirmw = button_label_width("world_import/confirm", null, 35, font_heading_big)
 	else
 		confirmw = 0
 	
@@ -61,9 +58,8 @@ function window_draw_world_import()
 	content_mouseon = true
 	
 	// Cancel
-	draw_set_font(font_button)
-	dw = string_width(text_get("world_import/cancel")) + 24
-	if (draw_button_label("world_import/cancel", dx, content_y + 4, null, null, e_button.SECONDARY, null, e_anchor.LEFT))
+	dw = button_label_width("world_import/cancel")
+	if (draw_button_label("world_import/cancel", dx, content_y + 4, null, null, e_button.NORMAL, null, e_anchor.LEFT))
 	{
 		window_state = ""
 		world_import_cancel()
@@ -130,7 +126,7 @@ function window_draw_world_import()
 	
 	dx += dw + spacing
 	if (draw_button_icon("world_import/settings", dx, dy, dw, dw, false, icons.SCENERY_SETTINGS, null, false, "world_import/settings_tip"))
-		popup_show(popup_world_settings)
+		popup_world_settings_show()
 	
 	dx += dw
 	
@@ -146,24 +142,23 @@ function window_draw_world_import()
 	draw_label(text_get("world_import/selection") + ":", dx, content_y + content_height / 2, fa_left, fa_middle, c_text_secondary, a_text_secondary)
 	
 	dx += dw + spacing
-	draw_set_font(font_button)
-	dw = string_width(text_get("world_import/selection_small")) + 24
-	if (draw_button_label("world_import/selection_small", dx, dy, null, null, e_button.SECONDARY, null, e_anchor.LEFT, !worldpicked))
+	dw = button_label_width("world_import/selection_small")
+	if (draw_button_label("world_import/selection_small", dx, dy, null, null, e_button.NORMAL, null, e_anchor.LEFT, !worldpicked))
 		world_import_set_selection("small")
 	
 	dx += dw + spacing
-	dw = string_width(text_get("world_import/selection_medium")) + 24
-	if (draw_button_label("world_import/selection_medium", dx, dy, null, null, e_button.SECONDARY, null, e_anchor.LEFT, !worldpicked))
+	dw = button_label_width("world_import/selection_medium")
+	if (draw_button_label("world_import/selection_medium", dx, dy, null, null, e_button.NORMAL, null, e_anchor.LEFT, !worldpicked))
 		world_import_set_selection("medium")
 	
 	dx += dw + spacing
-	dw = string_width(text_get("world_import/selection_large")) + 24
-	if (draw_button_label("world_import/selection_large", dx, dy, null, null, e_button.SECONDARY, null, e_anchor.LEFT, !worldpicked))
+	dw = button_label_width("world_import/selection_large")
+	if (draw_button_label("world_import/selection_large", dx, dy, null, null, e_button.NORMAL, null, e_anchor.LEFT, !worldpicked))
 		world_import_set_selection("large")
 	
 	dx += dw + spacing
 	dw = 24
-	if (draw_button_icon("world_import/export", dx, content_y + 8, dw, dw, false, icons.SCENERY_EXPORT, null, !worldpicked || !world_import_has_selection(), "world_import/export_tip"))
+	if (draw_button_icon("world_import/export", dx, content_y + (content_height - dw) / 2, dw, dw, false, icons.SCENERY_EXPORT, null, !worldpicked || !world_import_has_selection(), "world_import/export_tip"))
 		world_import_export_schematic()
 	
 	if (worldpicked && world_import_has_selection())
@@ -182,7 +177,7 @@ function window_draw_world_import()
 	content_height = window_height
 	
 	if (hasselection)
-		if (draw_button_label("world_import/confirm", confirmx, confirmy, confirmw, null, e_button.BIG, null, e_anchor.LEFT))
+		if (draw_button_label("world_import/confirm", confirmx, confirmy, confirmw, null, e_button.IMPORT_SELECTION, null, e_anchor.LEFT))
 			world_import_confirm()
 	
 	// Applied preview filter

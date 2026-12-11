@@ -84,7 +84,8 @@ function action_tl_place(restore = false)
 	if (window_place || window_busy != "" || tl_edit_amount = 0 || tl_edit = null)
 		return false
 
-	if (tl_edit.part_of != null || tl_edit.parent_is_selected || tl_edit.lock || !tl_edit.value_type[e_value_type.TRANSFORM_POS])
+	if ((tl_edit.type = e_tl_type.MODEL_PART && tl_edit.part_of != null) || tl_edit.parent_is_selected ||
+		tl_edit.lock || !tl_edit.value_type[e_value_type.TRANSFORM_POS])
 		return false
 
 	// Only move selected roots, leaving attached parts and selected children alone
@@ -92,7 +93,7 @@ function action_tl_place(restore = false)
 	for (var t = 0; t < ds_list_size(project_timeline_list); t++)
 	{
 		var tl = project_timeline_list[|t];
-		if (tl.selected && !tl.parent_is_selected && tl.part_of = null && !tl.lock &&
+		if (tl.selected && !tl.parent_is_selected && (tl.type != e_tl_type.MODEL_PART || tl.part_of = null) && !tl.lock &&
 			tl.value_type[e_value_type.TRANSFORM_POS])
 			array_add(roots, tl)
 	}
@@ -194,6 +195,23 @@ function action_tl_place(restore = false)
 			{
 				// Remove retained source cells after their block data has been saved
 				tl_update_block_build(true)
+
+				// Release scenery ownership before moving the block independently
+				if (block_timeline)
+				{
+					var root = part_of;
+					ds_list_delete_value(root.part_list, id)
+					part_of = null
+					part_root = null
+					block_timeline = false
+
+					if (part_list != null)
+						for (var p = 0; p < ds_list_size(part_list); p++)
+							with (part_list[|p])
+								if (part_root = root)
+									part_root = other.id
+				}
+
 				tl_set_parent(app)
 				tl_value_set_matrix(id, hobj.place_matrix[t], false)
 				update_matrix = true

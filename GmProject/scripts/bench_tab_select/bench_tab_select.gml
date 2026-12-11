@@ -45,7 +45,7 @@ function bench_tab_select(tab, key = false)
 				
 				model_state = asset_picker_get_state(mc_assets.model_name_map[?model_name])
 			
-				model_tex = project_pack_res
+				model_tex = (model_name = model_tex_name ? model_tex_saved : project_pack_res)
 				model_tex_material = project_pack_res
 				model_tex_normal = project_pack_res
 			
@@ -64,7 +64,7 @@ function bench_tab_select(tab, key = false)
 				
 				model_state = asset_picker_get_state(mc_assets.model_name_map[?model_name])
 				
-				model_tex = project_pack_res
+				model_tex = (model_name = model_tex_name ? model_tex_saved : project_pack_res)
 				model_tex_material = project_pack_res
 				model_tex_normal = project_pack_res
 			
@@ -83,7 +83,7 @@ function bench_tab_select(tab, key = false)
 				
 				model_state = asset_picker_get_state(mc_assets.model_name_map[?model_name])
 			
-				model_tex = project_pack_res
+				model_tex = (model_name = model_tex_name ? model_tex_saved : project_pack_res)
 				model_tex_material = project_pack_res
 				model_tex_normal = project_pack_res
 			
@@ -99,7 +99,7 @@ function bench_tab_select(tab, key = false)
 				
 				model_name = default_model_part_model
 				model_state = asset_picker_get_state(mc_assets.model_name_map[?model_name])
-				model_tex = project_pack_res
+				model_tex = (model_name = model_tex_name ? model_tex_saved : project_pack_res)
 				model_tex_material = project_pack_res
 				model_tex_normal = project_pack_res
 			

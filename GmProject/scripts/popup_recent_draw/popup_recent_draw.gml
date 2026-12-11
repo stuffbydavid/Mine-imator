@@ -7,10 +7,9 @@ function popup_recent_draw()
 	draw_textfield("recent/search", dx, dy, 240, 24, tbx_recent_search, action_recent_search, text_get("recent/search_caption"), "none")
 	
 	// Sort
-	draw_set_font(font_button)
-	sortwid = string_width(text_get("startup/sort_by")) + button_icon_padding
+	sortwid = button_label_width("startup/sort_by", icons.SORT_DOWN)
 	
-	if (draw_button_label("startup/sort_by", dx + dw - sortwid, dy - 4, null, icons.SORT_DOWN, e_button.TERTIARY))
+	if (draw_button_label("startup/sort_by", dx + dw - sortwid, dy - 4, null, icons.SORT_DOWN, e_button.NO_FILL))
 	{
 		menu_settings_set(dx + dw - sortwid, dy - 4, "startup/sort_by", 32)
 		settings_menu_script = null

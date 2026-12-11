@@ -11,7 +11,7 @@
 /// @arg [disabled]
 /// @arg [ignore]
 
-function draw_button_circle(label, xx, yy, rad = 32, type = e_button.PRIMARY, color = c_accent, icon = null, script = null, value = null, tip = "", disabled = false, ignore = false)
+function draw_button_circle(label, xx, yy, rad = 32, type = e_button.FILLED, color = c_accent, icon = null, script = null, value = null, tip = "", disabled = false, ignore = false)
 {
 	var font, cap, capwid, mouseon, mouseclick;
 	var w, h;
@@ -34,7 +34,7 @@ function draw_button_circle(label, xx, yy, rad = 32, type = e_button.PRIMARY, co
 	var focus, backcolor, backalpha, linecolor, linealpha, contentcolor, contentalpha, contentx;
 	focus = (script = null ? 0 : max(microani_arr[e_microani.ACTIVE], microani_arr[e_microani.PRESS]))
 	
-	if (type = e_button.PRIMARY || type = e_button.BIG)
+	if (type = e_button.FILLED || type = e_button.IMPORT_SELECTION)
 	{
 		backcolor = merge_color(color, merge_color(color, c_white, .25), microani_arr[e_microani.HOVER])
 		backcolor = merge_color(backcolor, merge_color(color, c_white, 1), focus)
@@ -65,13 +65,13 @@ function draw_button_circle(label, xx, yy, rad = 32, type = e_button.PRIMARY, co
 		linealpha = lerp(.75, 1, focus)
 	}
 	
-	if (type = e_button.PRIMARY)
+	if (type = e_button.FILLED)
 	{
 		draw_image(spr_control_dial, 0, xx, yy, (rad+3)/24, (rad+3)/24, linecolor, linealpha)
 		draw_image(spr_circle_32, 0, xx, yy, rad/16, rad/16, backcolor, backalpha)
 	}
 	
-	if (type = e_button.SECONDARY)
+	if (type = e_button.NORMAL)
 	{
 		draw_image(spr_circle_32, 0, xx, yy, rad/16, rad/16, linecolor, linealpha)
 		draw_image(spr_circle_32, 0, xx, yy, rad/16, rad/16, c_level_top, backalpha)

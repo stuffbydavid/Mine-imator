@@ -34,12 +34,18 @@ function popup_draw()
 		}
 		else if (popup_ani = 0)
 		{
+			var closing = popup_current;
 			window_busy = ""
 			if (popup_current != null && popup_current.close_script)
 				script_execute(popup_current.close_script)
-			popup_current = null
-			popup_ani_type = ""
-			popup_switch_from = null
+
+			// A close action may start another popup or resume queued loading
+			if ((popup_current = closing || popup_current = null) && popup_switch_to = null)
+			{
+				popup_current = null
+				popup_ani_type = ""
+				popup_switch_from = null
+			}
 		}
 	}
 	
@@ -73,7 +79,8 @@ function popup_draw()
 		window_busy = ""
 	
 	// Box
-	var boxx, boxy, boxw, boxh, closex, closey;
+	var popup, boxx, boxy, boxw, boxh, closex, closey;
+	popup = popup_current
 	boxw = popup_current.width
 	boxh = floor(popup_current.custom_height)
 
@@ -164,17 +171,35 @@ function popup_draw()
 	// Close
 	if (popup_current.close_button)
 	{
-		var revert = (popup_current.revert && popup_current.revert_to != null);
-		
-		if (draw_button_icon(popup_current.name + "close", closex, closey, 24, 24, false, revert ? icons.ARROW_LEFT : icons.CLOSE, null, false))
+		if (draw_button_icon(popup_current.name + "close", closex, closey, 24, 24, false, icons.CLOSE, null, false))
+			popup_cancel()
+	}
+	
+	// Reserve the footer without including it in the content measurements
+	var buttonhei, footerhei, buttony, buttonscript;
+	buttonhei = 34
+	footerhei = 0
+	buttonscript = null
+	
+	for (var i = 0; i < array_length(popup.button_data); i++)
+	{
+		if (popup.button_data[i][e_popup_button.VISIBLE] && popup.button_data[i][e_popup_button.NAME] != "")
 		{
-			if (revert)
-				popup_switch(popup_current.revert_to)
-			else
-				popup_close()
+			footerhei = buttonhei + 12
+			break
 		}
 	}
 	
+	buttony = boxy + boxh - 12 - buttonhei
+
+	if (footerhei > 0 && !popup.custom)
+	{
+		dh = max(0, buttony - 4 - dy)
+		content_mouseon = (content_mouseon && mouse_y < buttony - 4)
+		clip_end()
+		clip_begin(boxx, boxy, boxw, max(0, buttony - 4 - boxy))
+	}
+
 	if (popup_current.script != null)
 	{
 		if (textbox_jump)
@@ -184,13 +209,67 @@ function popup_draw()
 		dy += 4
 	}
 	
-	if (popup_current.height != null)
+	if (popup_ani_type != "hide" || popup_switch_to != null)
 	{
-		popup_current.custom_height_goal = popup_current.height
-		popup_current.custom_height = popup_current.custom_height_goal
+		if (popup.height != null)
+		{
+			popup.custom_height_goal = popup.height
+			popup.custom_height = popup.custom_height_goal
+		}
+		else
+			popup.custom_height_goal = ceil((dy - boxy + footerhei) / 2) * 2
 	}
-	else
-		popup_current.custom_height_goal = ceil((dy - dy_start) / 2) * 2
+
+	// Draw the configured buttons against the animated bottom edge
+	if (footerhei > 0)
+	{
+		clip_end()
+		clip_begin(boxx, boxy, boxw, boxh)
+		
+		content_x = boxx
+		content_y = boxy
+		content_width = boxw
+		content_height = boxh
+		content_mouseon = app_mouse_box(boxx, boxy, boxw, boxh)
+
+		var widths, totalwid, buttonx, button, wid, disabled;
+		widths = []
+		totalwid = 0
+		
+		for (var i = 0; i < array_length(popup.button_data); i++)
+		{
+			button = popup.button_data[i]
+			wid = 0
+			
+			if (button[e_popup_button.VISIBLE] && button[e_popup_button.NAME] != "")
+			{
+				wid = button_label_width(button[e_popup_button.NAME], button[e_popup_button.ICON])
+				
+				if (totalwid > 0)
+					totalwid += 10
+				
+				totalwid += wid
+			}
+			
+			widths[i] = wid
+		}
+		
+		buttonx = floor(boxx + (boxw - totalwid) / 2)
+		disabled = (popup_ani_type = "hide")
+
+		for (var i = 0; i < array_length(popup.button_data); i++)
+		{
+			button = popup.button_data[i]
+			wid = widths[i]
+			if (wid <= 0)
+				continue
+
+			if (draw_button_label(button[e_popup_button.NAME], buttonx, buttony, wid, button[e_popup_button.ICON], button[e_popup_button.TYPE], null, e_anchor.LEFT, disabled || button[e_popup_button.DISABLED]))
+				buttonscript = button[e_popup_button.SCRIPT]
+			
+			buttonx += wid + 10
+		}
+	}
 
 	popup_current.height_ready = true
 	
@@ -203,4 +282,8 @@ function popup_draw()
 	clip_end()
 
 	draw_set_alpha(1)
+
+	// Run callbacks after restoring the popup's drawing state
+	if (buttonscript != null)
+		script_execute(buttonscript)
 }

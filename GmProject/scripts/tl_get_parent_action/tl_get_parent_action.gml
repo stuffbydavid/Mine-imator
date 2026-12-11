@@ -7,6 +7,11 @@ function tl_get_parent_action(newparent)
 	if (newparent = app || newparent = app.timeline_move_obj)
 		return null
 
+	var arm = ((type = e_tl_type.ITEM || type_is_block(type)) &&
+		newparent.type = e_tl_type.MODEL_PART && newparent.part_of != null && newparent.model_part != null &&
+		(newparent.part_of.type = e_tl_type.CHARACTER || newparent.part_of.type = e_tl_type.MODEL) &&
+		(newparent.model_part_name = "left_arm" || newparent.model_part_name = "right_arm"));
+
 	// Block categories are place targets to block and scenery objects
 	if (type_is_block(type))
 	{
@@ -42,6 +47,9 @@ function tl_get_parent_action(newparent)
 		{
 			action = array_copy_1d(action)
 			action[e_parent_action.TARGET] = newparent
+			if (arm)
+				action[e_parent_action.ROT_POINT] = false
+			
 			return action
 		}
 	}
@@ -122,19 +130,16 @@ function tl_get_parent_action(newparent)
 	}
 
 	// Unmapped objects attach to lower arm halves of characters/models
-	if (newparent.type = e_tl_type.MODEL_PART && newparent.part_of != null && newparent.model_part != null &&
-		(newparent.part_of.type = e_tl_type.CHARACTER || newparent.part_of.type = e_tl_type.MODEL) &&
-		(newparent.model_part_name = "left_arm" || newparent.model_part_name = "right_arm"))
+	if (arm)
 	{
 		if (type = e_tl_type.ITEM)
 		{
 			var action = array_copy_1d(item_parent_action);
 			action[e_parent_action.TARGET] = newparent
+			action[e_parent_action.LOCK] = null
+			action[e_parent_action.ROT_POINT] = false
 			return action
 		}
-		
-		if (!type_is_block(type))
-			return null
 		
 		// Block
 		var action, targetscale, targetsize;
@@ -165,6 +170,8 @@ function tl_get_parent_action(newparent)
 		targetscale /= max(1, targetsize[X], targetsize[Y])
 		action[e_parent_action.TARGET] = newparent
 		action[e_parent_action.SCA] = vec3(targetscale)
+		action[e_parent_action.LOCK] = null
+		action[e_parent_action.ROT_POINT] = false
 		
 		return action
 	}

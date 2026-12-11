@@ -46,7 +46,7 @@ function app_startup_interface()
 	// Shortcut to a debugging project
 	else if (debug_mode)
 	{
-		popup_newproject_clear()
+		popup_new_project_clear()
 		
 		if (debug_project != "")
 		{
@@ -55,15 +55,15 @@ function app_startup_interface()
 			if (!file_exists_lib(debug_project))
 			{
 				setting_project_folder = filename_dir(filename_dir(debug_project)) + "/"
-				popup_newproject.folder = filename_name(filename_dir(debug_project))
-				popup_newproject.tbx_name.text = string_replace(filename_name(debug_project), filename_ext(debug_project), "")
+				popup_new_project.folder = filename_name(filename_dir(debug_project))
+				popup_new_project.tbx_name.text = string_replace(filename_name(debug_project), filename_ext(debug_project), "")
 				project_create()
 			}
 			project_load(debug_project)
 		}
 		else
 		{
-			var projfile = setting_project_folder + popup_newproject.folder + "/New Project.miproject";
+			var projfile = setting_project_folder + popup_new_project.folder + "/New Project.miproject";
 			if (!file_exists_lib(projfile))
 				project_create()
 			

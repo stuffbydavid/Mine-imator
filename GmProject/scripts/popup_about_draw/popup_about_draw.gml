@@ -49,16 +49,13 @@ function popup_about_draw()
 	
 	if (trial_version)
 	{
-		if (draw_button_label("about/upgrade", content_x + content_width - 13, content_y + content_height - (12 + 32), null, icons.KEY, e_button.PRIMARY, null, fa_right))
-		{
-			popup_switch(popup_upgrade)
-			popup_upgrade.page = 0
-		}
+		popup_current.button_data[1][e_popup_button.NAME] = "about/upgrade"
+		popup_current.button_data[1][e_popup_button.ICON] = icons.KEY
 	}
 	else
 	{
-		if (draw_button_label("about/donate", content_x + content_width - 13, content_y + content_height - (12 + 32), null, icons.DONATE, e_button.PRIMARY, null, fa_right))
-			open_url(link_donate)
+		popup_current.button_data[1][e_popup_button.NAME] = "about/donate"
+		popup_current.button_data[1][e_popup_button.ICON] = icons.DONATE
 	}
 	
 	dx = content_x + 64

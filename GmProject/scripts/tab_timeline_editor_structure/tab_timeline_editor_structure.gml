@@ -33,9 +33,8 @@ function tab_timeline_editor_structure()
 	editing = (place_build && build_structure = tl_edit)
 	editname = (editing ? "timeline_editor/confirm" : "timeline_editor/edit")
 
-	draw_set_font(font_button)
-	settingswid = string_width(text_get("timeline_editor/block_settings")) + 60
-	editwid = string_width(text_get(editname)) + 60
+	settingswid = button_label_width("timeline_editor/block_settings", icons.BLOCK)
+	editwid = button_label_width(editname, editing ? icons.TICK : icons.PENCIL)
 
 	stacked = scenery && editwid + settingswid + 8 > dw
 	buttonx = dx + (dw - (scenery && !stacked ? editwid + settingswid + 8 : editwid)) / 2
@@ -64,7 +63,7 @@ function tab_timeline_editor_structure()
 		}
 
 		buttonx = (stacked ? dx + (dw - settingswid) / 2 : buttonx + editwid + 8)
-		if (draw_button_label("timeline_editor/block_settings", buttonx, dy, settingswid, icons.BLOCK, e_button.SECONDARY, null, e_anchor.LEFT, res = null || !res.ready))
+		if (draw_button_label("timeline_editor/block_settings", buttonx, dy, settingswid, icons.BLOCK, e_button.NORMAL, null, e_anchor.LEFT, res = null || !res.ready))
 		{
 			action_res_list(res)
 			popup_block_settings_show(res)

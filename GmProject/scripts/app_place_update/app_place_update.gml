@@ -152,14 +152,16 @@ function app_place_update()
 		reparent = (place_tl.type = e_tl_type.ITEM || type_is_block(place_tl.type) ||
 			(is_array(action) && array_length(action) > e_parent_action.SCA))
 
-		if (!place_snap && newparent = null && reparent)
+		if (newparent = null && reparent)
 			newparent = app
 
 		// Remove the frame's pivot before resolving the next placement state
 		var framed;
 		with (place_tl)
 			framed = tl_get_framed()
-		if (framed && (!is_array(action) || array_length(action) <= e_parent_action.ROT_POINT))
+		
+		if (framed && (!is_array(action) || array_length(action) <= e_parent_action.ROT_POINT ||
+			!is_array(action[e_parent_action.ROT_POINT])))
 		{
 			var save = null;
 			if (place_selection)
@@ -196,13 +198,8 @@ function app_place_update()
 		if (place_block)
 			blockchanged = app_place_update_block(newparent)
 
-		if (place_selection)
-		{
-			if (!reparent)
-				newparent = place_tl_parent
-			else if (newparent = null)
-				newparent = (place_target_tl != null ? place_target_tl : app)
-		}
+		if (place_selection && !reparent)
+			newparent = place_tl_parent
 			
 		place_target_tl_root = (newparent != app ? newparent : null)
 			

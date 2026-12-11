@@ -33,11 +33,9 @@ function window_draw_startup()
 	}
 	
 	// Draw buttons
-	draw_set_font(font_button)
-	
 	var newprojectwidth, browsewidth, centerx;
-	newprojectwidth = string_width(text_get("startup/new_project")) + button_icon_padding
-	browsewidth = string_width(text_get("startup/browse")) + button_icon_padding
+	newprojectwidth = button_label_width("startup/new_project", icons.FILE)
+	browsewidth = button_label_width("startup/browse", icons.FOLDER)
 	centerx = round((window_width / 2) - ((browsewidth + newprojectwidth) / 2))
 	
 	if (ds_list_size(recent_list) > 0)
@@ -49,8 +47,8 @@ function window_draw_startup()
 	dx -= newprojectwidth
 	if (draw_button_label("startup/new_project", dx, dy, null, icons.FILE))
 	{
-		popup_newproject_clear()
-		popup_switch(popup_newproject)
+		popup_new_project_clear()
+		popup_switch(popup_new_project)
 	}
 	
 	if (recent_list_amount > 0)
@@ -59,7 +57,7 @@ function window_draw_startup()
 		dx = centerx
 	
 	// Browse
-	if (draw_button_label("startup/browse", dx, dy, null, icons.FOLDER, e_button.SECONDARY))
+	if (draw_button_label("startup/browse", dx, dy, null, icons.FOLDER, e_button.NORMAL))
 	{
 		if (project_load())
 			window_state = ""
@@ -92,7 +90,7 @@ function window_draw_startup()
 		
 		var labelwid = string_width(text_get("startup/recent_projects"));
 		
-		if (draw_button_label("startup/sort_by", dx + labelwid + 16, dy, null, icons.SORT_DOWN, e_button.TERTIARY))
+		if (draw_button_label("startup/sort_by", dx + labelwid + 16, dy, null, icons.SORT_DOWN, e_button.NO_FILL))
 		{
 			menu_settings_set(dx + labelwid + 16, dy, "startup/sort_by", 32)
 			settings_menu_script = null

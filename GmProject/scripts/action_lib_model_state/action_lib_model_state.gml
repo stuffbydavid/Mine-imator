@@ -1,23 +1,49 @@
-function action_lib_model_state(value)
+function action_lib_model_state(value, armor = null)
 {
 	var hobj, states;
 	hobj = null
 	
 	if (history_undo)
+	{
 		value = history_data.old_value
+		if (history_data.model_armor_edit)
+			armor = history_data.old_armor
+	}
 	else if (history_redo)
+	{
 		value = history_data.new_value
+		if (history_data.model_armor_edit)
+			armor = history_data.new_armor
+	}
 	else
 	{
-		if (is_undefined(menu_model_state) || menu_model_state = null)
-			return null
+		if (is_array(value))
+			states = array_copy_1d(value)
+		else
+		{
+			if (is_undefined(menu_model_state) || menu_model_state = null)
+				return null
 
-		states = model_set_state(obj_edit.model_state, menu_model_state.name, value)
+			states = model_set_state(obj_edit.model_state, menu_model_state.name, value)
+		}
+
 		if (states = null)
+			return 0
+		
+		if (array_equals(obj_edit.model_state, states) && (!is_array(armor) || array_equals(obj_edit.armor_array, armor)))
 			return 0
 
 		hobj = history_set_var(action_lib_model_state, array_copy_1d(obj_edit.model_state), states, false)
+		hobj.model_armor_edit = is_array(armor)
+		
+		if (hobj.model_armor_edit)
+		{
+			hobj.old_armor = array_copy_1d(obj_edit.armor_array)
+			hobj.new_armor = array_copy_1d(armor)
+		}
+		
 		value = states
+		
 		with (hobj)
 		{
 			tl_amount = 0
@@ -56,6 +82,9 @@ function action_lib_model_state(value)
 			tl_deselect_all()
 			
 		model_state = array_copy_1d(value)
+		
+		if (is_array(armor))
+			armor_array = array_copy_1d(armor)
 		
 		temp_update_model()
 		temp_update_model_timeline_tree(hobj)

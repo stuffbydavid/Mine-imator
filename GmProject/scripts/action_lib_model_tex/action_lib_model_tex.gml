@@ -35,7 +35,7 @@ function action_lib_model_tex(res)
 			
 			case e_option.DOWNLOAD_SKIN: // Download, start
 			{
-				popup_downloadskin_show(action_lib_model_tex)
+				popup_download_skin_show(action_lib_model_tex)
 				return 0
 			}
 			
@@ -43,7 +43,7 @@ function action_lib_model_tex(res)
 			{
 				directory_create_lib(skins_directory_get())
 				
-				fn = skins_directory_get() + popup_downloadskin.username + ".png"
+				fn = skins_directory_get() + popup_download_skin.username + ".png"
 				file_copy_lib(download_image_file, fn)
 				
 				res = new_res(fn, e_res_type.DOWNLOADED_SKIN)

@@ -9,6 +9,6 @@ function action_toolbar_new()
 			return 0
 	}
 	
-	popup_newproject_clear()
-	popup_show(popup_newproject)
+	popup_new_project_clear()
+	popup_show(popup_new_project)
 }

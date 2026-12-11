@@ -8,8 +8,8 @@ function bench_draw_settings_world()
 	dy += ui_large_height
 
 	// Import from world
-	tab_control(64)
-	if (draw_button_label("bench/import_from_world", dx + dw / 2, dy, 200, icons.SCENERY_IMPORT, e_button.MEDIUM, null, e_anchor.CENTER))
+	tab_control(48)
+	if (draw_button_label("bench/import_from_world", dx + dw / 2, dy, 200, icons.SCENERY_IMPORT, e_button.FILLED_BIG, null, e_anchor.CENTER))
 		world_import_begin(false)
 	tab_next()
 }

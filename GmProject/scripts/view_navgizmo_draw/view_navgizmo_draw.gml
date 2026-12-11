@@ -12,23 +12,23 @@ function view_navgizmo_draw(view)
 	if (setting_z_is_up)
 	{
 		buttons = [
-			[ [ vec3(1, 0, 0) ], "X", c_axisred, e_button.PRIMARY, 8 ],
-			[ [ vec3(0, 1, 0) ], "Y", c_axisgreen, e_button.PRIMARY, 8 ],
-			[ [ vec3(0, 0, 1) ], "Z", c_axisblue, e_button.PRIMARY, 8 ],
-			[ [ vec3(-1, 0, 0) ], "-X", c_axisred, e_button.SECONDARY, 8 ],
-			[ [ vec3(0, -1, 0) ], "-Y", c_axisgreen, e_button.SECONDARY, 8 ],
-			[ [ vec3(0, 0, -1) ], "-Z", c_axisblue, e_button.SECONDARY, 8 ]
+			[ [ vec3(1, 0, 0) ], "X", c_axisred, e_button.FILLED, 8 ],
+			[ [ vec3(0, 1, 0) ], "Y", c_axisgreen, e_button.FILLED, 8 ],
+			[ [ vec3(0, 0, 1) ], "Z", c_axisblue, e_button.FILLED, 8 ],
+			[ [ vec3(-1, 0, 0) ], "-X", c_axisred, e_button.NORMAL, 8 ],
+			[ [ vec3(0, -1, 0) ], "-Y", c_axisgreen, e_button.NORMAL, 8 ],
+			[ [ vec3(0, 0, -1) ], "-Z", c_axisblue, e_button.NORMAL, 8 ]
 		]
 	}
 	else
 	{
 		buttons = [
-			[ [ vec3(1, 0, 0) ], "X", c_axisred, e_button.PRIMARY, 8 ],
-			[ [ vec3(0, 1, 0) ], "Z", c_axisblue, e_button.PRIMARY, 8 ],
-			[ [ vec3(0, 0, 1) ], "Y", c_axisgreen, e_button.PRIMARY, 8 ],
-			[ [ vec3(-1, 0, 0) ], "-X", c_axisred, e_button.SECONDARY, 8 ],
-			[ [ vec3(0, -1, 0) ], "-Z", c_axisblue, e_button.SECONDARY, 8 ],
-			[ [ vec3(0, 0, -1) ], "-Y", c_axisgreen, e_button.SECONDARY, 8 ]
+			[ [ vec3(1, 0, 0) ], "X", c_axisred, e_button.FILLED, 8 ],
+			[ [ vec3(0, 1, 0) ], "Z", c_axisblue, e_button.FILLED, 8 ],
+			[ [ vec3(0, 0, 1) ], "Y", c_axisgreen, e_button.FILLED, 8 ],
+			[ [ vec3(-1, 0, 0) ], "-X", c_axisred, e_button.NORMAL, 8 ],
+			[ [ vec3(0, -1, 0) ], "-Z", c_axisblue, e_button.NORMAL, 8 ],
+			[ [ vec3(0, 0, -1) ], "-Y", c_axisgreen, e_button.NORMAL, 8 ]
 		]
 	}
 	
@@ -97,7 +97,7 @@ function view_navgizmo_draw(view)
 		bdir = buttons[i][dir][1]
 	    pos2d = [ round(center[X] - ((dw / 2) - 8) * bdir[X]), round(center[Y] - ((dw / 2) - 8) * bdir[Y]) ]
 		
-		if (buttons[i][type] = e_button.PRIMARY)
+		if (buttons[i][type] = e_button.FILLED)
 		{
 			draw_set_color(buttons[i][color])
 			draw_line_width(center[X], center[Y], pos2d[X], pos2d[Y], 2)

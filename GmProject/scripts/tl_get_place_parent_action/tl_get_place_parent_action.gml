@@ -11,7 +11,7 @@ function tl_get_place_parent_action(target)
 	if (!app.place_build && !app.place_snap)
 		return [ app ]
 
-	if (!type_is_block(type))
+	if (type != e_tl_type.ITEM && !type_is_block(type))
 		return action
 
 	var block = target;
@@ -19,15 +19,10 @@ function tl_get_place_parent_action(target)
 		block = block.part_of
 	
 	if (!type_is_block(block.type))
-	{
-		if (app.place_build)
-			return null
+		return null
 
-		return action
-	}
-
-	// A directly hit structure is itself a valid parent
-	if (type_is_structure(block.type))
+	// Items use the hit block, while blocks use its containing structure
+	if (type = e_tl_type.ITEM || type_is_structure(block.type))
 		return [ block ]
 
 	// Use the nearest structure above the hit block

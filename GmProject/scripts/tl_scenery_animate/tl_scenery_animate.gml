@@ -84,7 +84,7 @@ function tl_scenery_animate(removeparts = true)
 				// Leave missing timelines when their option stayed enabled
 				if (hobj != null && hobj.script = action_res_block_settings)
 				{
-					var source, tltype;
+					var source, tltype, filtered;
 					source = list[|i]
 					tltype = ""
 					
@@ -94,7 +94,16 @@ function tl_scenery_animate(removeparts = true)
 					if (tltype = "")
 						tltype = source.block.tl_type
 
-					if (hobj.old_tl_all_types || array_contains(hobj.old_tl_types, tltype))
+					// Restore blocks excluded by the previous filter
+					filtered = false
+					if (hobj.old_filter_enabled && source.block != null)
+					{
+						filtered = hobj.old_filter_mask[source.block.block_id]
+						if (hobj.old_filter_mode = e_block_filter.KEEP)
+							filtered = !filtered
+					}
+
+					if (!filtered && (hobj.old_tl_all_types || array_contains(hobj.old_tl_types, tltype)))
 						continue
 				}
 

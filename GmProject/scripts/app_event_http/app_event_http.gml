@@ -158,14 +158,14 @@ function app_event_http()
 		http_downloadskin = null
 		
 		// Download skin popup
-		if (popup_current = popup_downloadskin)
+		if (popup_current = popup_download_skin)
 		{
-			popup_downloadskin.fail_message = text_get("error/download_skin_internet")
+			popup_download_skin.fail_message = text_get("error/download_skin_internet")
 			
-			if (popup_downloadskin.texture)
+			if (popup_download_skin.texture)
 			{
-				texture_free(popup_downloadskin.texture)
-				popup_downloadskin.texture = null
+				texture_free(popup_download_skin.texture)
+				popup_download_skin.texture = null
 			}
 		}
 		else // Scenery builder
@@ -176,17 +176,17 @@ function app_event_http()
 		
 		if (async_load[?"status"] = 0)
 		{
-			if (popup_current = popup_downloadskin)
-			popup_downloadskin.fail_message = text_get("error/download_skin_user", string_remove_newline(popup_downloadskin.username))
+			if (popup_current = popup_download_skin)
+			popup_download_skin.fail_message = text_get("error/download_skin_user", string_remove_newline(popup_download_skin.username))
 			else
 				mc_builder.block_skull_texture_fail = true
 			
 			if (async_load[?"http_status"] = http_ok && file_exists_lib(download_image_file))
 			{
-				if (popup_current = popup_downloadskin)
+				if (popup_current = popup_download_skin)
 				{
-					popup_downloadskin.texture = texture_create(download_image_file)
-					popup_downloadskin.fail_message = ""
+					popup_download_skin.texture = texture_create(download_image_file)
+					popup_download_skin.fail_message = ""
 				}
 				else
 				{

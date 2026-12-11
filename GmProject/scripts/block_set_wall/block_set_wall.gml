@@ -18,7 +18,7 @@ function block_set_wall()
 		var pos, block;
 		pos = vec3_add(build_pos, dir_get_vec3(ZP))
 		block = builder_get_block(pos[X], pos[Y], pos[Z])
-		if (block != null && (block.type = block_current.type || (block_face_min_depth[XP] = e_block_depth.DEPTH0 && block_face_full[XP])))
+		if (block != null && (block.type = block_current.type || (block_face_min_depth[ZP] = e_block_depth.DEPTH0 && block_face_full[ZP])))
 			tall = true
 	}
 
@@ -55,8 +55,8 @@ function block_set_wall()
 
 	// Determine if the middle piece should be rendered
 	var up;
-	if ((connect[XP] > 0 && connect[XN] > 0 && connect[YP] = 0 && connect[YN] = 0) ||
-		(connect[XP] = 0 && connect[XN] = 0 && connect[YP] > 0 && connect[YN] > 0))
+	if (!tall && ((connect[XP] > 0 && connect[XN] > 0 && connect[YP] = 0 && connect[YN] = 0) ||
+		(connect[XP] = 0 && connect[XN] = 0 && connect[YP] > 0 && connect[YN] > 0)))
 		up = "false"
 	else
 		up = "true"

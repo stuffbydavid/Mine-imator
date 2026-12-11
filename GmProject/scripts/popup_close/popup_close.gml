@@ -2,7 +2,7 @@ function popup_close()
 {
 	if (popup_current = popup_block_settings)
 	{
-		action_block_settings_confirm()
+		action_block_settings_cancel()
 		return 0
 	}
 
@@ -12,8 +12,8 @@ function popup_close()
 	if (popup_current = popup_upgrade)
 		popup_upgrade.open_advanced = false
 	
-	if (popup_current = popup_importimage)
-		ds_list_clear(popup_importimage.filenames)
+	if (popup_current = popup_import_image)
+		ds_list_clear(popup_import_image.filenames)
 	
 	window_busy = ""
 	window_focus = ""

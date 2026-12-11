@@ -1,5 +1,7 @@
 function bench_draw_settings_model()
 {
+	bench_buttons_bottom = false
+
 	content_capwid = text_caption_width("bench/model", "bench/model_tex", "bench/model_tex_material", "bench/model_tex_normal")
 
 	// Model

@@ -19,23 +19,30 @@ function action_lib_scenery_load(fn)
 			fn = history_data.filename
 			hobj = history_data
 		}
-		else
+		
+		var res = new_res(fn, e_res_type.SCHEMATIC);
+		res.loaded = !res.replaced
+		
+		if (res.replaced)
+		{
+			res_edit = res 
+			action_res_replace(fn)
+			project_reset_loaded()
+			return 0
+		}
+
+		if (!history_redo)
 		{
 			hobj = history_set(action_lib_scenery_load)
 			hobj.scenery_replace_ground = setting_scenery_replace_ground
 			hobj.scenery_ground_show = env_ground_show
 		}
-		
-		var res = new_res(fn, e_res_type.SCHEMATIC);
-		res.loaded = !res.replaced
-		if (res.replaced)
-		{
-			res_edit = res 
-			action_res_replace(fn)
-		}
-		else
-			with (res)
-				res_load()
+
+		with (res)
+			res_load()
+
+		if (!res.ready)
+			res.scenery_import_hobj = hobj
 		
 		with (new_obj(obj_template))
 		{

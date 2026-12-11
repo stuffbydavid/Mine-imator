@@ -377,6 +377,7 @@
         "ds_priority_add": { "return": "void", "args": [ "priority", "unknown", "int" ] },
         "ds_priority_create": { "return": "priority", "args": [] },
         "ds_priority_delete_max": { "return": "unknown", "args": [ "priority" ] },
+        "ds_priority_delete_value": { "return": "void", "args": [ "priority", "unknown" ] },
         "ds_priority_find_max": { "return": "unknown", "args": [ "priority" ] },
         "ds_priority_size": { "return": "int", "args": [ "priority" ] },
         "ds_stack_create": { "return": "stack", "args": [] },

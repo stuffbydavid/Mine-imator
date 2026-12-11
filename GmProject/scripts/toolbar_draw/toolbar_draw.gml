@@ -51,7 +51,7 @@ function toolbar_draw()
 	dx += content_capwid + padding
 	
 	dx += 8
-	draw_label(text_get("toolbar/backup"), dx, dy + 22, fa_left, fa_bottom, c_text_secondary, a_text_secondary * clamp(backup_text_ani, 0, 1), font_value)
+	draw_label(text_get("toolbar/backup"), dx, dy + toolbar_size / 2, fa_left, fa_middle, c_text_secondary, a_text_secondary * clamp(backup_text_ani, 0, 1), font_value)
 	
 	// "Simple mode" button label
 	if (!setting_advanced_mode)

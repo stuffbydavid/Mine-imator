@@ -2,6 +2,7 @@ function app_startup_interface_popups()
 {
 	// Welcome
 	popup_welcome = new_popup("welcome", popup_welcome_draw, 420, 159, true, false, false, false)
+	popup_add_button(popup_welcome, "welcome/continue", null, popup_welcome_continue)
 	
 	// Startup
 	popup_startup = new_popup("startup", popup_startup_draw, 760, 548, true, true, false, false)
@@ -36,11 +37,16 @@ function app_startup_interface_popups()
 		recent_scrollbar = new_obj(obj_scrollbar)
 	
 	// About
-	popup_about = new_popup("about", popup_about_draw, 542, 480, true, true, true, true)
+	popup_about = new_popup("about", popup_about_draw, 540, 480, true, true, true, true)
+	popup_add_button(popup_about, "popup/cancel", null, popup_cancel, e_button.NORMAL)
+	popup_add_button(popup_about, trial_version ? "about/upgrade" : "about/donate", trial_version ? icons.KEY : icons.DONATE, popup_about_confirm)
 	
 	// New project
-	popup_newproject = new_popup("new_project", popup_newproject_draw, 380, null, true, false, true)
-	with (popup_newproject)
+	popup_new_project = new_popup("new_project", popup_new_project_draw, 380, null, true, false, true)
+	popup_add_button(popup_new_project, "popup/cancel", null, popup_cancel, e_button.NORMAL)
+	popup_add_button(popup_new_project, "new_project/create", null, popup_new_project_create)
+	
+	with (popup_new_project)
 	{
 		folder = ""
 		
@@ -50,8 +56,11 @@ function app_startup_interface_popups()
 	}
 	
 	// Save as
-	popup_saveas = new_popup("save_as", popup_saveas_draw, 380, null, true)
-	with (popup_saveas)
+	popup_save_as = new_popup("save_as", popup_save_as_draw, 380, null, true)
+	popup_add_button(popup_save_as, "popup/cancel", null, popup_close, e_button.NORMAL)
+	popup_add_button(popup_save_as, "popup/save", icons.SAVE, project_save_as)
+	
+	with (popup_save_as)
 	{
 		folder = ""
 		
@@ -72,8 +81,11 @@ function app_startup_interface_popups()
 	}
 	
 	// Download skin
-	popup_downloadskin = new_popup("download_skin", popup_downloadskin_draw, 300, null, true)
-	with (popup_downloadskin)
+	popup_download_skin = new_popup("download_skin", popup_download_skin_draw, 350, null, true)
+	popup_add_button(popup_download_skin, "popup/cancel", null, popup_close, e_button.NORMAL)
+	popup_add_button(popup_download_skin, "popup/confirm", icons.TICK, popup_download_skin_confirm, e_button.FILLED, true)
+	
+	with (popup_download_skin)
 	{
 		value_script = null
 		username = ""
@@ -85,8 +97,11 @@ function app_startup_interface_popups()
 	}
 	
 	// Import image
-	popup_importimage = new_popup("import_image", popup_importimage_draw, 477, null, true) //236
-	with (popup_importimage)
+	popup_import_image = new_popup("import_image", popup_import_image_draw, 420, null, true) //236
+	popup_add_button(popup_import_image, "popup/cancel", null, popup_close, e_button.NORMAL)
+	popup_add_button(popup_import_image, "popup/confirm", icons.TICK, popup_import_image_confirm)
+	
+	with (popup_import_image)
 	{
 		filename = ""
 		filenames = ds_list_create()
@@ -103,8 +118,11 @@ function app_startup_interface_popups()
 	}
 	
 	// Import item sheet
-	popup_importitemsheet = new_popup("import_item_sheet", popup_importitemsheet_draw, 288, null, true)
-	with (popup_importitemsheet)
+	popup_import_item_sheet = new_popup("import_item_sheet", popup_import_item_sheet_draw, 340, null, true)
+	popup_add_button(popup_import_item_sheet, "popup/cancel", null, popup_close, e_button.NORMAL)
+	popup_add_button(popup_import_item_sheet, "popup/confirm", icons.TICK, popup_import_item_sheet_confirm)
+	
+	with (popup_import_item_sheet)
 	{
 		filename = ""
 		value_script = null
@@ -119,6 +137,9 @@ function app_startup_interface_popups()
 	
 	// Block settings
 	popup_block_settings = new_popup("block_settings", popup_block_settings_draw, 560, null, true, false, false, true)
+	popup_add_button(popup_block_settings, "popup/cancel", null, action_block_settings_cancel, e_button.NORMAL)
+	popup_add_button(popup_block_settings, "popup/confirm", icons.TICK, action_block_settings_confirm)
+	
 	with (popup_block_settings)
 	{
 		resource = null
@@ -157,19 +178,12 @@ function app_startup_interface_popups()
 	}
 
 	// World settings
-	popup_world_settings = new_popup("world_settings", popup_world_settings_draw, 560, null, true, false, false, true, action_world_settings_confirm)
+	popup_world_settings = new_popup("world_settings", popup_world_settings_draw, 560, null, true, false, false, true)
+	popup_add_button(popup_world_settings, "popup/cancel", null, popup_close, e_button.NORMAL)
+	popup_add_button(popup_world_settings, "popup/confirm", icons.TICK, popup_world_settings_confirm)
+	
 	with (popup_world_settings)
 	{
-		unload_regions = app.setting_world_unload_regions
-
-		filter_enabled = app.setting_world_filter_enabled
-		filter_mode = app.setting_world_filter_mode
-		filter_array = []
-		for (var i = 0; i < ds_list_size(app.setting_world_filter_list); i++)
-			array_add(filter_array, app.setting_world_filter_list[|i])
-
-		offset_y = filter_enabled ? 0 : -app.window_height * 0.3
-		
 		block_select = null
 		block_list = new_obj(obj_sortlist)
 		block_list.height_items = 8
@@ -178,10 +192,6 @@ function app_startup_interface_popups()
 
 		sortlist_column_add(block_list, "block_filter", 0)
 
-		for (var b = 0; b < ds_list_size(mc_assets.block_list); b++)
-			if (!array_contains(filter_array, b)) // Not filtered
-				sortlist_add(block_list, b)
-
 		filter_select = null
 		filter_list = new_obj(obj_sortlist)
 		filter_list.height_items = 8
@@ -189,13 +199,13 @@ function app_startup_interface_popups()
 		filter_list.script = action_block_settings_filter_select
 
 		sortlist_column_add(filter_list, "block_filter", 0)
-
-		for (var i = 0; i < array_length(filter_array); i++) // Add indices from filter list
-			sortlist_add(filter_list, filter_array[i])
 	}
 
 	// Export movie
-	popup_exportmovie = new_popup("export_movie", popup_exportmovie_draw, 400, null, true)
+	popup_exportmovie = new_popup("export_movie", popup_export_draw, 400, null, true)
+	popup_add_button(popup_exportmovie, "popup/cancel", null, popup_close, e_button.NORMAL)
+	popup_add_button(popup_exportmovie, "popup/save", icons.SAVE, action_toolbar_exportmovie_save)
+	
 	with (popup_exportmovie)
 	{
 		renderer = app.setting_export_movie_renderer
@@ -210,13 +220,16 @@ function app_startup_interface_popups()
 		include_hidden = app.setting_export_movie_include_hidden
 		watermark = app.setting_export_movie_watermark
 		
-		tbx_video_size_custom_width = new_textbox_integer()
-		tbx_video_size_custom_height = new_textbox_integer()
+		tbx_size_custom_width = new_textbox_integer()
+		tbx_size_custom_height = new_textbox_integer()
 		tbx_framespersecond = new_textbox_integer()
 	}
 	
 	// Export image
-	popup_exportimage = new_popup("export_image", popup_exportimage_draw, 400, null, true)
+	popup_exportimage = new_popup("export_image", popup_export_draw, 400, null, true)
+	popup_add_button(popup_exportimage, "popup/cancel", null, popup_close, e_button.NORMAL)
+	popup_add_button(popup_exportimage, "popup/save", icons.SAVE, action_toolbar_exportimage_save)
+	
 	with (popup_exportimage)
 	{
 		renderer = app.setting_export_image_renderer
@@ -227,12 +240,16 @@ function app_startup_interface_popups()
 		include_hidden = app.setting_export_image_include_hidden
 		watermark = app.setting_export_image_watermark
 		
-		tbx_image_size_custom_width = new_textbox_integer()
-		tbx_image_size_custom_height = new_textbox_integer()
+		tbx_size_custom_width = new_textbox_integer()
+		tbx_size_custom_height = new_textbox_integer()
 	}
 	
 	// Upgrade
 	popup_upgrade = new_popup("upgrade", popup_upgrade_draw, 420, null, true, false, true)
+	popup_add_button(popup_upgrade, "popup/cancel", null, popup_cancel, e_button.NORMAL)
+	popup_add_button(popup_upgrade, "popup/dismiss", null, popup_upgrade_dismiss, e_button.NORMAL, false, key_expired)
+	popup_add_button(popup_upgrade, "upgrade/continue", icons.KEY, popup_upgrade_confirm)
+	
 	with (popup_upgrade)
 	{
 		tbx_key = new_textbox(true, 8, "")
@@ -249,9 +266,14 @@ function app_startup_interface_popups()
 	
 	// "Advanced mode" popup
 	popup_advanced = new_popup("advanced", popup_advanced_draw, 420, null, true)
+	popup_add_button(popup_advanced, "popup/not_now", null, popup_close, e_button.NORMAL)
+	popup_add_button(popup_advanced, "advanced/enable", null, popup_advanced_enable)
 	
 	// Modelbench ad
-	popup_modelbench = new_popup("modelbench", popup_modelbench_draw, 420, null, true)
+	popup_modelbench = new_popup("modelbench", popup_modelbench_draw, 470, null, true)
+	popup_add_button(popup_modelbench, "popup/not_now", null, popup_close, e_button.NORMAL)
+	popup_add_button(popup_modelbench, "modelbench/download", null, popup_modelbench_download)
+	
 	with (popup_modelbench)
 	{
 		hidden = app.setting_modelbench_popup_hidden
@@ -259,7 +281,10 @@ function app_startup_interface_popups()
 	}
 	
 	// Pattern editor
-	popup_pattern_editor = new_popup("pattern_editor", popup_pattern_editor_draw, 550, null, true, false, false, false)
+	popup_pattern_editor = new_popup("pattern_editor", popup_pattern_editor_draw, 650, null, true, false, false, false, popup_pattern_editor_close)
+	popup_add_button(popup_pattern_editor, "popup/cancel", null, popup_pattern_editor_cancel, e_button.NORMAL)
+	popup_add_button(popup_pattern_editor, "popup/confirm", icons.TICK, popup_pattern_editor_confirm)
+	
 	with (popup_pattern_editor)
 	{
 		preview = new_obj(obj_preview)
@@ -289,7 +314,10 @@ function app_startup_interface_popups()
 	}
 	
 	// Armor editor
-	popup_armor_editor = new_popup("armor_editor", popup_armor_editor_draw, 550, null, true, false, false, true)
+	popup_armor_editor = new_popup("armor_editor", popup_armor_editor_draw, 650, null, true, false, false, true)
+	popup_add_button(popup_armor_editor, "popup/cancel", null, popup_close, e_button.NORMAL)
+	popup_add_button(popup_armor_editor, "popup/confirm", icons.TICK, popup_armor_editor_confirm)
+	
 	with (popup_armor_editor)
 	{
 		preview = new_obj(obj_preview)
@@ -302,5 +330,6 @@ function app_startup_interface_popups()
 		piece_data_id = 0
 		
 		armor_edit = null
+		armor_edit_preview = null
 	}
 }

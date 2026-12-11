@@ -5,6 +5,8 @@ function popup_block_settings_draw()
 	var popup, res;
 	popup = popup_block_settings
 	res = popup.resource
+	if (res = null)
+		return 0
 	
 	// Timeline blocks
 	if (array_length(popup.tl_available_types) > 0)
@@ -74,10 +76,4 @@ function popup_block_settings_draw()
 	}
 
 	dy += 12
-	
-	// Confirm
-	tab_control_button_label()
-	if (draw_button_label("block_settings/confirm", content_x + content_width / 2, content_y + content_height - tab_control_h - 12, 100, null, e_button.PRIMARY, null, e_anchor.CENTER))
-		action_block_settings_confirm()
-	tab_next()
 }

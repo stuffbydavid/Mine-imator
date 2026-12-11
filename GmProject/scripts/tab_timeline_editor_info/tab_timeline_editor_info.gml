@@ -15,8 +15,7 @@ function tab_timeline_editor_info()
 		create = !tl_edit.has_temp
 		button = "timeline_editor/" + (create ? "create" : "edit") + "_template"
 
-		draw_set_font(font_button)
-		buttonwid = string_width(text_get(button)) + 24
+		buttonwid = button_label_width(button)
 		labeloffset = 4
 	}
 	else
@@ -24,7 +23,7 @@ function tab_timeline_editor_info()
 
 	draw_label_value(dx, dy + labeloffset, max(0, dw - buttonwid - (buttonwid > 0 ? 8 : 0)), ui_small_height, text_get("timeline_editor/type"), typename)
 	
-	if (button != "" && draw_button_label(button, dx + dw, dy, null, null, e_button.SECONDARY, null, e_anchor.RIGHT))
+	if (button != "" && draw_button_label(button, dx + dw, dy, null, null, e_button.NORMAL, null, e_anchor.RIGHT))
 	{
 		if (create)
 			action_tl_create_temp()

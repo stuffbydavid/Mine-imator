@@ -190,19 +190,33 @@ function tab_properties_environment()
 				// Background box mapped
 				if (env_background_image_type = "box") 
 				{
-					tab_control_switch()
-					draw_switch("environment/image/box_mapped", dx, dy, env_background_image_box_mapped, action_env_background_image_box_mapped)
-					tab_next()
-					
-					if (env_background_image_box_mapped)
+					var mappedwid, exportwid, exportmap;
+					draw_set_font(font_label)
+					mappedwid = 48 + string_width(text_get("environment/image/box_mapped"))
+					exportwid = button_label_width("environment/image/save_map", icons.TEXTURE_EXPORT)
+
+					if (dw >= mappedwid + exportwid + 8)
 					{
 						tab_control_button_label()
-						
-						if (draw_button_label("environment/image/save_map", dx, dy, dw, icons.TEXTURE_EXPORT, e_button.SECONDARY))
-							action_env_background_image_save_map()
-						
+						draw_checkbox("environment/image/box_mapped", dx, dy + 4, env_background_image_box_mapped, action_env_background_image_box_mapped)
+						exportmap = draw_button_label("environment/image/save_map", dx + dw, dy, exportwid, icons.TEXTURE_EXPORT, e_button.NORMAL, null, e_anchor.RIGHT)
 						tab_next()
 					}
+					else
+					{
+						tab_control_checkbox()
+						draw_checkbox("environment/image/box_mapped", dx, dy, env_background_image_box_mapped, action_env_background_image_box_mapped)
+						tab_next()
+
+						tab_control_button_label()
+						exportmap = draw_button_label("environment/image/save_map", dx + dw / 2, dy, exportwid, icons.TEXTURE_EXPORT, e_button.NORMAL, null, e_anchor.CENTER)
+						tab_next()
+					}
+
+					if (exportmap)
+						action_env_background_image_save_map()
+
+					dy += 2
 				}
 			}
 		}

@@ -251,6 +251,12 @@ function res_event_destroy()
 	
 	with (app.bench_settings)
 	{
+		if (model_tex_saved = other.id)
+		{
+			model_tex_saved = project_pack_res
+			model_tex_name = ""
+		}
+
 		if (model = other.id)
 			model = null
 		

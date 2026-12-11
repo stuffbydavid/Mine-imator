@@ -48,11 +48,10 @@ function window_draw_new_assets()
 	}
 	else
 	{
-		draw_set_font(font_button)
-		content_capwid = string_width(text_get("new_assets/download")) + button_padding
+		content_capwid = button_label_width("new_assets/download")
 		
 		// Download
-		if (draw_button_label("new_assets/download", dx + dw, (content_y + content_height) - 44, null, null, e_button.PRIMARY, null, fa_right))
+		if (draw_button_label("new_assets/download", dx + dw, (content_y + content_height) - 44, null, null, e_button.FILLED, null, fa_right))
 		{
 			if (new_assets_format > minecraft_assets_format)
 			{
@@ -71,7 +70,7 @@ function window_draw_new_assets()
 		}
 		
 		// Skip
-		if (draw_button_label("new_assets/later", (dx + dw) - (content_capwid + 8), (content_y + content_height) - 44, null, null, e_button.SECONDARY, null, fa_right))
+		if (draw_button_label("new_assets/later", (dx + dw) - (content_capwid + 8), (content_y + content_height) - 44, null, null, e_button.NORMAL, null, fa_right))
 		{
 			tip_show = false
 			if (!minecraft_assets_load_startup())

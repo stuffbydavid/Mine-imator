@@ -51,6 +51,7 @@ function res_load_scenery()
 			// Error
 			if (err)
 			{
+				scenery_import_hobj = null
 				scenery_models_reload = false
 				if (scenery_instant)
 					load_stage = ""
@@ -398,6 +399,7 @@ function res_load_scenery()
 			
 			scenery_size = vec3(mc_builder.build_size[Y], mc_builder.build_size[X], mc_builder.build_size[Z])
 			ready = true
+			scenery_import_hobj = null
 
 			// Put map name in resource name
 			if (type = e_res_type.FROM_WORLD)

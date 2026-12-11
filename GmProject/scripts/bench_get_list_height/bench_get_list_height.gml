@@ -8,7 +8,7 @@ function bench_get_list_height(settingshei = null, minitems = null)
 	if (minitems = null)
 		minitems = list_minimum_items
 	
-	footerh = bench_buttons_hidden ? 24 : bench_footer_height + 4
+	footerh = (bench_buttons_hidden && bench_tab != e_bench_tab.PROJECT) ? 24 : bench_footer_height + 4
 	minh = list_header_height + 12 + max(68 * 3, minitems * ui_small_height)
 	
 	bench_list_height_min = minh

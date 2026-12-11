@@ -120,6 +120,8 @@ function app_startup_interface_bench()
 		temp_particles_init()
 		
 		model_tex = project_pack_res
+		model_tex_name = ""
+		model_tex_saved = project_pack_res
 		model_tex_material = project_pack_res
 		model_tex_normal = project_pack_res
 		

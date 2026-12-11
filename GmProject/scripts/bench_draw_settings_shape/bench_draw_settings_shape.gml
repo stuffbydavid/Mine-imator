@@ -1,5 +1,7 @@
 function bench_draw_settings_shape()
 {
+	bench_buttons_bottom = false
+
 	content_capwid = text_caption_width("bench/shape_tex", "bench/shape_tex_material", "bench/shape_tex_normal")
 	
 	var shape, listh;
@@ -59,14 +61,13 @@ function bench_draw_settings_shape()
 			var mappedwid, exportwid;
 			draw_set_font(font_label)
 			mappedwid = 48 + string_width(text_get("bench/shape_tex_map"))
-			draw_set_font(font_button)
-			exportwid = 52 + string_width(text_get("bench/shape_tex_save_map"))
+			exportwid = button_label_width("bench/shape_tex_save_map", icons.TEXTURE_EXPORT)
 
 			if (dw >= mappedwid + exportwid + 8)
 			{
 				tab_control_button_label()
 				draw_checkbox("bench/shape_tex_map", dx, dy + 4, bench_settings.shape_tex_mapped, action_bench_shape_tex_map, "bench/shape_tex_map_tip")
-				if (draw_button_label("bench/shape_tex_save_map", dx + dw, dy, exportwid, icons.TEXTURE_EXPORT, e_button.SECONDARY, null, e_anchor.RIGHT))
+				if (draw_button_label("bench/shape_tex_save_map", dx + dw, dy, exportwid, icons.TEXTURE_EXPORT, e_button.NORMAL, null, e_anchor.RIGHT))
 					action_lib_shape_save_map(e_temp_type.CUBE + shape)
 				tab_next()
 			}
@@ -77,7 +78,7 @@ function bench_draw_settings_shape()
 				tab_next()
 
 				tab_control_button_label()
-				if (draw_button_label("bench/shape_tex_save_map", dx, dy, dw, icons.TEXTURE_EXPORT, e_button.SECONDARY))
+				if (draw_button_label("bench/shape_tex_save_map", dx + dw / 2, dy, null, icons.TEXTURE_EXPORT, e_button.NORMAL, null, e_anchor.CENTER))
 					action_lib_shape_save_map(e_temp_type.CUBE + shape)
 				tab_next()
 			}

@@ -1275,19 +1275,26 @@ function enums()
 	// Buttons
 	enum e_button
 	{
-		PRIMARY,
-		SECONDARY,
-		TERTIARY,
-		TOOLBAR,
-		MEDIUM,
-		BIG,
-		
-		NO_TEXT,
-		TEXT,
-		CAPTION,
-		LABEL
+		NORMAL,
+		FILLED,
+		NO_FILL,
+		NORMAL_BIG,
+		FILLED_BIG,
+		IMPORT_SELECTION,
+		TOOLBAR
 	}
 	
+	// Popup button data
+	enum e_popup_button
+	{
+		NAME,
+		ICON,
+		SCRIPT,
+		TYPE,
+		DISABLED,
+		VISIBLE
+	}
+
 	// Toggle button data
 	enum e_togglebutton
 	{

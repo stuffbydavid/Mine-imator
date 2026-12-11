@@ -7,6 +7,7 @@ function res_load(reload = false)
 	res = id
 	
 	load_directory = load_folder
+	scenery_import_hobj = null
 	
 	if (type != e_res_type.SCHEMATIC)
 		debug("Loading " + res_type_name_list[|type], fn)
@@ -117,7 +118,7 @@ function res_load(reload = false)
 			packready = (!is_cpp() || app.project_pack = mc_res || (app.project_pack.ready && app.project_pack.block_json_map != null))
 
 			scenery_instant = false
-			if (packready && type = e_res_type.SCHEMATIC && hassource)
+			if (packready && type = e_res_type.SCHEMATIC && hassource && ds_priority_size(load_queue) = 0)
 				scenery_instant = (file_get_size(fn) < scenery_instant_threshold)
 			
 			// Load from cached mesh

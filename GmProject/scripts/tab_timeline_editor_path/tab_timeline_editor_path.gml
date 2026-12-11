@@ -1,7 +1,7 @@
 function tab_timeline_editor_path()
 {
 	tab_control_button_label()
-	draw_button_label("timeline_editor/path/point_add", floor(dx + dw/2), dy, null, icons.PATH_POINT, e_button.PRIMARY, action_tl_path_point_add, fa_middle)
+	draw_button_label("timeline_editor/path/point_add", floor(dx + dw/2), dy, null, icons.PATH_POINT, e_button.FILLED, action_tl_path_point_add, fa_middle)
 	tab_next()
 	
 	tab_control_switch()
@@ -54,23 +54,35 @@ function tab_timeline_editor_path()
 		draw_divide(dx, dy, dw)
 		dy += 12
 		
-		tab_control_switch()
-		draw_switch("timeline_editor/path/shape/tex_mapped", dx, dy, tl_edit.path_shape_tex_mapped, action_tl_path_shape_tex_mapped, "timeline_editor/path/shape/tex_mapped_tip")
-		tab_next()
-		
-		if (tl_edit.path_shape_tex_mapped)
+		var mappedwid, exportwid, exportmap;
+		draw_set_font(font_label)
+		mappedwid = 48 + string_width(text_get("timeline_editor/path/shape/tex_mapped"))
+		exportwid = button_label_width("timeline_editor/path/shape/save_map", icons.TEXTURE_EXPORT)
+
+		if (dw >= mappedwid + exportwid + 8)
 		{
-			// Export map (Identical to cylinder UV)
 			tab_control_button_label()
-		
-			if (draw_button_label("timeline_editor/path/shape/save_map", dx, dy, dw, icons.TEXTURE_EXPORT, e_button.SECONDARY))
-			{
-				var fn = file_dialog_save_image("path");
-				if (fn != "")
-					sprite_save_lib(spr_map_cylinder, 0, fn)
-			}
-		
+			draw_checkbox("timeline_editor/path/shape/tex_mapped", dx, dy + 4, tl_edit.path_shape_tex_mapped, action_tl_path_shape_tex_mapped, "timeline_editor/path/shape/tex_mapped_tip")
+			exportmap = draw_button_label("timeline_editor/path/shape/save_map", dx + dw, dy, exportwid, icons.TEXTURE_EXPORT, e_button.NORMAL, null, e_anchor.RIGHT)
 			tab_next()
+		}
+		else
+		{
+			tab_control_checkbox()
+			draw_checkbox("timeline_editor/path/shape/tex_mapped", dx, dy, tl_edit.path_shape_tex_mapped, action_tl_path_shape_tex_mapped, "timeline_editor/path/shape/tex_mapped_tip")
+			tab_next()
+
+			tab_control_button_label()
+			exportmap = draw_button_label("timeline_editor/path/shape/save_map", dx + dw / 2, dy, exportwid, icons.TEXTURE_EXPORT, e_button.NORMAL, null, e_anchor.CENTER)
+			tab_next()
+		}
+
+		// Export map (Identical to cylinder UV)
+		if (exportmap)
+		{
+			var fn = file_dialog_save_image("path");
+			if (fn != "")
+				sprite_save_lib(spr_map_cylinder, 0, fn)
 		}
 		
 		tab_control_dragger()

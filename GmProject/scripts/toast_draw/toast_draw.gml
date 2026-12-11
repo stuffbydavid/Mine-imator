@@ -78,7 +78,7 @@ function toast_draw(toast)
 		
 		for (var i = 0; i < ds_list_size(toast.actions); i += 3)
 		{
-			if (draw_button_label(toast.actions[|i], dx, actiony, content_capwid, null, e_button.TERTIARY, null, e_anchor.LEFT))
+			if (draw_button_label(toast.actions[|i], dx, actiony - 2, content_capwid, null, e_button.NO_FILL, null, e_anchor.LEFT))
 			{
 				toast_script = toast.actions[|i + 1]
 				toast_script_value = toast.actions[|i + 2]

@@ -16,6 +16,9 @@ function popup_pattern_editor_draw_layer(xx, yy, width, height, index, base)
 	dragging = (popup_pattern_editor.layer_move = index)
 	layerpattern = (base ? 1 : ds_list_find_index(minecraft_pattern_list, popup_pattern_editor.pattern_list_edit[|index]))
 	layercolor = (base ? minecraft_get_color("dye:black") : popup_pattern_editor.pattern_color_list_edit[|index])
+
+	// Background
+	draw_box(xx, yy + 1, width, height - 2, false, c_level_middle, 1)
 	
 	// Draw pattern
 	if (popup_pattern_editor.pattern_edit_preview != null)
@@ -27,21 +30,6 @@ function popup_pattern_editor_draw_layer(xx, yy, width, height, index, base)
 	gpu_set_blendmode_ext(bm_zero, bm_src_color)
 	draw_sprite_ext(popup_pattern_editor.pattern_sprites[array_length(popup_pattern_editor.pattern_sprites) - 1], 0, xx + 4, yy + 4, (1 / popup_pattern_editor.res_ratio), (1 / popup_pattern_editor.res_ratio), 0, c_white, 1)
 	gpu_set_blendmode(bm_normal)
-	
-	// Layer name
-	var colorname;
-	if (base)
-	{
-		colorname = ds_map_find_key(minecraft_swatch_dyes.map, popup_pattern_editor.pattern_edit_preview.pattern_base_color)
-		content_name = text_get("pattern_editor/base", text_get("swatch/dye/" + colorname))
-	}
-	else
-	{
-		colorname = ds_map_find_key(minecraft_swatch_dyes.map, popup_pattern_editor.pattern_color_list_edit[|index])
-		content_name = text_get("pattern_editor/layer", text_get("swatch/dye/" + colorname), text_get("pattern_editor/patterns/" + popup_pattern_editor.pattern_list_edit[|index]))
-	}
-	
-	draw_label(content_name, xx + 32, yy + height/2, fa_left, fa_middle, c_text_main, a_text_main, font_value)
 	
 	actionx = xx + width - 4
 	
@@ -89,5 +77,23 @@ function popup_pattern_editor_draw_layer(xx, yy, width, height, index, base)
 		
 		if (settings_menu_name = editname && settings_menu_ani_type != "hide")
 			current_microani.active.value = true	
+
+		actionx -= 28
 	}
+
+	// Layer name
+	var colorname, layername;
+	if (base)
+	{
+		colorname = ds_map_find_key(minecraft_swatch_dyes.map, popup_pattern_editor.pattern_edit_preview.pattern_base_color)
+		layername = text_get("pattern_editor/base", text_get("swatch/dye/" + colorname))
+	}
+	else
+	{
+		colorname = ds_map_find_key(minecraft_swatch_dyes.map, popup_pattern_editor.pattern_color_list_edit[|index])
+		layername = text_get("pattern_editor/layer", text_get("swatch/dye/" + colorname), text_get("pattern_editor/patterns/" + popup_pattern_editor.pattern_list_edit[|index]))
+	}
+
+	draw_set_font(font_value)
+	draw_label(string_limit(layername, actionx - xx - 32), xx + 32, yy + height/2, fa_left, fa_middle, c_text_main, a_text_main)
 }

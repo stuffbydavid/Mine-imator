@@ -64,6 +64,7 @@ function bench_draw_settings(bx, by, bw, bh)
 	menu_bench = true
 	
 	bench_buttons_hidden = false
+	bench_buttons_bottom = true
 	
 	bench_create_disabled = false
 	bench_create_name = "bench/create"
@@ -103,7 +104,10 @@ function bench_draw_settings(bx, by, bw, bh)
 		case e_bench_tab.SHAPE:				bench_draw_settings_shape(); break
 	}
 
-	footerh = bench_buttons_hidden ? 24 : bench_footer_height + 8
+	if (!bench_buttons_hidden && !bench_buttons_bottom)
+		dy += ui_large_height
+
+	footerh = (bench_buttons_hidden && bench_tab != e_bench_tab.PROJECT) ? 24 : bench_footer_height + 8
 	bench_height_min = dy - by + footerh - max(0, bench_list_height - bench_list_height_min)
 
 	menu_bench = false
@@ -115,11 +119,22 @@ function bench_draw_settings(bx, by, bw, bh)
 	if (bench_buttons_hidden)
 		return 0
 
+	var wid, buttonx, buttony;
+	wid = button_label_width(bench_create_name, bench_create_icon, 56)
+	buttonx = dx + (dw - wid) / 2
+	
+	if (bench_buttons_bottom)
+		buttony = startdy + dh - bench_footer_height
+	else
+		buttony = dy
+
 	// Edit
-	var wid = (bench_edit_hidden ? dw : dw/2 - 4);
 	if (!bench_edit_hidden)
 	{
-		if (draw_button_label(bench_edit_name, dx, startdy + dh - bench_footer_height, wid, bench_edit_icon, e_button.SECONDARY, null, e_anchor.LEFT, bench_create_disabled))
+		wid = dw / 2 - 4
+		buttonx = dx + wid + 8
+
+		if (draw_button_label(bench_edit_name, dx, buttony, wid, bench_edit_icon, e_button.NORMAL_BIG, null, e_anchor.LEFT, bench_create_disabled))
 		{
 			action_bench_create(bench_edit_button)
 			bench_show_ani_type = "hide"
@@ -127,7 +142,7 @@ function bench_draw_settings(bx, by, bw, bh)
 	}
 	
 	// Create
-	if (draw_button_label(bench_create_name, bench_edit_hidden ? dx : (dx + wid + 8), startdy + dh - bench_footer_height, wid, bench_create_icon, e_button.PRIMARY, null, e_anchor.LEFT, bench_create_disabled))
+	if (draw_button_label(bench_create_name, buttonx, buttony, wid, bench_create_icon, e_button.FILLED_BIG, null, e_anchor.LEFT, bench_create_disabled))
 	{
 		action_bench_create(bench_create_button)
 		bench_show_ani_type = "hide"

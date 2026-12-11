@@ -147,8 +147,7 @@ function macros()
 	#macro view_3d_control_size			0.2125
 	#macro view_3d_control_width		20
 	#macro view_3d_box_size				12
-	#macro button_padding				24
-	#macro button_icon_padding			52
+	#macro button_padding_x				16
 	#macro snap_min						0.000001
 	#macro transform_snap				0.0001
 	#macro dragger_width				112
@@ -165,7 +164,7 @@ function macros()
 	#macro bench_default_width			604
 	#macro bench_default_height			345
 	#macro bench_header_height			144
-	#macro bench_footer_height			56
+	#macro bench_footer_height			72
 	#macro list_header_height			32
 	#macro list_minimum_items			7
 	#macro list_center_max				500

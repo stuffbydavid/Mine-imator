@@ -8,32 +8,38 @@
 /// @arg [anchor]
 /// @arg [disabled]
 
-function draw_button_label(name, xx, yy, wid = null, icon = null, type = e_button.PRIMARY, script = null, anchor = e_anchor.LEFT, disabled = false)
+function draw_button_label(name, xx, yy, wid = null, icon = null, type = e_button.NORMAL, script = null, anchor = e_anchor.LEFT, disabled = false, padding = button_padding_x)
 {
-	var hei, font, cap, capwid, customw;
-	hei = (type != e_button.TOOLBAR ? 32 : toolbar_size)
-	font = (type != e_button.TOOLBAR ? font_button : font_value)
+	var font, cap, contentwid, hei;
 	cap = text_get(name)
 	
-	if (type = e_button.BIG)
+	if (type = e_button.FILLED_BIG || type = e_button.NORMAL_BIG)
+	{
+		hei = 48
+		font = font_button
+	}
+	else if (type = e_button.TOOLBAR)
+	{
+		hei = toolbar_size
+		font = font_value
+	}
+	else if (type = e_button.IMPORT_SELECTION)
 	{
 		hei = 64
 		font = font_heading_big
 	}
-	else if (type = e_button.MEDIUM)
-		hei = 48
+	else
+	{
+		hei = 34
+		font = font_button
+	}
 	
 	// Calculate width/position
 	draw_set_font(font)
-	capwid = string_width(cap)
+	contentwid = button_label_width(name, icon, 0, font)
 	
 	if (wid = null)
-	{
-		wid = capwid + (icon = null ? 24 : 52)
-		customw = false
-	}
-	else
-		customw = true
+		wid = contentwid + padding * 2
 	
 	if (anchor = e_anchor.CENTER)
 		xx = xx - floor(wid/2)
@@ -55,7 +61,7 @@ function draw_button_label(name, xx, yy, wid = null, icon = null, type = e_butto
 	var focus, backcolor, backalpha, linecolor, linealpha, contentcolor, contentalpha, contentx;
 	focus = max(microani_arr[e_microani.ACTIVE], microani_arr[e_microani.PRESS])
 	
-	if (type = e_button.PRIMARY || type = e_button.MEDIUM || type = e_button.BIG)
+	if (type = e_button.FILLED || type = e_button.FILLED_BIG || type = e_button.IMPORT_SELECTION)
 	{
 		backcolor = merge_color(c_accent, c_accent_hover, microani_arr[e_microani.HOVER])
 		backcolor = merge_color(backcolor, c_accent_pressed, focus)
@@ -87,11 +93,11 @@ function draw_button_label(name, xx, yy, wid = null, icon = null, type = e_butto
 	draw_box(xx, yy, wid, hei, false, backcolor, backalpha)
 	
 	// Bevel
-	if (type = e_button.PRIMARY || type = e_button.MEDIUM || type = e_button.BIG)
+	if (type = e_button.FILLED || type = e_button.FILLED_BIG || type = e_button.IMPORT_SELECTION)
 		draw_box_bevel(xx, yy, wid, hei, 1)
 	
 	// Background
-	if (type = e_button.SECONDARY)
+	if (type = e_button.NORMAL || type = e_button.NORMAL_BIG)
 	{
 		draw_box(xx, yy, wid, hei, false, c_level_top, draw_get_alpha())
 		draw_outline(xx, yy, wid, hei, 1, linecolor, linealpha, 1)
@@ -100,10 +106,7 @@ function draw_button_label(name, xx, yy, wid = null, icon = null, type = e_butto
 	// Focus ring
 	draw_box_hover(xx, yy, wid, hei, microani_arr[e_microani.PRESS])
 	
-	if (customw)
-		contentx = floor((xx + wid/2) - ((capwid + (icon = null ? 0 : 32)) / 2))
-	else
-		contentx = floor(xx + (icon = null ? 12 : 8))
+	contentx = floor(xx + (wid - contentwid) / 2)
 	
 	// Draw icon
 	if (icon != null)

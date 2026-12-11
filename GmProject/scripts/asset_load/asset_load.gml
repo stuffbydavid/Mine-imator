@@ -113,8 +113,8 @@ function asset_load(fn = "")
 		case ".jpeg":
 		case ".dat":
 			log("Opening image", fn)
-			ds_list_add(popup_importimage.filenames, fn)
-			popup_importimage_show(popup_importimage.filenames[|0])
+			ds_list_add(popup_import_image.filenames, fn)
+			popup_import_image_show(popup_import_image.filenames[|0])
 			return true
 	}
 	

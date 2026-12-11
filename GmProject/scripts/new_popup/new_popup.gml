@@ -30,6 +30,8 @@ function new_popup(name, script, wid, hei, block, custom = false, revert = false
 			
 		close_script = closescript
 
+		button_data = []
+
 		caption = text_get(name + "/caption")
 		
 		offset_x = 0

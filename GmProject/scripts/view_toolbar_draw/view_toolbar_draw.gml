@@ -121,7 +121,7 @@ function view_toolbar_draw(view)
 		yy += 1 + padding
 
 		// Place tool
-		var placedisabled = (!place_selection && (tl_edit = null || tl_edit.part_of != null || tl_edit.parent_is_selected ||
+		var placedisabled = (!place_selection && (tl_edit = null || (tl_edit.type = e_tl_type.MODEL_PART && tl_edit.part_of != null) || tl_edit.parent_is_selected ||
 			tl_edit.lock || !tl_edit.value_type[e_value_type.TRANSFORM_POS]));
 		tip_set_keybind(e_keybind.TOOL_PLACE)
 		if (draw_button_icon("view/tool/place", xx, yy, 24, 24, place_selection, icons.PLACE, null, placedisabled, "view/tool/place_object_tip", null, false, toolbusy))

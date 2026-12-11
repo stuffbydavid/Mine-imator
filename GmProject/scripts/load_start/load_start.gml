@@ -1,5 +1,10 @@
 function load_start(object, script)
 {
+	// Keep the active resource and its popup until loading finishes or is cancelled
+	if (script = res_load_start && popup_loading.load_object != null &&
+		popup_loading.load_script != null && popup_loading.load_script != res_load_start)
+		return 0
+
 	// Start the highest-priority resource
 	if (script = res_load_start)
 		object = ds_priority_find_max(load_queue)
@@ -16,10 +21,6 @@ function load_start(object, script)
 
 	window_busy = "popup/" + popup_current.name
 	
-	// Keep an active resource's loading stage
-	if (script = res_load_start && popup_loading.load_object = object && popup_loading.load_script != null)
-		return 0
-
 	with (popup_loading)
 	{
 		caption = ""

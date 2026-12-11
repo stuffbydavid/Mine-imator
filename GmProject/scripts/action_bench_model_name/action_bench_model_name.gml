@@ -34,6 +34,8 @@ function action_bench_model_name(name, state = null)
 		
 		model_name = name
 		model_state = array_copy_1d(state)
+		if (object_index = obj_bench_settings)
+			model_tex = (model_name = model_tex_name ? model_tex_saved : project_pack_res)
 		
 		temp_update_model()
 		

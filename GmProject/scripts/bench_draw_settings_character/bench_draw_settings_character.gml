@@ -50,9 +50,10 @@ function bench_draw_settings_character()
 		content_capwid = max(content_capwid, text_caption_width("bench/model_part"))
 
 	// Picker
-	var asset, states, armor, signtext, modelpart, blendcolor, dyed, pattern, part, settingsh, pickerh;
+	var asset, states, texres, armor, signtext, modelpart, blendcolor, dyed, pattern, part, settingsh, pickerh;
 	asset = mc_assets.model_name_map[?bench_settings.model_name]
 	states = bench_settings.model_state
+	texres = bench_settings.model_tex
 
 	armor = (asset.name = "armor")
 	signtext = (bench_tab = e_bench_tab.SPECIAL_BLOCK && (asset.name = "sign" || asset.name = "hanging_sign"))
@@ -63,7 +64,7 @@ function bench_draw_settings_character()
 	part = (bench_tab = e_bench_tab.MODEL_PART) ? bench_settings.model_part : bench_settings.model_file
 
 	// Calculate settings height
-	state_settings_load(asset, false, states, dw, picker.grid_view, 2)
+	state_settings_load(asset, false, states, dw, picker.grid_view, bench_tab = e_bench_tab.EQUIPMENT ? 3 : 2)
 	settingsh = 8 + state_settings_height
 	settingsh += (ui_large_height + 8) * (1 + 2 * project_render_material_maps)
 
@@ -81,7 +82,7 @@ function bench_draw_settings_character()
 	settingsh = max(bench_settings_height_min, settingsh)
 
 	pickerh = bench_get_list_height(settingsh)
-	draw_asset_picker(picker, bench_settings.model_tex, asset.name, states, dx, dy, dw, pickerh, labeltext)
+	draw_asset_picker(picker, bench_settings.model_tex_saved, asset.name, states, dx, dy, dw, pickerh, labeltext, bench_settings.model_tex_name)
 
 	dy += pickerh + 8
 
@@ -96,7 +97,7 @@ function bench_draw_settings_character()
 	window_scroll_focus = string(picker.scroll)
 	
 	// State settings
-	dy += draw_state_settings(picker.search_tbx.text, action_bench_model_state, dx, dy, dw, bench_settings.model_tex, bench_settings.state_picker)
+	dy += draw_state_settings(picker.search_tbx.text, action_bench_model_state, dx, dy, dw, texres, bench_settings.state_picker)
 
 	// Sign options
 	if (signtext)
@@ -167,7 +168,7 @@ function bench_draw_settings_character()
 	{
 		tab_control_button_label()
 
-		if (draw_button_label("bench/pattern_editor", dx, dy, dw, icons.CUSTOMIZATION, e_button.SECONDARY))
+		if (draw_button_label("bench/pattern_editor", dx + dw / 2, dy, null, icons.CUSTOMIZATION, e_button.NORMAL, null, e_anchor.CENTER))
 			popup_pattern_editor_show(bench_settings)
 
 		tab_next()
@@ -181,7 +182,7 @@ function bench_draw_settings_character()
 	{
 		tab_control_button_label()
 
-		if (draw_button_label("bench/armor_editor", dx, dy, dw, icons.ACCESSORY_EDIT, e_button.SECONDARY))
+		if (draw_button_label("bench/armor_editor", dx + dw / 2, dy, null, icons.ACCESSORY_EDIT, e_button.NORMAL, null, e_anchor.CENTER))
 			popup_armor_editor_show(bench_settings)
 
 		tab_next()

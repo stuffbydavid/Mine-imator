@@ -26,19 +26,19 @@ function action_lib_item_tex(res)
 					break
 				}
 
-				popup_importitemsheet_show(fn, action_lib_item_tex)
+				popup_import_image_show(fn, action_lib_item_tex, true)
 				
 				return 0
 			}
 			
 			case e_option.IMPORT_ITEM_SHEET_DONE: // Done importing new item sheet
 			{
-				fn = popup_importitemsheet.filename
+				fn = popup_import_item_sheet.filename
 				
-				if (popup_importitemsheet.is_sheet)
+				if (popup_import_item_sheet.is_sheet)
 				{
 					res = new_res(fn, e_res_type.ITEM_SHEET)
-					res.item_sheet_size = popup_importitemsheet.sheet_size
+					res.item_sheet_size = popup_import_item_sheet.sheet_size
 				}
 				else
 					res = new_res(fn, e_res_type.TEXTURE)
@@ -51,7 +51,7 @@ function action_lib_item_tex(res)
 		}
 		
 		var hobj = history_set_res(action_lib_item_tex, fn, temp_edit.item_tex, res);
-		hobj.item_sheet_size = popup_importitemsheet.sheet_size
+		hobj.item_sheet_size = popup_import_item_sheet.sheet_size
 	}
 	
 	with (temp_edit)

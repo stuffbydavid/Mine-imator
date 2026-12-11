@@ -162,6 +162,6 @@ function tab_settings_controls()
 	
 	// Restore controls
 	tab_control_button_label()
-	draw_button_label("settings/controls/restore_defaults", dx + dw/2, dy, null, icons.RESET, e_button.PRIMARY, action_restore_controls, fa_middle)
+	draw_button_label("settings/controls/restore_defaults", dx + dw/2, dy, null, icons.RESET, e_button.FILLED, action_restore_controls, fa_middle)
 	tab_next()
 }

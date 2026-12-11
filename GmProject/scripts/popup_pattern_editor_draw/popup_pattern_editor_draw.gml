@@ -1,5 +1,10 @@
 function popup_pattern_editor_draw()
 {
+	if (popup_current.pattern_edit_preview = null)
+		return 0
+
+	var cancel = draw_button_icon("pattern_editor/close", content_x + content_width - 36, content_y + 12, 24, 24, false, icons.CLOSE);
+
 	if (popup_current.update)
 	{
 		if (popup_current.pattern_edit_preview.pattern_skin)
@@ -17,10 +22,10 @@ function popup_pattern_editor_draw()
 	
 	// Model preview
 	setting_wind_enable = false
-	preview_draw(popup_current.preview, dx, dy, 200, 332)
+	preview_draw(popup_current.preview, dx, dy, 300, 332)
 	setting_wind_enable = true
 	
-	dx += 200 + 8
+	dx += 300 + 8
 	
 	draw_separator_vertical(dx, dy + 4, 332 - 8)
 	dx += 8
@@ -30,7 +35,7 @@ function popup_pattern_editor_draw()
 	listw = dw - (dx - dx_start)
 	
 	// Add layer
-	if (draw_button_label("pattern_editor/add_layer", dx, dy, listw, icons.PLUS, e_button.SECONDARY))
+	if (draw_button_label("pattern_editor/add_layer", dx + listw / 2, dy, null, icons.PLUS, e_button.NORMAL, null, e_anchor.CENTER))
 	{
 		var pt = 1 + irandom(ds_list_size(minecraft_pattern_list) - 2);
 		ds_list_add(popup_current.pattern_list_edit, minecraft_pattern_list[|pt])
@@ -118,53 +123,7 @@ function popup_pattern_editor_draw()
 	if (!is_cpp())
 		clip_begin(content_x, content_y, content_width, content_height)
 	
-	dy += 325 + 8
-	
-	draw_set_font(font_button)
-	var buttonx = string_width(text_get("pattern_editor/done")) + button_padding;
-	
-	// Done
-	tab_control_button_label()
-	if (draw_button_label("pattern_editor/done", dx_start + dw - buttonx, dy))
-	{
-		if (popup_current.pattern_edit.object_index = obj_bench_settings)
-		{
-			popup_current.pattern_edit.pattern_pattern_list = ds_list_create_array(popup_current.pattern_list_edit)
-			popup_current.pattern_edit.pattern_color_list = ds_list_create_array(popup_current.pattern_color_list_edit)
-			popup_current.pattern_edit.pattern_base_color = popup_current.pattern_edit_preview.pattern_base_color
-			
-			array_add(pattern_update, popup_current.pattern_edit)
-			
-			bench_settings.preview.update = true
-		}
-		else
-			action_lib_model_pattern(popup_current.pattern_edit_preview.pattern_base_color, ds_list_create_array(popup_current.pattern_list_edit), ds_list_create_array(popup_current.pattern_color_list_edit))
-		
-		if (sprite_exists(popup_current.pattern_edit_preview.pattern_skin))
-			texture_free(popup_current.pattern_edit_preview.pattern_skin)
-		
-		instance_destroy(popup_current.pattern_edit_preview, false)
-		popup_current.pattern_edit_preview = null
-		
-		popup_close()
-	}
-	
-	buttonx += 12 + (string_width(text_get("pattern_editor/cancel")) + button_padding)
-	
-	// Cancel
-	if (draw_button_label("pattern_editor/cancel", dx_start + dw - buttonx, dy, null, null, e_button.SECONDARY))
-	{
-		array_add(pattern_update, popup_current.pattern_edit)
-		
-		if (sprite_exists(popup_current.pattern_edit_preview.pattern_skin))
-			texture_free(popup_current.pattern_edit_preview.pattern_skin)
-		
-		instance_destroy(popup_current.pattern_edit_preview, false)
-		popup_current.pattern_edit_preview = null
-		
-		popup_close()
-	}
-	tab_next()
+	dy = listystart + listh + 12
 	
 	if (popup_current.layer_remove != null)
 	{
@@ -186,7 +145,6 @@ function popup_pattern_editor_draw()
 		mouse_cursor = cr_size_all
 		
 		draw_dropshadow(mouse_x + popup_current.layer_move_x, mouse_y + popup_current.layer_move_y, listw, 48, c_black, 1)
-		draw_box(mouse_x + popup_current.layer_move_x, mouse_y + popup_current.layer_move_y, listw, 48, false, c_level_middle, 1)
 		popup_pattern_editor_draw_layer(mouse_x + popup_current.layer_move_x, mouse_y + popup_current.layer_move_y, listw, 48, popup_current.layer_move, false)
 		
 		// Insert layer
@@ -218,4 +176,7 @@ function popup_pattern_editor_draw()
 		else if (mouse_y > listystart + listh)
 			popup_current.layer_scrollbar.value_goal += 30
 	}
+
+	if (cancel)
+		popup_pattern_editor_cancel()
 }

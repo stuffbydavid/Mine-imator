@@ -69,6 +69,18 @@ function view_update(view, cam)
 
 		action_tl_place()
 	}
+
+	// A pivot click places the selection unless it became a pan drag
+	if (window_busy = "render/control_click" && view_control_edit_view = view && !mouse_left)
+	{
+		window_busy = ""
+		view_control_edit = null
+		
+		if (mouse_left_released)
+			action_tl_place()
+		
+		view_changed(view)
+	}
 	
 	// Refresh gizmo hover only when the mouse moves or enters/leaves the view
 	var mousechanged = (view.surface_mouseon != content_mouseon || (content_mouseon &&
@@ -89,7 +101,8 @@ function view_update(view, cam)
 	}
 	
 	// Update only the overlay while dragging until object values change
-	if (window_busy = "render/control" && view_control_edit_view = view && (!mouse_still || !mouse_left))
+	if ((window_busy = "render/control" || window_busy = "render/control_click") &&
+		view_control_edit_view = view && (!mouse_still || !mouse_left))
 		view.update_gizmos = true
 	
 	// Update surface
@@ -150,7 +163,7 @@ function view_update(view, cam)
 	}
 	
 	// Cursor while interacting with gizmos
-	if (window_busy = "render/control" && view_control_edit_view = view)
+	if ((window_busy = "render/control" || window_busy = "render/control_click") && view_control_edit_view = view)
 		mouse_cursor = cr_handpoint
 	
 	// Click

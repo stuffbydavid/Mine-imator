@@ -289,6 +289,21 @@ namespace CppProject
 		return VarType();
 	}
 
+	void ds_priority_delete_value(IntType id, VarType value)
+	{
+		if (Priority* priority = FindPriority(id))
+		{
+			for (IntType i = 0; i < priority->vec.size(); i++)
+			{
+				if (priority->vec[i].value == value)
+				{
+					priority->vec.removeAt(i);
+					break;
+				}
+			}
+		}
+	}
+
 	VarType ds_priority_find_max(IntType id)
 	{
 		if (Priority* priority = FindPriority(id))

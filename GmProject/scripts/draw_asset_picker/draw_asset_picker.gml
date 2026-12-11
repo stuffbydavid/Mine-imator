@@ -9,7 +9,7 @@
 /// @arg height
 /// @arg [name]
 
-function draw_asset_picker(picker, res, select, state, xx, yy, wid, hei, name = "")
+function draw_asset_picker(picker, res, select, state, xx, yy, wid, hei, name = "", texmodel = null)
 {
 	// List mode, including header
 	if (!picker.grid_view)
@@ -103,7 +103,11 @@ function draw_asset_picker(picker, res, select, state, xx, yy, wid, hei, name = 
 				vars = minecraft_asset_get_state(asset, state, picker.build)
 		}
 		
-		with (res)
+		var texres = res;
+		if (texmodel != null && asset.name != texmodel)
+			texres = res_eval(project_pack_res)
+
+		with (texres)
 			texture = res_get_asset_picker_texture(asset, vars)
 		
 		textures[i - first] = texture

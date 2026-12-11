@@ -1,14 +1,39 @@
-function action_lib_model_part_model_state(value)
+function action_lib_model_part_model_state(value, armor = null)
 {
-	var states;
+	var hobj, states;
 	
-	if (!history_undo && !history_redo)
+	if (history_undo || history_redo)
 	{
-		states = model_set_state(obj_edit.model_state, menu_model_state.name, value)
+		if (history_data.model_armor_edit)
+		{
+			if (history_undo)
+				armor = history_data.old_armor
+			else
+				armor = history_data.new_armor
+		}
+	}
+	else
+	{
+		if (is_array(value))
+			states = array_copy_1d(value)
+		else
+			states = model_set_state(obj_edit.model_state, menu_model_state.name, value)
+		
 		if (states = null)
 			return 0
+		
+		if (array_equals(obj_edit.model_state, states) && (!is_array(armor) || array_equals(obj_edit.armor_array, armor)))
+			return 0
 
-		history_set_var(action_lib_model_part_model_state, array_copy_1d(obj_edit.model_state), states, false)
+		hobj = history_set_var(action_lib_model_part_model_state, array_copy_1d(obj_edit.model_state), states, false)
+		hobj.model_armor_edit = is_array(armor)
+		
+		if (hobj.model_armor_edit)
+		{
+			hobj.old_armor = array_copy_1d(obj_edit.armor_array)
+			hobj.new_armor = array_copy_1d(armor)
+		}
+		
 		value = states
 	}
 	
@@ -21,6 +46,9 @@ function action_lib_model_part_model_state(value)
 	with (obj_edit)
 	{
 		model_state = array_copy_1d(value)
+		
+		if (is_array(armor))
+			armor_array = array_copy_1d(armor)
 		
 		temp_update_model()
 		temp_update_model_part()
