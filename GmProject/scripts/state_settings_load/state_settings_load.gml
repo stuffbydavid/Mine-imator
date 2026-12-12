@@ -6,7 +6,7 @@
 /// @arg [grid]
 /// @arg [maxrows]
 
-function state_settings_load(asset, build, states, wid, grid = true, maxrows = 3, selectors = [])
+function state_settings_load(asset, build, buildstates, states, wid, grid = true, maxrows = 3, selectors = [])
 {
 	var elements, menus, checkboxes, picker, hei, capwid, pickerstate, usestates, usetip, armor, chest, kind, oldfont;
 	elements = []
@@ -39,7 +39,7 @@ function state_settings_load(asset, build, states, wid, grid = true, maxrows = 3
 			if ((chest && state = "type") || state_vars_get_value(selectors, state) != null)
 				continue
 
-			if (build && ds_list_find_index(mc_assets.build_state_list, state) >= 0)
+			if (!buildstates && ds_list_find_index(mc_assets.build_state_list, state) >= 0)
 				continue
 
 			if (ds_map_exists(asset.states_map, state))
@@ -104,8 +104,8 @@ function state_settings_load(asset, build, states, wid, grid = true, maxrows = 3
 		if (chest && state = "type")
 			continue
 
-		// Hide build tool-provided states
-		if (build && ds_list_find_index(mc_assets.build_state_list, state) >= 0)
+		// Hide placement-controlled states
+		if (!buildstates && ds_list_find_index(mc_assets.build_state_list, state) >= 0)
 			continue
 		
 		// Hide armor parts

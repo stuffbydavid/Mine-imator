@@ -1,14 +1,14 @@
 /// @arg x
 /// @arg y
 /// @arg width
-/// @arg height
+/// @arg minimumheight
+/// @arg maximumheight
 
-function bench_draw_settings(bx, by, bw, bh)
+function bench_draw_settings(bx, by, bw, minhei, maxhei)
 {
 	dx = bx
 	dy = by
 	dw = bw
-	dh = bh
 	content_x = dx
 	content_y = dy
 	content_width = dw
@@ -75,7 +75,12 @@ function bench_draw_settings(bx, by, bw, bh)
 	bench_edit_name = "bench/edit"
 	bench_edit_icon = icons.PENCIL
 	bench_edit_button = e_bench_button.EDIT
+	bench_edit_script = null
+	bench_edit_active = false
 
+	// Size lists without carrying over the previous tab's minimum height
+	bench_height_min = min(minhei, maxhei)
+	bench_height_goal = clamp(bench_height_custom, bench_height_min, maxhei)
 	bench_list_height = 0
 	bench_list_height_min = 0
 	bench_settings_height_min = ui_large_height * (setting_advanced_mode ? 4 : 3)
@@ -107,8 +112,9 @@ function bench_draw_settings(bx, by, bw, bh)
 	if (!bench_buttons_hidden && !bench_buttons_bottom)
 		dy += ui_large_height
 
-	footerh = (bench_buttons_hidden && bench_tab != e_bench_tab.PROJECT) ? 24 : bench_footer_height + 8
-	bench_height_min = dy - by + footerh - max(0, bench_list_height - bench_list_height_min)
+	footerh = (bench_buttons_hidden && (bench_tab != e_bench_tab.PROJECT || !bench_create_disabled)) ? 24 : bench_footer_height + 8
+	bench_height_min = clamp(dy - by + footerh - max(0, bench_list_height - bench_list_height_min), bench_height_min, maxhei)
+	bench_height_goal = max(bench_height_goal, bench_height_min)
 
 	menu_bench = false
 	
@@ -124,7 +130,7 @@ function bench_draw_settings(bx, by, bw, bh)
 	buttonx = dx + (dw - wid) / 2
 	
 	if (bench_buttons_bottom)
-		buttony = startdy + dh - bench_footer_height
+		buttony = startdy + min(dh, bench_height_goal) - bench_footer_height
 	else
 		buttony = dy
 
@@ -136,9 +142,17 @@ function bench_draw_settings(bx, by, bw, bh)
 
 		if (draw_button_label(bench_edit_name, dx, buttony, wid, bench_edit_icon, e_button.NORMAL_BIG, null, e_anchor.LEFT, bench_create_disabled))
 		{
-			action_bench_create(bench_edit_button)
-			bench_show_ani_type = "hide"
+			if (bench_edit_script != null)
+				script_execute(bench_edit_script, bench_settings)
+			else
+			{
+				action_bench_create(bench_edit_button)
+				bench_show_ani_type = "hide"
+			}
 		}
+
+		if (bench_edit_active)
+			current_microani.active.value = true
 	}
 	
 	// Create

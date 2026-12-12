@@ -163,7 +163,7 @@ function settings_save()
 		json_save_var("panel_left_top_size", panel_map[?"left"].size)
 		json_save_var("panel_right_top_size", panel_map[?"right"].size)
 		json_save_var("bench_width", bench_width)
-		json_save_var("bench_height", bench_default_height + bench_height_add)
+		json_save_var("bench_height", bench_height_custom)
 		
 		json_save_var("properties_location", properties.panel.location)
 		json_save_var("renderer_settings_location", renderer_settings.panel.location)

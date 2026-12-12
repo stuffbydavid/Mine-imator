@@ -2350,6 +2350,7 @@
     {"id":{"name":"popup_pattern_editor_draw","path":"scripts/popup_pattern_editor_draw/popup_pattern_editor_draw.yy",},},
     {"id":{"name":"popup_pattern_editor_edit_layer","path":"scripts/popup_pattern_editor_edit_layer/popup_pattern_editor_edit_layer.yy",},},
     {"id":{"name":"popup_pattern_editor_show","path":"scripts/popup_pattern_editor_show/popup_pattern_editor_show.yy",},},
+    {"id":{"name":"popup_recent_browse","path":"scripts/popup_recent_browse/popup_recent_browse.yy",},},
     {"id":{"name":"popup_recent_draw","path":"scripts/popup_recent_draw/popup_recent_draw.yy",},},
     {"id":{"name":"popup_save_as_clear","path":"scripts/popup_save_as_clear/popup_save_as_clear.yy",},},
     {"id":{"name":"popup_save_as_draw","path":"scripts/popup_save_as_draw/popup_save_as_draw.yy",},},

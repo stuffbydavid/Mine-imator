@@ -17,7 +17,7 @@ function bench_draw_settings_block()
 	asset = mc_assets.block_name_map[?bench_settings.block_name]
 	states = bench_settings.block_state
 	
-	state_settings_load(asset, false, states, dw, bench_settings.block_picker.grid_view, 2)
+	state_settings_load(asset, false, false, states, dw, bench_settings.block_picker.grid_view, 2)
 	settingsh = 8 + state_settings_height
 	settingsh += (ui_large_height + 8) * (1 + 2 * project_render_material_maps)
 	settingsh = max(bench_settings_height_min, settingsh)

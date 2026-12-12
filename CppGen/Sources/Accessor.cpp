@@ -860,11 +860,10 @@ String Accessor::toCpp(ResolveScope* scope)
 		}
 
 		// Check if > 0 is needed in conditions
-		if (!Program::macros.containsKey(this->name))
-			if (this->writtenType->cppType == DataType::CppType::IntType ||
-				this->writtenType->cppType == DataType::CppType::RealType ||
-				this->writtenType->cppType == DataType::CppType::VarType)
-				this->needLtZero = true;
+		this->needLtZero = !Program::macros.containsKey(this->name) &&
+			(this->writtenType->cppType == DataType::CppType::IntType ||
+			 this->writtenType->cppType == DataType::CppType::RealType ||
+			 this->writtenType->cppType == DataType::CppType::VarType);
 
 		if (macroName != "") // Create macro
 		{

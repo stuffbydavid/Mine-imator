@@ -28,7 +28,7 @@ function bench_draw()
 			window_busy = ""
 		
 		bench_height = 0
-		bench_height_goal = bench_height_min + bench_height_add
+		bench_height_goal = max(bench_height_min, bench_height_custom)
 		
 		return 0
 	}
@@ -57,7 +57,7 @@ function bench_draw()
 	{
 		mouse_cursor = cr_size_nwse
 		bench_width = clamp(bench_resize_width + mouse_x - mouse_click_x, bench_min_width, bench_max_width)
-		bench_height_add = clamp(bench_resize_height + mouse_y - mouse_click_y, bench_height_min, max(bench_height_min, window_height - content_y - 40)) - bench_height_min
+		bench_height_custom = clamp(bench_resize_height + mouse_y - mouse_click_y, bench_height_min, max(bench_height_min, window_height - content_y - 40))
 		if (!mouse_left)
 		{
 			window_busy = ""
@@ -100,7 +100,7 @@ function bench_draw()
 	if (window_busy = "bench/resize_height")
 	{
 		mouse_cursor = cr_size_ns
-		bench_height_add = clamp(bench_resize_height + mouse_y - mouse_click_y, bench_height_min, max(bench_height_min, window_height - content_y - 40)) - bench_height_min
+		bench_height_custom = clamp(bench_resize_height + mouse_y - mouse_click_y, bench_height_min, max(bench_height_min, window_height - content_y - 40))
 		if (!mouse_left)
 		{
 			window_busy = ""
@@ -137,10 +137,9 @@ function bench_draw()
 	draw_outline(content_x, content_y, content_width, content_height, 1, c_border, a_border, true)
 	
 	// Draw workbench
-	var startdx, startdy, maxdy, oldminhei;
+	var startdx, startdy, maxdy;
 	startdx = dx
 	startdy = dy
-	oldminhei = bench_height_min
 	
 	dy += 8
 	
@@ -182,25 +181,15 @@ function bench_draw()
 	dx += 192 + 12
 	dw = (content_width - 192) - 24
 	
-	bench_draw_settings(dx, dy, dw, dh)
+	bench_draw_settings(dx, dy, dw, maxdy - startdy, max(0, window_height - startdy - 32))
 	
 	if (window_scroll_focus != "" && window_focus = window_scroll_focus && window_focus != string(bench_settings.item_picker.scroll))
 		bench_list_focus = window_focus
-	
-	var minheight, maxheight;
-	minheight = max(bench_height_min, maxdy - startdy)
-	maxheight = max(0, window_height - startdy - 32)
-	bench_height_min = min(minheight, maxheight)
-
-	// Keep the bench size when the minimum settings height changes
-	bench_height_add = max(0, bench_height_add + oldminhei - bench_height_min)
 	
 	maxdy = max(dy, maxdy)
 	dy = maxdy
 	
 	draw_divide_vertical(startdx + 193, startdy, bench_height)
-	
-	bench_height_goal = clamp(bench_height_min + bench_height_add, bench_height_min, maxheight)
 	
 	draw_set_alpha(1)
 	

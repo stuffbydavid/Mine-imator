@@ -25,12 +25,15 @@ function app_update_keyboard()
 			debug_info = (debug_info + 1) mod 4
 	}
 
+	// Block editor shortcuts while keeping popup textboxes and draggers active
+	var blocked = (popup_current != null && popup_current.block);
+
 	// Build shortcuts
-	if (app_update_keyboard_build())
+	if (!blocked && app_update_keyboard_build())
 		return 0
 
 	// Place shortcuts
-	if (place_selection && window_state = "" && !textbox_isediting)
+	if (!blocked && place_selection && window_state = "" && !textbox_isediting)
 	{
 		if (keyboard_check_pressed(vk_escape))
 		{
@@ -46,9 +49,10 @@ function app_update_keyboard()
 	}
 
 	// Workbench shortcuts
-	app_update_keyboard_bench()
+	if (!blocked)
+		app_update_keyboard_bench()
 	
-	if (window_state = "" && (window_busy = "" || settings_menu_name = "colorpicker") && !textbox_isediting)
+	if (!blocked && window_state = "" && (window_busy = "" || settings_menu_name = "colorpicker") && !textbox_isediting)
 	{
 		if (keybinds[e_keybind.PROJECT_NEW].pressed)
 			action_toolbar_new()

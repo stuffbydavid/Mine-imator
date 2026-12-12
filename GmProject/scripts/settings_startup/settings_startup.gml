@@ -190,6 +190,10 @@ function settings_startup()
 	setting_wind_enable = true
 	
 	settings_load()
+
+	if (trial_version)
+		setting_advanced_mode = false
+
 	languages_load()
 	interface_update_instant()
 }

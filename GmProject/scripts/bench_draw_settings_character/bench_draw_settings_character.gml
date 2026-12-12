@@ -63,21 +63,35 @@ function bench_draw_settings_character()
 	pattern = (bench_settings.pattern_type != "")
 	part = (bench_tab = e_bench_tab.MODEL_PART) ? bench_settings.model_part : bench_settings.model_file
 
+	// Open the armor/pattern editor beside Create
+	if (armor)
+	{
+		bench_edit_hidden = false
+		bench_edit_name = "bench/armor_editor"
+		bench_edit_icon = icons.EQUIPMENT_EDIT
+		bench_edit_script = popup_armor_editor_show
+		bench_edit_active = (popup_current = popup_armor_editor)
+	}
+	else if (pattern)
+	{
+		bench_edit_hidden = false
+		bench_edit_name = "bench/pattern_editor"
+		bench_edit_icon = icons.CUSTOMIZATION
+		bench_edit_script = popup_pattern_editor_show
+		bench_edit_active = (popup_current = popup_pattern_editor)
+	}
+
 	// Calculate settings height
-	state_settings_load(asset, false, states, dw, picker.grid_view, bench_tab = e_bench_tab.EQUIPMENT ? 3 : 2)
+	state_settings_load(asset, false, true, states, dw, picker.grid_view, bench_tab = e_bench_tab.EQUIPMENT ? 3 : 2)
 	settingsh = 8 + state_settings_height
 	settingsh += (ui_large_height + 8) * (1 + 2 * project_render_material_maps)
 
-	if (armor)
-		settingsh += 40
 	if (signtext)
 		settingsh += ui_small_height + 8
 	if (modelpart)
 		settingsh += 32
 	if (blendcolor)
 		settingsh += ui_small_height + 8
-	if (pattern)
-		settingsh += 40
 		
 	settingsh = max(bench_settings_height_min, settingsh)
 
@@ -161,33 +175,5 @@ function bench_draw_settings_character()
 
 		draw_button_menu(texnormcap, e_menu.LIST, dx, dy, dw, ui_large_height, bench_settings.model_tex_normal, content_text, action_bench_model_tex_normal, false, tex, null, "", null, null, content_capwid)
 		dy += (ui_large_height + 8)
-	}
-
-	// Pattern editor
-	if (pattern)
-	{
-		tab_control_button_label()
-
-		if (draw_button_label("bench/pattern_editor", dx + dw / 2, dy, null, icons.CUSTOMIZATION, e_button.NORMAL, null, e_anchor.CENTER))
-			popup_pattern_editor_show(bench_settings)
-
-		tab_next()
-
-		if (popup_current = popup_pattern_editor)
-			current_microani.active.value = true
-	}
-
-	// Armor editor
-	if (armor)
-	{
-		tab_control_button_label()
-
-		if (draw_button_label("bench/armor_editor", dx + dw / 2, dy, null, icons.EQUIPMENT_EDIT, e_button.NORMAL, null, e_anchor.CENTER))
-			popup_armor_editor_show(bench_settings)
-
-		tab_next()
-
-		if (popup_current = popup_armor_editor)
-			current_microani.active.value = true
 	}
 }

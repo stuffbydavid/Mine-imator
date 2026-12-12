@@ -10,7 +10,7 @@ function bench_draw_settings_project()
 		restype = selected.type
 
 	layoutchanged = (restype != null && restype != bench_settings.project_settings_type)
-	if (layoutchanged)
+	if (layoutchanged || restype = null)
 		bench_settings.project_settings_height = 0
 	
 	bench_create_disabled = (selected = null)

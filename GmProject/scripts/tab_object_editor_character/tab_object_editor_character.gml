@@ -42,7 +42,7 @@ function tab_object_editor_character()
 	else
 		script = action_lib_model_state
 	
-	state_settings_load(asset, false, states, dw, picker.grid_view)
+	state_settings_load(asset, false, true, states, dw, picker.grid_view)
 	statesh = state_settings_height
 	if (obj_edit.type = e_temp_type.MODEL_PART)
 		statesh += 32

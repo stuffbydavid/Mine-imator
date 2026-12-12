@@ -4,5 +4,5 @@ function popup_upgrade_dismiss()
 {
 	key_expired_dismissed = true
 	key_save()
-	popup_close()
+	popup_cancel()
 }

@@ -67,7 +67,7 @@ function tab_build_tool()
 		if (!listall)
 			selectors = selected[1]
 
-		state_settings_load(asset, true, states, dw, listall && picker.grid_view, 3, selectors)
+		state_settings_load(asset, true, false, states, dw, listall && picker.grid_view, 3, selectors)
 	}
 	else
 		state_settings_height = 0

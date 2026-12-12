@@ -15,7 +15,7 @@ function app_startup_interface_bench()
 	bench_y = 0
 	bench_width = setting_bench_width
 	bench_height = 0
-	bench_height_add = setting_bench_height - bench_default_height
+	bench_height_custom = setting_bench_height
 	bench_height_goal = bench_default_height
 	bench_height_min = bench_default_height
 	bench_resize_width = bench_width

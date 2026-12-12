@@ -9,8 +9,14 @@ function action_build_hotbar_save(index = -1)
 		hobj = history_data
 	else
 	{
-		if (index < 0 || index > 8 || index = build_hotbars.selected)
+		if (index < 0 || index > 8)
 			return 0
+
+		if (index = build_hotbars.selected)
+		{
+			toast_new(e_toast.POSITIVE, text_get("alert/hotbar_saved"))
+			return 0
+		}
 
 		hobj = history_set(action_build_hotbar_save)
 		hobj.hotbar_index = index
@@ -75,7 +81,18 @@ function action_build_hotbar_save(index = -1)
 	sortlist_update(list)
 	
 	build_hotbar_slot = hobj.hotbar_slot
-	action_build_hotbars_list(list.list[|hobj.hotbar_selected])
+	
+	if (history_undo)
+		action_build_hotbars_list(list.list[|hobj.hotbar_selected])
+	else
+	{
+		action_build_hotbars_list(list.list[|hobj.hotbar_index])
+		
+		if (!history_redo)
+			toast_new(e_toast.POSITIVE, text_get("alert/hotbar_saved"))
+	}
+
+	sortlist_view(list, build_hotbar_current, false)
 	
 	window_focus = string(view_main)
 }

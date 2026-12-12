@@ -216,15 +216,15 @@ function tab_properties_resources_edit()
 		tab_control_button_label()
 		
 		var buttonwidth, buttonx;
-		buttonwidth = max(button_label_width("resources/reload_from_world", icons.REFRESH), button_label_width("resources/open_world_folder", icons.FOLDER))
+		buttonwidth = max(button_label_width("resources/open_world_folder", icons.FOLDER), button_label_width("resources/reload_from_world", icons.REFRESH))
 		buttonwidth = min(buttonwidth, floor((dw - 8) / 2))
 		buttonx = dx + (dw - buttonwidth * 2 - 8) / 2
 
-		if (draw_button_label("resources/reload_from_world", buttonx, dy, buttonwidth, icons.REFRESH, e_button.FILLED))
-			action_res_reload_world()
-
-		if (draw_button_label("resources/open_world_folder", buttonx + buttonwidth + 8, dy, buttonwidth, icons.FOLDER, e_button.NORMAL))
+		if (draw_button_label("resources/open_world_folder", buttonx, dy, buttonwidth, icons.FOLDER, e_button.NORMAL))
 			action_res_open_world_folder()
+
+		if (draw_button_label("resources/reload_from_world", buttonx + buttonwidth + 8, dy, buttonwidth, icons.REFRESH, e_button.FILLED))
+			action_res_reload_world()
 
 		tab_next()
 	}

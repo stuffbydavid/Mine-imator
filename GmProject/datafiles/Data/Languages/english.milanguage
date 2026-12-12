@@ -4,7 +4,7 @@
 		"locale": "en-US",
 		"translator": "David, Nimi, mbanders",
 		"for_version": "2.1-pre1",
-		"last_change": "2026.12.10"
+		"last_change": "2026.12.12"
 	},
 	"tooltip/": {
 		"side_menu_close": "Close side menu",
@@ -371,6 +371,7 @@
 		"project_created": "Project created!",
 		"project_created_view": "View folder",
 		"project_saved": "Project saved successfully!",
+		"hotbar_saved": "Hotbar saved!",
 		"export_movie": "Movie exporting finished!",
 		"export_movie_view": "View",
 		"export_image": "Render saved successfully!",
@@ -4772,8 +4773,8 @@
 		},
 		"world_box_start": "Start block position",
 		"world_box_end": "End block position",
-		"reload_from_world": "Reload from world",
 		"open_world_folder": "Open world folder",
+		"reload_from_world": "Reload from world",
 		"material_format": "Material map format",
 		"material_format_labpbr": "LabPBR",
 		"material_format_seus": "OldPBR / SEUS"

@@ -12,7 +12,7 @@
 
 namespace CppProject
 {
-	static constexpr uchar BLOCK_MESH_CACHE_FORMAT = 9;
+	static constexpr uchar BLOCK_MESH_CACHE_FORMAT = 3;
 
 	// 2.0 mesh cache uses untransformed vertices and the original block sheets
 	static constexpr uchar BLOCK_MESH_CACHE_FORMAT_LEGACY = 2;

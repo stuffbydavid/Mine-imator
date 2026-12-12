@@ -34,6 +34,7 @@ function app_startup_interface_popups()
 	// Recent projects
 	popup_recent = new_popup("recent", popup_recent_draw, 640, null, true)
 	popup_add_button(popup_recent, "popup/cancel", null, popup_cancel, e_button.NORMAL)
+	popup_add_button(popup_recent, "startup/browse", icons.FOLDER, popup_recent_browse, e_button.FILLED)
 	
 	with (popup_recent)
 		recent_scrollbar = new_obj(obj_scrollbar)

@@ -696,11 +696,11 @@ function view_draw(view)
 		if (bench_open)
 			bench_show()
 		
-		if (bench_rotate_ani = 0 && benchempty && bench_show_ani = 0 && bench_show_ani_type = "")
+		if (popup_current = null && bench_rotate_ani = 0 && benchempty && bench_show_ani = 0 && bench_show_ani_type = "")
 			bench_rotate_ani = 1
 		
 		// Set animation
-		if (view_main.mouseon && app_mouse_box(benchx, benchy, 86, 86, place_busy) && !popup_mouseon && !toast_mouseon && !context_menu_mouseon && !(view_second.show && view_second.mouseon))
+		if (view_main.mouseon && app_mouse_box(benchx, benchy, 86, 86, place_busy) && popup_current = null && !toast_mouseon && !context_menu_mouseon && !(view_second.show && view_second.mouseon))
 		{
 			mouse_cursor = cr_handpoint
 			bench_button_hover = true
@@ -743,7 +743,7 @@ function view_draw(view)
 			// Set bench to full alpha if no objects are present
 			if (benchempty)
 				bench_hover_ani_goal = 1
-			else
+			else if (popup_current = null)
 				bench_rotate_ani = 0
 			
 			bench_click_ani_goal = 1

@@ -8,7 +8,7 @@ function tab_object_editor_block()
 	states = obj_edit.block_state
 	
 	content_capwid = 0
-	state_settings_load(asset, false, states, dw, picker.grid_view)
+	state_settings_load(asset, false, true, states, dw, picker.grid_view)
 	
 	// Picker
 	pickerh = max(0, dh - state_settings_height - 8)
