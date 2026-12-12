@@ -2,6 +2,9 @@
 
 function app_place_update_block(parent)
 {
+	if (place_spawn && !place_selection && place_tl.type = e_tl_type.BLOCK)
+		return false
+
 	var data = null;
 	if ((place_snap || place_block_source = null) && !place_view_air &&
 		(place_target_tl_root = null || type_is_block(place_target_tl_root.type)))
