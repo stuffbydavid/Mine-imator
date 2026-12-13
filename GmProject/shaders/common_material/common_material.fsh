@@ -179,7 +179,7 @@ vec3 getDirectFresnel(vec3 N, vec3 L, vec3 camPos, vec3 pos, vec3 F0)
 {
 	vec3 V = normalize(camPos - pos);
 	vec3 halfway = V + L;
-	if (dot(N, L) <= 0.0 || dot(halfway, halfway) < 0.000001)
+	if (dot(N, V) <= 0.0 || dot(N, L) <= 0.0 || dot(halfway, halfway) < 0.000001)
 		return max(F0, vec3(0.0));
 	
 	vec3 H = normalize(halfway);
@@ -259,7 +259,7 @@ float geometrySchlickGGX(float NdotV, float roughness)
 
 float geometrySmith(vec3 N, vec3 V, vec3 L, float roughness)
 {
-	return	geometrySchlickGGX(abs(dot(N, V)), roughness) *
+	return	geometrySchlickGGX(dot(N, V), roughness) *
 			geometrySchlickGGX(max(dot(N, L), 0.0), roughness);
 }
 
@@ -269,10 +269,10 @@ vec3 getSpecular(vec3 N, vec3 L, vec3 camPos, vec3 pos, vec3 F0, float roughness
 	float NdotL = dot(N, L);
 	vec3 halfway = V + L;
 
-	if (NdotL <= 0.0 || dot(halfway, halfway) < 0.000001)
+	if (dot(N, V) <= 0.0 || NdotL <= 0.0 || dot(halfway, halfway) < 0.000001)
 		return vec3(0.0);
 
-	float NdotV = abs(dot(N, V)) + 0.00001;
+	float NdotV = dot(N, V) + 0.00001;
 	vec3 H = normalize(halfway);
 	
 	float NDF = distributionGGX(N, H, roughness);
