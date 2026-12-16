@@ -14,6 +14,9 @@ void main()
 {
 	vec2 tex = vTexCoord;
 	vec4 col = texture2D(uTexture, tex) * vColor;
+	if (col.a < 0.001)
+		discard;
+
 	handleAlphaDiscard(vPosition, col);
 
 	#ifndef CPP_DEPTH_ONLY
