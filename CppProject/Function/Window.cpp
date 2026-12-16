@@ -60,6 +60,16 @@ namespace CppProject
 		return AppWindow::mouseEnableLock;
 	}
 
+	RealType mouse_wheel_delta_x()
+	{
+		return AppWin ? AppWin->mouseWheelDelta.x() : 0.0;
+	}
+
+	RealType mouse_wheel_delta_y()
+	{
+		return AppWin ? AppWin->mouseWheelDelta.y() : 0.0;
+	}
+
 	IntType window_get_current()
 	{
 		return AppWin ? AppWin->id : 0;

@@ -252,7 +252,7 @@ function draw_button_menu(name, type, xx, yy, wid, hei, value, text, script, dis
 	microani_update(mouseon, mouseon && mouse_left, (menuactive && !menuhide), disabled, ((menuactive && !menuhide) ? !flip : flip), 0.5)
 	
 	// Ctrl + Scroll
-	if (!menuactive && mouseon && keyboard_check(vk_control) && mouse_wheel != 0)
+	if (!menuactive && mouseon && keyboard_check(vk_control) && mouse_wheel_step != 0)
 	{
 		menu_model_state = menu_model_state_current
 		menu_block_state = menu_block_state_current
@@ -312,7 +312,7 @@ function draw_button_menu(name, type, xx, yy, wid, hei, value, text, script, dis
 			}
 		}
 		
-		index += mouse_wheel
+		index += sign(mouse_wheel_step)
 		index = mod_fix(index, ds_list_size(list.item))
 		item = list.item[|index]
 		
@@ -323,7 +323,7 @@ function draw_button_menu(name, type, xx, yy, wid, hei, value, text, script, dis
 		list_item_camera_effect_edit_type = camera_effect_type_edit
 		
 		animation.holding.init(1)
-		animation.goal_ease = ((mouse_wheel) + 1) * .5
+		animation.goal_ease = (sign(mouse_wheel_step) + 1) * .5
 		
 		list_destroy(list)
 		instance_destroy(m)

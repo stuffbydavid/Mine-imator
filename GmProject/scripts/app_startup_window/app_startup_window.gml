@@ -44,6 +44,13 @@ function app_startup_window()
 	mouse_wrap_y = 0
 	mouse_click_timer = 0
 	mouse_click_count = 0
+	mouse_wheel_dx = 0
+	mouse_wheel_dy = 0
+	mouse_wheel_d = 0
+	mouse_wheel_step = 0
+	mouse_wheel_step_acc = 0
+	mouse_wheel_step_timer = 0
+	mouse_wheel_step_mods = 0
 	app_mouse_clear()
 	
 	dragger_drag_value = 0

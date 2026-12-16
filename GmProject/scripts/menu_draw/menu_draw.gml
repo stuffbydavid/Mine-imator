@@ -106,6 +106,9 @@ function menu_draw()
 			if (m.menu_scroll_horizontal.needed && content_mouseon && keyboard_check(vk_shift))
 				window_scroll_focus = string(m.menu_scroll_horizontal)
 			
+			// Horizontal trackpad scrolling
+			m.menu_scroll_horizontal.wheel_delta = ((window_scroll_focus_prev != string(m.menu_scroll_horizontal)) ? mouse_wheel_dx : 0)
+			
 			if (m.menu_amount * m.menu_item_h > listh)
 				scrollbar_draw(m.menu_scroll_vertical, e_scroll.VERTICAL, m.menu_x + m.menu_w - 12, yy, aniease * listh, (m.menu_amount * m.menu_item_h) + (m.menu_padding * 2))
 			else
