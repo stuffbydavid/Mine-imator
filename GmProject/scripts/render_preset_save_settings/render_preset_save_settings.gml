@@ -18,6 +18,7 @@ function render_preset_save_settings(renderer)
 			json_save_var("aa_power", set.aa_power)
 			json_save_var("dof_quality", set.dof_quality)
 			json_save_var_bool("dof_realistic_blur", set.dof_realistic_blur)
+			json_save_var("motion_blur_quality", set.motion_blur_quality)
 		
 		json_save_object_done()
 	}

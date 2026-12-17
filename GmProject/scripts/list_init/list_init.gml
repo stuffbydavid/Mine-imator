@@ -1561,7 +1561,7 @@ function list_init(name)
 		case "timeline_editor/effect":
 		{
 			for (var i = 0; i < e_cam_fx.amount; i++)
-				if (setting_advanced_mode || i <= e_cam_fx.LENS_DIRT)
+				if (setting_advanced_mode || i <= e_cam_fx.LENS_DIRT || i = e_cam_fx.MOTION_BLUR)
 					menu_add_item(i, text_get("frame_editor/camera_effect/" + camera_effect_name_list[|i]))
 			
 			break

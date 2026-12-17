@@ -82,6 +82,7 @@ function tl_value_default(valueid)
 		case e_value.CAM_FX_SATURATION: return 1
 		case e_value.CAM_FX_VIBRANCE: return 0
 		case e_value.CAM_FX_COLOR_BURN: return c_white
+		case e_value.CAM_FX_SHUTTER_ANGLE: return 180
 		case e_value.CAM_FX_GRAIN_STRENGTH:
 		case e_value.CAM_FX_GRAIN_SATURATION: return .10
 		case e_value.CAM_FX_GRAIN_SIZE:

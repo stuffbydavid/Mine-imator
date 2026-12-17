@@ -32,6 +32,23 @@ function tab_frame_editor_camera_effect_type(fxtype)
 			break
 		}
 		
+		case e_cam_fx.MOTION_BLUR:
+		{
+			tab_control_switch()
+			draw_button_collapse("frame_editor/motion_blur", collapse_map[?"frame_editor/motion_blur"], null, true, nameprefix + "motion_blur", nameprefix + "motion_blur/tip")
+			tab_next()
+
+			if (collapse_map[?"frame_editor/motion_blur"])
+			{
+				tab_collapse_start()
+				tab_control_dragger()
+				draw_dragger(nameprefix + "motion_blur/shutter_angle", dx, dy, dragger_width, tl_edit.value[e_value.CAM_FX_SHUTTER_ANGLE], 1, 0, no_limit, 180, 1, tab.camera_effects.tbx_shutter_angle, action_tl_frame_cam_fx_shutter_angle)
+				tab_next()
+				tab_collapse_end()
+			}
+			break
+		}
+
 		// Camera shake
 		case e_cam_fx.SHAKE:
 		{

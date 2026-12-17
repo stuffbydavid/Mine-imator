@@ -72,6 +72,7 @@ function shader_startup()
 		new_shader("shader_ca")
 		new_shader("shader_distort")
 		new_shader("shader_high_aa")
+		new_shader("shader_high_motion_blur")
 		new_shader("shader_high_lighting_apply")
 		new_shader("shader_high_samples_unpack")
 		new_shader("shader_high_gbuffers")
@@ -447,6 +448,18 @@ function shader_startup()
 		new_shader_uniform(e_uniform.DISTORT_CHANNELS)
 	}
 	
+	with (shader_map[?shader_high_motion_blur])
+	{
+		new_shader_sampler(e_sampler.DEPTH_BUFFER)
+		new_shader_uniform(e_uniform.SAMPLES)
+		new_shader_uniform(e_uniform.NEAR)
+		new_shader_uniform(e_uniform.FAR)
+		new_shader_uniform(e_uniform.PROJ_MATRIX_INV)
+		new_shader_uniform(e_uniform.PROJ_MATRIX)
+		new_shader_uniform(e_uniform.STRENGTH)
+		new_shader_uniform(e_uniform.SCREEN_SIZE)
+	}
+
 	with (shader_map[?shader_high_aa])
 	{
 		new_shader_uniform(e_uniform.SCREEN_SIZE)
@@ -495,6 +508,9 @@ function shader_startup()
 		
 		new_shader_uniform(e_uniform.SAMPLES_STRENGTH)
 		new_shader_uniform(e_uniform.RENDER_BACKGROUND)
+		new_shader_uniform(e_uniform.TONEMAPPER)
+		new_shader_uniform(e_uniform.EXPOSURE)
+		new_shader_uniform(e_uniform.GAMMA)
 	}
 	
 	var common1 = [ shader_high_gbuffers ];

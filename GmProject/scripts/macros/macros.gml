@@ -219,6 +219,10 @@ function macros()
 	#macro light_shadows_threshold			10
 	#macro default_tonemapper				e_tonemapper.LOTTES
 	#macro default_gamma					2.2
+
+	#macro motion_blur_quality_min			3
+	#macro motion_blur_quality_max			32
+	#macro motion_blur_quality_default		9
 	
 	// Parenting actions for right/left arm
 	#macro item_parent_action				[ null, true, vec3(0, 0.7, -5), vec3(-90, -90, -90), vec3(0.5) ]

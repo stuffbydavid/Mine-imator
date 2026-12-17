@@ -6,6 +6,9 @@ function tl_value_clamp(vid, val)
 	if (tl_value_is_texture(vid))
 		return val
 
+	if (vid = e_value.CAM_FX_SHUTTER_ANGLE)
+		return max(0, val)
+
 	if (app.setting_unlimited_values)
 	{
 		if (tl_value_is_string(vid) || tl_value_is_bool(vid) || tl_value_is_obj(vid))

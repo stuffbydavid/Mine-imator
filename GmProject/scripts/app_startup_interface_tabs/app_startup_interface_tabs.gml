@@ -153,6 +153,7 @@ function app_startup_interface_tabs()
 		tbx_render_distance = new_textbox_integer()
 		tbx_samples = new_textbox_integer()
 		tbx_dof_quality = new_textbox_integer()
+		tbx_motion_blur_quality = new_textbox_integer()
 
 		tbx_shadows_sun_cascades = new_textbox_integer()
 		tbx_shadows_blur_quality = new_textbox_integer()
@@ -737,6 +738,9 @@ function app_startup_interface_tabs()
 			tbx_mix_percent = new_textbox_integer()
 			tbx_mix_percent.suffix = "%"
 			
+			tbx_shutter_angle = new_textbox_decimals()
+			tbx_shutter_angle.suffix = "°"
+
 			tbx_shake_amount = new_textbox_decimals()
 			tbx_shake_amount.suffix = "%"
 			tbx_shake_strength_x = new_textbox_decimals()

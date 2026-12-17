@@ -304,11 +304,11 @@ function project_load_timeline(map)
 			legacy_camera_effect_available = array_create(e_cam_fx.amount, false)
 			legacy_camera_effect_default[e_cam_fx.FADE] = (value_default[e_value.ALPHA] < 1 || value_default[e_value.MIX_PERCENT] > 0)
 			
-			for (var fx = e_cam_fx.SHAKE; fx < e_cam_fx.amount; fx++)
+			for (var fx = e_cam_fx.SHAKE; fx < ds_list_size(camera_effect_legacy_name_list); fx++)
 				if (ds_map_valid(defaultmap))
 					legacy_camera_effect_default[fx] = value_get_real(defaultmap[?camera_effect_legacy_name_list[|fx]], false)
 			
-			for (var fx = 0; fx < e_cam_fx.amount; fx++)
+			for (var fx = 0; fx < ds_list_size(camera_effect_legacy_name_list); fx++)
 				legacy_camera_effect_available[fx] = legacy_camera_effect_default[fx]
 		}
 		
@@ -351,10 +351,10 @@ function project_load_timeline(map)
 						legacy_camera_effect_enabled = array_create(e_cam_fx.amount, false)
 						legacy_camera_effect_enabled[e_cam_fx.FADE] = (value[e_value.ALPHA] < 1 || value[e_value.MIX_PERCENT] > 0)
 						
-						for (var fx = e_cam_fx.SHAKE; fx < e_cam_fx.amount; fx++)
+						for (var fx = e_cam_fx.SHAKE; fx < ds_list_size(camera_effect_legacy_name_list); fx++)
 							legacy_camera_effect_enabled[fx] = value_get_real(framemap[?camera_effect_legacy_name_list[|fx]], other.legacy_camera_effect_default[fx])
 						
-						for (var fx = 0; fx < e_cam_fx.amount; fx++)
+						for (var fx = 0; fx < ds_list_size(camera_effect_legacy_name_list); fx++)
 							if (legacy_camera_effect_enabled[fx])
 								other.legacy_camera_effect_available[fx] = true
 					}

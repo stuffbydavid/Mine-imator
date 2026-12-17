@@ -10,7 +10,7 @@ function project_load_legacy_camera()
 	baseline = array_copy_1d(app.value_default)
 	baseline = project_load_values_update_default(null, baseline)
 
-	for (var fx = 0; fx < e_cam_fx.amount; fx++)
+	for (var fx = 0; fx < ds_list_size(camera_effect_legacy_name_list); fx++)
 	{
 		if (load_format < e_project.FORMAT_100_DEMO_4 && fx != e_cam_fx.FADE)
 			continue
@@ -220,7 +220,7 @@ function project_load_legacy_camera()
 	}
 
 	// Clear values no longer owned by the camera
-	for (var fx = 0; fx < e_cam_fx.amount; fx++)
+	for (var fx = 0; fx < ds_list_size(camera_effect_legacy_name_list); fx++)
 	{
 		var fxrange = camera_effect_value_range_list[|fx];
 		for (var v = fxrange[0]; v <= fxrange[1]; v++)

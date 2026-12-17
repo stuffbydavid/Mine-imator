@@ -18,6 +18,7 @@ function render_apply_settings(preset, renderer)
 		project_render_aa_power = settings.aa_power
 		project_render_dof_quality = settings.dof_quality
 		project_render_dof_realistic_blur = settings.dof_realistic_blur
+		project_render_motion_blur_quality = settings.motion_blur_quality
 	}
 	
 	if (renderer = e_renderer.REALISTIC && preset.has_realistic)

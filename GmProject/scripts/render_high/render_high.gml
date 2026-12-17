@@ -134,7 +134,12 @@ function render_high()
 		render_gbuffers_cache_ready = false
 	}
 	
+	var owner = render_surface_pool_current.owner;
+	var shutter = render_motion_blur_angle(owner);
 	var samplestart, sampleend, finalsurf;
+	var timespan = 0;
+	var hdrsamples = (render_use_samples && !render_pass && !app.place_build);
+
 	if (!render_use_samples)
 	{
 		render_high_shadows_update_kernel()
@@ -144,7 +149,8 @@ function render_high()
 	}
 	else
 	{
-		render_high_update_samples()
+		timespan = (shutter > 0 ? render_frame_interval(owner) * shutter / 360 : 0)
+		render_high_update_samples(timespan)
 		
 		if (render_samples_done)
 		{
@@ -158,13 +164,26 @@ function render_high()
 		}
 	}
 	
-	// Render
+	var center = timeline_marker;
+	var samplestate = null;
+	var camerablur = null;
+
+	if (timespan > 0 && samplestart < sampleend)
+	{
+		samplestate = render_time_sample(owner, timespan, samplestart)
+
+		render_alpha_hash = (render_alpha_hash_allowed && project_render_alpha_mode)
+		render_shadow_cache_enabled = false
+		render_gbuffers_cache_enabled = false
+	}
+	else if (shutter > 0 && renderer_current = e_renderer.STANDARD)
+		camerablur = render_motion_blur_camera(owner, shutter)
+
 	for (var s = samplestart; s < sampleend; s++)
 	{
 		render_sample_current = s
 		random_set_seed(render_sample_current)
 		
-		// Update random jitter
 		render_high_update_jitter()
 		
 		// Create render passes
@@ -208,6 +227,17 @@ function render_high()
 		// Apply HDR effects before tonemapping (DoF, Bloom, Glow, Lens Dirt)
 		render_fx_refresh(true, true, true)
 		finalsurf = render_fx(finalsurf, true, true, true)
+
+		if (hdrsamples)
+		{
+			render_high_samples_add(finalsurf)
+
+			continue
+		}
+
+		if (camerablur != null)
+			finalsurf = render_motion_blur_apply(finalsurf, camerablur)
+
 		finalsurf = render_high_tonemap(finalsurf)
 
 		// Draw the wireframe after lighting and reflections using scene depth
@@ -257,12 +287,22 @@ function render_high()
 		}
 		
 		if (render_use_samples)
-			render_high_samples_add()
+			render_high_samples_add(render_target)
 	}
-	
+
+	if (samplestate != null)
+	{
+		aa_matrix = MAT_IDENTITY
+
+		render_time_sample_end(owner, center, samplestate)
+	}
+
+	if (render_use_samples)
+		render_samples_world_id = render_world_id
+
 	if (render_use_samples)
 	{
-		render_high_samples_unpack()
+		render_high_samples_unpack(hdrsamples)
 		finalsurf = render_target
 	}
 	
@@ -288,12 +328,10 @@ function render_high()
 			gpu_set_blendmode(bm_normal)
 		}
 	}
-	
+
 	// Reset progressive AA matrix
 	aa_matrix = MAT_IDENTITY
-	
 	if (render_use_samples)
 		render_samples_clear = false
-	
 	render_alpha_hash = false
 }

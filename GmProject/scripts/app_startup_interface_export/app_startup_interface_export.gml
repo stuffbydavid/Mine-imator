@@ -1,6 +1,7 @@
 function app_startup_interface_export()
 {
 	export_surface = null
+	exportmovie_preview_surface = null
 	
 	export_sample = 0
 	export_sample_rate_start = 0

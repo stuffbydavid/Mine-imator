@@ -143,6 +143,13 @@ function export_update()
 				}
 			}
 	
+			if (renderer_current = e_renderer.REALISTIC)
+			{
+				var previouspreview = exportmovie_preview_surface;
+				exportmovie_preview_surface = export_surface
+				export_surface = previouspreview
+			}
+
 			// Advance
 			exportmovie_frame++
 			exportmovie_frame_last_time = get_timer()

@@ -9,8 +9,10 @@ function export_done_movie()
 	}
 	
 	surface_free(export_surface)
-	
+	surface_free(exportmovie_preview_surface)
+
 	export_surface = null
+	exportmovie_preview_surface = null
 	window_state = ""
 	
 	window_taskbar_progress_state_set(e_window_taskbar_state.NOPROGRESS)

@@ -27,6 +27,7 @@ function render_preset_event_create()
 		aa_power = 1
 		dof_quality = 16
 		dof_realistic_blur = false
+		motion_blur_quality = motion_blur_quality_default
 		
 		// Appearance
 		shadows_blur_size = 1
