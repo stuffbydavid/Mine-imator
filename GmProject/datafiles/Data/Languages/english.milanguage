@@ -4,7 +4,7 @@
 		"locale": "en-US",
 		"translator": "David, Nimi, mbanders",
 		"for_version": "2.1-pre2",
-		"last_change": "2026.12.17"
+		"last_change": "2026.12.18"
 	},
 	"tooltip/": {
 		"side_menu_close": "Close side menu",
@@ -5080,7 +5080,8 @@
 			"motion_blur": "Motion blur",
 			"motion_blur/": {
 				"tip": "Blurs motion in the rendered image.",
-				"shutter_angle": "Shutter angle"
+				"strength": "Strength",
+				"standard_info": "In Standard mode, only camera movements will be blurred."
 			},
 			"shake": "Camera shake",
 			"shake/": {

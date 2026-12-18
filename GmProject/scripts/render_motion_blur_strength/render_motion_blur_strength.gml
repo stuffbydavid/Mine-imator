@@ -1,4 +1,4 @@
-function render_motion_blur_angle(owner)
+function render_motion_blur_strength(owner)
 {
 	if ((!render_use_samples && renderer_current != e_renderer.STANDARD) || render_pass ||
 		place_build || timeline_move_obj != null || place_tl != null)
@@ -14,7 +14,7 @@ function render_motion_blur_angle(owner)
 		var effects = tl_camera_effects_get();
 
 		if (camera_effect_enabled[e_cam_fx.MOTION_BLUR])
-			return max(0, effects[e_value.CAM_FX_SHUTTER_ANGLE])
+			return tl_value_clamp(e_value.CAM_FX_MOTION_BLUR_STRENGTH, effects[e_value.CAM_FX_MOTION_BLUR_STRENGTH])
 	}
 
 	return 0

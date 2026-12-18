@@ -135,7 +135,9 @@ function render_high()
 	}
 	
 	var owner = render_surface_pool_current.owner;
-	var shutter = render_motion_blur_angle(owner);
+	// Strength is a multiplier of the default 180-degree exposure
+	// Convert it to a fraction of a full frame interval using 180 / 360 = 0.5
+	var strength = render_motion_blur_strength(owner) * 0.5;
 	var samplestart, sampleend, finalsurf;
 	var timespan = 0;
 	var hdrsamples = (render_use_samples && !render_pass && !app.place_build);
@@ -149,7 +151,7 @@ function render_high()
 	}
 	else
 	{
-		timespan = (shutter > 0 ? render_frame_interval(owner) * shutter / 360 : 0)
+		timespan = (strength > 0 ? render_frame_interval(owner) * strength : 0)
 		render_high_update_samples(timespan)
 		
 		if (render_samples_done)
@@ -176,8 +178,8 @@ function render_high()
 		render_shadow_cache_enabled = false
 		render_gbuffers_cache_enabled = false
 	}
-	else if (shutter > 0 && renderer_current = e_renderer.STANDARD)
-		camerablur = render_motion_blur_camera(owner, shutter)
+	else if (strength > 0 && renderer_current = e_renderer.STANDARD)
+		camerablur = render_motion_blur_camera(owner, strength)
 
 	for (var s = samplestart; s < sampleend; s++)
 	{

@@ -138,7 +138,7 @@ function app_startup_lists()
 		"CAM_FX_SATURATION",
 		"CAM_FX_VIBRANCE",
 		"CAM_FX_COLOR_BURN",
-		"CAM_FX_SHUTTER_ANGLE",
+		"CAM_FX_MOTION_BLUR_STRENGTH",
 		"ENV_IMAGE_SHOW",
 		"ENV_IMAGE_ROTATION",
 		"ENV_SKY_MOON_PHASE",
@@ -285,7 +285,7 @@ function app_startup_lists()
 		[ e_value.CAM_FX_DISTORT_REPEAT, e_value.CAM_FX_DISTORT_AMOUNT ],
 		[ e_value.CAM_FX_TONEMAPPER, e_value.CAM_FX_GAMMA ],
 		[ e_value.CAM_FX_CONTRAST, e_value.CAM_FX_COLOR_BURN ],
-		[ e_value.CAM_FX_SHUTTER_ANGLE, e_value.CAM_FX_SHUTTER_ANGLE ]
+		[ e_value.CAM_FX_MOTION_BLUR_STRENGTH, e_value.CAM_FX_MOTION_BLUR_STRENGTH ]
 	)
 	
 	camera_effect_legacy_name_list = ds_list_create()

@@ -538,7 +538,7 @@
   },
   "name":"Mine-imator",
   "resources":[
-    {"id":{"name":"action_tl_frame_cam_fx_shutter_angle","path":"scripts/action_tl_frame_cam_fx_shutter_angle/action_tl_frame_cam_fx_shutter_angle.yy",},},
+    {"id":{"name":"action_tl_frame_cam_fx_motion_blur_strength","path":"scripts/action_tl_frame_cam_fx_motion_blur_strength/action_tl_frame_cam_fx_motion_blur_strength.yy",},},
     {"id":{"name":"Shady","path":"extensions/Shady/Shady.yy",},},
     {"id":{"name":"app","path":"objects/app/app.yy",},},
     {"id":{"name":"obj_bench_settings","path":"objects/obj_bench_settings/obj_bench_settings.yy",},},
@@ -2519,7 +2519,7 @@
     {"id":{"name":"render_high","path":"scripts/render_high/render_high.yy",},},
     {"id":{"name":"render_low","path":"scripts/render_low/render_low.yy",},},
     {"id":{"name":"render_mask_blend_is_supported","path":"scripts/render_mask_blend_is_supported/render_mask_blend_is_supported.yy",},},
-    {"id":{"name":"render_motion_blur_angle","path":"scripts/render_motion_blur_angle/render_motion_blur_angle.yy",},},
+    {"id":{"name":"render_motion_blur_strength","path":"scripts/render_motion_blur_strength/render_motion_blur_strength.yy",},},
     {"id":{"name":"render_motion_blur_apply","path":"scripts/render_motion_blur_apply/render_motion_blur_apply.yy",},},
     {"id":{"name":"render_motion_blur_camera","path":"scripts/render_motion_blur_camera/render_motion_blur_camera.yy",},},
     {"id":{"name":"render_pass_capture","path":"scripts/render_pass_capture/render_pass_capture.yy",},},

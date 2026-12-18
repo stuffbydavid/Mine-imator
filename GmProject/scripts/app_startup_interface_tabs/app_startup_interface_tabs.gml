@@ -738,8 +738,8 @@ function app_startup_interface_tabs()
 			tbx_mix_percent = new_textbox_integer()
 			tbx_mix_percent.suffix = "%"
 			
-			tbx_shutter_angle = new_textbox_decimals()
-			tbx_shutter_angle.suffix = "°"
+			tbx_motion_blur_strength = new_textbox_decimals()
+			tbx_motion_blur_strength.suffix = "%"
 
 			tbx_shake_amount = new_textbox_decimals()
 			tbx_shake_amount.suffix = "%"

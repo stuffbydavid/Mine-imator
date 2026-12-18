@@ -1,4 +1,4 @@
-function render_motion_blur_camera(owner, shutter)
+function render_motion_blur_camera(owner, strength)
 {
 	if (render_camera = null && (render_camera_effect_enabled = null || !render_camera_effect_enabled[e_cam_fx.SHAKE]))
 		return null
@@ -11,7 +11,7 @@ function render_motion_blur_camera(owner, shutter)
 	if (state = null)
 		return null
 
-	var strength = shutter / 360 * interval / abs(timeline_marker - center);
+	strength = strength * interval / abs(timeline_marker - center);
 
 	render_world_start()
 
