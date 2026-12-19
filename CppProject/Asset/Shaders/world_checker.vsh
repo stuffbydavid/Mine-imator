@@ -25,6 +25,11 @@ void main()
 		vColor1 = vec4(0.2, 0.1, 0.2, 1.0);
 		vColor2 = vec4(0.225, 0.1, 0.225, 1.0);
 	}
+	//else // Sift
+	//{
+	//	vColor1 = vec4(0.3, 0.95, 0.8, 1.0);
+	//	vColor2 = vec4(0.325, 1.0, 0.825, 1.0);
+	//}
 
 	vTexCoord = in_TextureCoord;
 	gl_Position = gm_Matrices[MATRIX_WORLD_VIEW_PROJECTION] * vec4(in_Position, 1.0);

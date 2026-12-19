@@ -1,16 +1,15 @@
-/// scrollbar_draw(scrollbar, direction, x, y, size, maxsize)
+/// @desc Draws a scrollbar.
 /// @arg scrollbar
 /// @arg direction
 /// @arg x
 /// @arg y
 /// @arg size
 /// @arg maxsize
-/// @desc Draws a scrollbar.
 
 function scrollbar_draw(sb, dir, xx, yy, size, maxsize)
 {
 	var margin, width, areasize, nearsize;
-	var barsize, barpos, mouseinarea, mouseinbar, mousenear, pressed;
+	var barsize, barpos, mouseinarea, mouseinbar, mousenear, pressed, wheel, wheelmove;
 	
 	width = 6
 	margin = 3
@@ -103,19 +102,32 @@ function scrollbar_draw(sb, dir, xx, yy, size, maxsize)
 			window_busy = "scrollbar"
 		}
 	}
+	
 	if (!mouse_left)
 		sb.press = 0
 	
 	// Mouse wheel
+	wheelmove = false
 	if (window_busy = "" && content_mouseon && !keyboard_check(vk_control))
 	{	
 		if (window_scroll_focus_prev = string(sb))
 		{
-			if (sb.snap_value = 0)
-				sb.value_goal += mouse_wheel * 120
+			// Horizontal also uses vertical wheel
+			if (dir = e_scroll.HORIZONTAL)
+				wheel = (abs(mouse_wheel_dx) > abs(mouse_wheel_dy) ? mouse_wheel_dx : mouse_wheel_dy)
 			else
-				sb.value_goal += (mouse_wheel * sb.snap_value) * 4
+				wheel = mouse_wheel_dy
+			
+			if (sb.snap_value = 0)
+				sb.value_goal += wheel * sb.wheel_speed
+			else
+				sb.value_goal += (wheel * sb.snap_value) * 4
+			
+			wheelmove = (wheel != 0)
 		}
+		
+		sb.value_goal += sb.wheel_delta * sb.wheel_speed
+		wheelmove = (wheelmove || sb.wheel_delta != 0)
 	}
 	
 	// Dragging
@@ -148,10 +160,20 @@ function scrollbar_draw(sb, dir, xx, yy, size, maxsize)
 		}
 	}
 	
-	sb.value = round(clamp(sb.value, 0, maxsize - size))
+	sb.value = clamp(sb.value, 0, maxsize - size)
+	if (sb.value < 10)
+		sb.value = floor(sb.value)
+	else
+		sb.value = ceil(sb.value)
 	
 	if (!sb.zoomable || (sb = timeline.hor_scroll && timeline_zoom = timeline_zoom_goal))
-		sb.value_goal = round(clamp(sb.value_goal, 0, maxsize - size))
+	{
+		sb.value_goal = clamp(sb.value_goal, 0, maxsize - size)
+		
+		// Keep partial pixels while scrolling
+		if (!wheelmove)
+			sb.value_goal = round(sb.value_goal)
+	}
 	
 	sb.value_goal = max(sb.value_goal, 0)
 	

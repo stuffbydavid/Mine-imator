@@ -1,24 +1,24 @@
-/// view_control_move_pan(view, radius)
-/// @arg view
-/// @arg radius
-
-function view_control_move_pan(view, radius)
+function view_control_move_pan(view, radius, control = e_view_control.POS_PAN, pos3d = null)
 {
-	var pos2D, end2D, radius2D, normal;
-	pos2D = view_shape_project(tl_edit.world_pos)
-	end2D = view_shape_project(point3D_add(tl_edit.world_pos, point3D(0, 0, radius)))
+	var pos2d, end2d, radius2d, normal, pending;
+	if (pos3d = null)
+		pos3d = tl_edit.world_pos
+
+	pos2d = view_shape_project(pos3d)
+	end2d = view_shape_project(point3D_add(pos3d, point3D(0, 0, radius)))
 	
-	radius2D = ((radius / point3D_distance(tl_edit.world_pos, cam_from)) * content_height) / (cam_fov / 60)
+	radius2d = ((radius / point3D_distance(pos3d, cam_from)) * content_height) / (cam_fov / 60)
 	
 	if (point3D_project_error)
 		return 0
 	
-	normal = vec3_normalize(point3D_sub(cam_from, tl_edit.world_pos))
+	normal = vec3_normalize(point3D_sub(cam_from, pos3d))
+	pending = (window_busy = "render/control_click" && view_control_edit = control && view_control_edit_view = view)
 	
 	// Check state
-	if (window_busy = "rendercontrol")
+	if (window_busy = "render/control")
 	{
-		if (view_control_edit != e_view_control.POS_PAN || view_control_edit_view != view)
+		if (view_control_edit != control || view_control_edit_view != view)
 			return 0
 		
 		view_control_plane_update()
@@ -29,21 +29,38 @@ function view_control_move_pan(view, radius)
 			view_control_edit = null
 		}
 	}
-	else if (view.control_mouseon_last = e_view_control.POS_PAN)
+	else if (pending || view.control_mouseon_last = control)
 	{
 		// Left click
-		if (mouse_left_pressed)
+		if (mouse_left_pressed || (pending && mouse_move > 5))
 		{
-			window_busy = "rendercontrol"
-			view_control_edit = e_view_control.POS_PAN
+			view_control_edit = control
 			view_control_edit_view = view
-			
-			view_control_plane_start(tl_edit.world_pos, normal)
-			view_control_value = point3D(tl_edit.value[e_value.POS_X], tl_edit.value[e_value.POS_Y], tl_edit.value[e_value.POS_Z])
+
+			if (control = e_view_control.POS_PAN && !pending && (tl_edit.type != e_tl_type.MODEL_PART || tl_edit.part_of = null) &&
+				!tl_edit.parent_is_selected && !tl_edit.lock && tl_edit.value_type[e_value_type.TRANSFORM_POS])
+				window_busy = "render/control_click"
+			else
+			{
+				window_busy = "render/control"
+
+				if (control = e_view_control.BEND_END_POS)
+				{
+					action_tl_play_break()
+					view_control_value = point3D_copy(pos3d)
+					ds_map_clear(view_control_bend_values)
+				}
+				else
+					with (tl_edit)
+						app.view_control_value = tl_value_get_vec3(e_value.POS_X)
+
+				// Track from the start of panning
+				view_control_plane_start(pos3d, normal)
+			}
 		}
 		
 		// Right click
-		if (mouse_right_pressed && keyboard_check(vk_shift))
+		if (!pending && mouse_right_pressed && keyboard_check(vk_shift) && control != e_view_control.BEND_END_POS)
 		{
 			tl_value_set_start(action_tl_frame_pos_xyz, true)
 			
@@ -58,10 +75,10 @@ function view_control_move_pan(view, radius)
 	else
 		draw_set_alpha(.6)
 	
-	view_shape_circle(tl_edit.world_pos, radius)
+	view_shape_circle(pos3d, radius)
 	
 	draw_set_alpha(1)
 	
-	if (place_tl = null && content_mouseon && (point_distance(pos2D[X], pos2D[Y], mouse_x - content_x, mouse_y - content_y) < radius2D))
-		view.control_mouseon = e_view_control.POS_PAN
+	if (place_tl = null && content_mouseon && (point_distance(pos2d[X], pos2d[Y], mouse_x - content_x, mouse_y - content_y) < radius2d))
+		view.control_mouseon = control
 }
