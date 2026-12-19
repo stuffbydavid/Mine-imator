@@ -1,16 +1,17 @@
-function tl_keyframe_index_after(keyframes, marker)
+function tl_keyframe_index_after(kflist, marker)
 {
-	var left = 0;
-	var right = ds_list_size(keyframes);
+	var left, right;
+	left = 0
+	right = ds_list_size(kflist)
 
 	while (left < right)
 	{
-		var middle = floor((left + right) / 2);
+		var mid = floor((left + right) / 2);
 
-		if (keyframes[|middle].position > marker)
-			right = middle
+		if (kflist[|mid].position > marker)
+			right = mid
 		else
-			left = middle + 1
+			left = mid + 1
 	}
 
 	return left

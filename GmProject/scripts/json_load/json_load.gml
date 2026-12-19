@@ -7,6 +7,12 @@
 function json_load(fn, typemap = null)
 {
 	buffer_current = buffer_load_lib(fn)
+	if (buffer_current = -1)
+	{
+		log("Couldn't load JSON file", fn)
+		return undefined
+	}
+
 	json_type_map = typemap
 	
 	json_column = 0

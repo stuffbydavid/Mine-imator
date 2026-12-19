@@ -18,18 +18,19 @@ function tl_update_values(temporarypose = false)
 	keyframe_next = null
 	
 	// Search fresh each time so edits, reverse playback and seeks need no cursor invalidation
-	var keyframes = ds_list_size(keyframe_list);
-	var nextindex = tl_keyframe_index_after(keyframe_list, app.timeline_marker);
+	var kfcount, nextindex;
+	kfcount = ds_list_size(keyframe_list)
+	nextindex = tl_keyframe_index_after(keyframe_list, app.timeline_marker)
 	
 	if (nextindex > 0)
 		keyframe_current = keyframe_list[|nextindex - 1]
-	if (keyframes > 0)
-		keyframe_next = keyframe_list[|min(nextindex, keyframes - 1)]
+	if (kfcount > 0)
+		keyframe_next = keyframe_list[|min(nextindex, kfcount - 1)]
 
 	keyframe_progress = tl_update_values_progress(app.timeline_marker)
 	keyframe_animate = (keyframe_current && keyframe_next && keyframe_current != keyframe_next)
 	
-	var cachevalues = (app.window_busy = "" && !app.history_resource_update && (app.timeline_playing || keyframes <= 1));
+	var cachevalues = (app.window_busy = "" && !app.history_resource_update && (app.timeline_playing || kfcount <= 1));
 	keyframe_value_cache_reuse = (cachevalues && keyframe_value_cache_valid && !update_matrix &&
 		keyframe_value_cache_current = keyframe_current && keyframe_value_cache_next = keyframe_next &&
 		keyframe_value_cache_animate = keyframe_animate && keyframe_value_cache_start = app.timeline_playing_start_time)

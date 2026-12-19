@@ -89,7 +89,11 @@ function text_control_name(keybind)
 		case 222:				char = "'"; break
 		
 		case null:				char = ""; break
-		default:				char = chr(keybind[e_keybind_key.CHAR]); break
+		default:
+			// Extra printable keys follow the 256 virtual key codes
+			var code = keybind[e_keybind_key.CHAR];
+			char = chr(code >= 256 ? code - 256 : code)
+			break
 	}
 	
 	text = char

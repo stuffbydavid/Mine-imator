@@ -21,7 +21,7 @@ function app_update_keyboard_build()
 			var lists = block_build_lists;
 			for (var i = 0; i <= array_length(lists); i++)
 			{
-				if (keyboard_check_pressed(ord("1") + i))
+				if (keyboard_check_pressed(ord("1") + i) || keyboard_check_pressed(vk_numpad1 + i))
 				{
 					if (i < array_length(lists))
 						action_build_list(lists[i])
@@ -44,7 +44,8 @@ function app_update_keyboard_build()
 
 			for (var i = 0; i < 10; i++)
 			{
-				if (keyboard_check_pressed(ord("0") + ((i + 1) mod 10)))
+				var digit = (i + 1) mod 10;
+				if (keyboard_check_pressed(ord("0") + digit) || keyboard_check_pressed(vk_numpad0 + digit))
 				{
 					if (keyboard_check(ord("C")))
 					{

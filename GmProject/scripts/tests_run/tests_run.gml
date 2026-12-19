@@ -134,18 +134,18 @@ function tests_run()
 		app_update_animate()
 		csv += string(timeline_marker) + ",,,," + string_format(benchmark_animate_total_time / 1000, 0, 3) + ",,,,,,\n"
 		
-		// Save camera values
-		if (timeline_camera)
-			renderpreset.cam_value = timeline_camera.value
-		
-		// Get effects
-		var fxscope = (timeline_camera != null ? timeline_camera : app);
-		with (fxscope)
-			renderpreset.camfx_value = tl_camera_effects_get()
-		
-		var camfxenabled = array_copy_1d(fxscope.camera_effect_enabled);
-		if (renderpreset.camfx_value != null)
-			renderpreset.camfx_value = array_copy_1d(renderpreset.camfx_value)
+		// Save camera values before applying test settings
+		var camvalues, fxscope;
+		if (timeline_camera != null)
+		{
+			camvalues = array_copy_1d(timeline_camera.value)
+			fxscope = timeline_camera
+		}
+		else
+		{
+			camvalues = null
+			fxscope = app
+		}
 			
 		for (renderer_current = e_renderer.QUICK; renderer_current <= e_renderer.REALISTIC; renderer_current++)
 		{
@@ -164,13 +164,10 @@ function tests_run()
 			
 			render_apply_settings(renderpreset, e_renderer.COMMON)
 
-			if (timeline_camera)
-				timeline_camera.value = renderpreset.cam_value
-			
-			fxscope.camera_effect_value = null
-			fxscope.camera_effect_enabled = array_copy_1d(camfxenabled)
-			if (renderpreset.camfx_value != null)
-				fxscope.camera_effect_value = array_copy_1d(renderpreset.camfx_value)
+			test_camera_settings = []
+			fxscope.camera_effect_enabled = null
+			if (timeline_camera != null)
+				timeline_camera.value = array_copy_1d(camvalues)
 
 			if (array_length(argssettingsqueue) > 0)
 			{

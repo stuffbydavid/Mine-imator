@@ -173,7 +173,7 @@ function app_update_animate(temporarypose = false, restoreenv = null)
 	project_ik_part_array = null
 	
 	// Find the first active camera and environment in timeline order
-	var previousenvironment = timeline_environment;
+	var prevenv = timeline_environment;
 	timeline_camera = null
 	timeline_environment = null
 	
@@ -199,7 +199,7 @@ function app_update_animate(temporarypose = false, restoreenv = null)
 	// Save the fallback environment before a temporary pose applies a track
 	var savedenv = null;
 
-	if (temporarypose && previousenvironment = null && timeline_environment != null)
+	if (temporarypose && prevenv = null && timeline_environment != null)
 	{
 		savedenv = array_create(e_value.ENV_BRIGHTNESS + 1)
 
@@ -211,8 +211,9 @@ function app_update_animate(temporarypose = false, restoreenv = null)
 	env_biome_next = env_biome
 	env_biome_mix = 0
 	
-	var envobj = timeline_environment;
-	var envvalues = (envobj != null ? envobj.value : restoreenv);
+	var envobj, envvalues;
+	envobj = timeline_environment
+	envvalues = (envobj != null ? envobj.value : restoreenv)
 
 	if (envvalues != null)
 	{

@@ -5,7 +5,7 @@ function window_draw_export()
 		return 0
 	
 	var totalframes, totalsamples, usesamples, perc;
-	var framex, framey, framew, frameh;
+	var framex, framey, framew, frameh, preview;
 	var timeleftsecs, timeleftmins, timelefthours, timeleftstr;
 	
 	// Set dimensions
@@ -40,8 +40,7 @@ function window_draw_export()
 	draw_clear(c_level_middle)
 	draw_pattern(0, 0, window_width, window_height)
 	
-	var preview = (window_state = "export_movie" && usesamples ? exportmovie_preview_surface : export_surface);
-
+	preview = (window_state = "export_movie" && usesamples ? exportmovie_preview_surface : export_surface)
 	framew = content_width
 	frameh = content_height
 	framex = floor(window_width/2 - framew/2)
@@ -77,14 +76,16 @@ function window_draw_export()
 	}
 	
 	// Bar
-	var loadtext = text_get("export_movie/loading", string(floor(perc * 100)));
-	var loadw = framew;
-	var framesurface = (surface_exists(preview) ? preview : export_surface);
+	var loadtext, loadw, framesurf;
+	loadtext = text_get("export_movie/loading", string(floor(perc * 100)))
+	loadw = framew
+	framesurf = (surface_exists(preview) ? preview : export_surface)
 
-	if (surface_exists(framesurface))
+	if (surface_exists(framesurf))
 	{
-		var sw = surface_get_width(framesurface);
-		var sh = surface_get_height(framesurface);
+		var sw, sh;
+		sw = surface_get_width(framesurf)
+		sh = surface_get_height(framesurf)
 
 		if (sw / sh < framew / frameh)
 			loadw = floor(sw * (frameh / sh))

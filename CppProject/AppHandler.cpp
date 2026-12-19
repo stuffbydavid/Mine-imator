@@ -29,6 +29,10 @@
 typedef unsigned long DWORD;
 extern "C" __declspec(dllexport) DWORD NvOptimusEnablement = USE_GPU;
 extern "C" __declspec(dllexport) DWORD AmdPowerXpressRequestHighPerformance = USE_GPU;
+#elif OS_MAC
+#include <IOKit/hidsystem/IOLLEvent.h>
+#else
+#include <X11/keysym.h>
 #endif
 
 int main(int argc, char* argv[])
@@ -203,10 +207,9 @@ namespace CppProject
 			cursorMap[cr_handpoint] = Qt::PointingHandCursor;
 
 			// Map Qt/GML key codes
-			keyMap[Qt::Key_Alt] = vk_alt;
-			keyMap[Qt::Key_Control] = vk_control;
-			keyMap[Qt::Key_Shift] = vk_shift;
 			keyMap[Qt::Key_Backspace] = vk_backspace;
+			keyMap[Qt::Key_CapsLock] = 20;
+			keyMap[Qt::Key_Clear] = 12;
 			keyMap[Qt::Key_Delete] = vk_delete;
 			keyMap[Qt::Key_Down] = vk_down;
 			keyMap[Qt::Key_End] = vk_end;
@@ -227,15 +230,54 @@ namespace CppProject
 			keyMap[Qt::Key_Home] = vk_home;
 			keyMap[Qt::Key_Insert] = vk_insert;
 			keyMap[Qt::Key_Left] = vk_left;
-			keyMap[Qt::Key_multiply] = vk_multiply;
+			keyMap[Qt::Key_Menu] = 93;
+			keyMap[Qt::Key_NumLock] = 144;
 			keyMap[Qt::Key_PageDown] = vk_pagedown;
 			keyMap[Qt::Key_PageUp] = vk_pageup;
 			keyMap[Qt::Key_Pause] = vk_pause;
 			keyMap[Qt::Key_Print] = vk_printscreen;
 			keyMap[Qt::Key_Right] = vk_right;
+			keyMap[Qt::Key_ScrollLock] = 145;
 			keyMap[Qt::Key_Space] = vk_space;
-			keyMap[Qt::Key_Tab] = vk_tab;
+			keyMap[Qt::Key_Super_L] = 91;
+			keyMap[Qt::Key_Super_R] = 92;
+			keyMap[Qt::Key_Tab] = keyMap[Qt::Key_Backtab] = vk_tab;
 			keyMap[Qt::Key_Up] = vk_up;
+
+			// Media keys
+			keyMap[Qt::Key_Search] = 170;
+			keyMap[Qt::Key_VolumeMute] = 173;
+			keyMap[Qt::Key_VolumeDown] = 174;
+			keyMap[Qt::Key_VolumeUp] = 175;
+			keyMap[Qt::Key_MediaNext] = 176;
+			keyMap[Qt::Key_MediaPrevious] = 177;
+			keyMap[Qt::Key_MediaStop] = 178;
+			keyMap[Qt::Key_MediaTogglePlayPause] = 179;
+
+			// Punctuation uses the virtual key codes in text_control_name
+			keyMap[Qt::Key_Semicolon] = 186;
+			keyMap[Qt::Key_Equal] = 187;
+			keyMap[Qt::Key_Comma] = 188;
+			keyMap[Qt::Key_Minus] = 189;
+			keyMap[Qt::Key_Period] = 190;
+			keyMap[Qt::Key_Slash] = 191;
+			keyMap[Qt::Key_QuoteLeft] = 192;
+			keyMap[Qt::Key_BracketLeft] = 219;
+			keyMap[Qt::Key_Backslash] = 220;
+			keyMap[Qt::Key_BracketRight] = 221;
+			keyMap[Qt::Key_Apostrophe] = 222;
+
+			// Distinguish keypad keys from the same characters on the main keyboard
+			const int keypad = Qt::KeypadModifier;
+			for (int i = 0; i < 10; i++)
+				keyMap[keypad | (Qt::Key_0 + i)] = vk_numpad0 + i;
+
+			keyMap[keypad | Qt::Key_Asterisk] = vk_multiply;
+			keyMap[keypad | Qt::Key_Plus] = vk_add;
+			keyMap[keypad | Qt::Key_Minus] = vk_subtract;
+			keyMap[keypad | Qt::Key_Comma] = vk_decimal;
+			keyMap[keypad | Qt::Key_Period] = vk_decimal;
+			keyMap[keypad | Qt::Key_Slash] = vk_divide;
 
 			// Initialize D3D11 manually, OpenGL manually only when headless
 		#if OS_WINDOWS
@@ -537,9 +579,6 @@ namespace CppProject
 		for (IntType key : keyStateMap.keys())
 			keyStateMap[key].pressed = keyStateMap[key].released = false;
 		
-		for (IntType key : keyWinStateMap.keys())
-			keyWinStateMap[key].pressed = keyWinStateMap[key].released = false;
-		
 		keyStateMap[vk_nokey].pressed = keyStateMap[vk_nokey].released = true;
 
 		// Add new window(s)
@@ -596,6 +635,7 @@ namespace CppProject
 			int delay = 0;
 			if (!loadMore)
 				delay = 33;
+			
 			stepTimer.start(delay, Qt::PreciseTimer, this);
 			
 			return;
@@ -629,12 +669,10 @@ namespace CppProject
 		GFX->SubmitBatch();
 
 		// Clear keys
+		pressedKeys.clear();
 		for (IntType key : keyStateMap.keys())
 			keyStateMap[key] = {};
 		
-		for (IntType key : keyWinStateMap.keys())
-			keyWinStateMap[key] = {};
-
 		blocked = true;
 
 		int res = dialog->exec();
@@ -644,34 +682,121 @@ namespace CppProject
 		return res;
 	}
 
+	IntType AppHandler::GetKeyCode(const QKeyEvent* event) const
+	{
+		const int key = event->key();
+		if (event->modifiers() & Qt::KeypadModifier)
+		{
+			const IntType keypadKey = keyMap.value(key | int(Qt::KeypadModifier));
+			if (keypadKey)
+				return keypadKey;
+		}
+
+		if ((key >= Qt::Key_A && key <= Qt::Key_Z) || (key >= Qt::Key_0 && key <= Qt::Key_9))
+			return key;
+
+		const IntType mapped = keyMap.value(key);
+		const bool printable = (key > Qt::Key_Space && key <= 0x10ffff);
+
+	#if OS_WINDOWS
+		// Preserve the base key for shifted symbols and non-Latin layouts
+		const bool shifted = printable && (event->modifiers() & Qt::ShiftModifier);
+		if ((shifted || (!mapped && key > 255)) && event->nativeVirtualKey() > 1)
+			return event->nativeVirtualKey();
+	#endif
+
+		if (mapped)
+			return mapped;
+
+		// Keep other printable characters outside the virtual key range
+		if (printable)
+			return 256 + key;
+
+		return vk_nokey;
+	}
+
 	void AppHandler::SetKeyDown(QKeyEvent* event, BoolType down)
 	{
-		QVector<IntType> keys = {};
+		IntType key, left = vk_nokey, right = vk_nokey;
 		switch (event->key())
 		{
-			case Qt::Key_Alt:		keys = { vk_alt, vk_ralt, vk_lalt }; break;
-			case Qt::Key_Control:	keys = { vk_control, vk_rcontrol, vk_lcontrol }; break;
-			case Qt::Key_Shift:		keys = { vk_shift, vk_rshift, vk_lshift }; break;
+			case Qt::Key_Alt:	  key = vk_alt;	    left = vk_lalt;	    right = vk_ralt;	 break;
+			case Qt::Key_Control: key = vk_control; left = vk_lcontrol; right = vk_rcontrol; break;
+			case Qt::Key_Shift:	  key = vk_shift;	left = vk_lshift;	right = vk_rshift;   break;
+
 			default:
 			{
-				if (keyMap.contains(event->key())) // Mapped key
-					keys = { keyMap.value(event->key()) };
-				else if (event->key() > 255 || event->modifiers() & Qt::ShiftModifier) // Unicode key pressed or shift
-					keys = { event->nativeVirtualKey() };
-				else
-					keys = { event->key() };
-				
+			#if OS_MAC
+				// Cocoa reports zero for both A and some modifiers, so handle those by Qt key
+				const quint32 physicalKey = event->nativeVirtualKey();
+			#else
+				const quint32 physicalKey = event->nativeScanCode();
+			#endif
+
+				// A modifier change can send another press for a key that's still held
+				if (down && physicalKey && pressedKeys.contains(physicalKey))
+					return;
+
+				// Release the original key even if Shift was released first
+				key = (!down && physicalKey) ? pressedKeys.take(physicalKey) : GetKeyCode(event);
+				if (key == vk_nokey)
+					return;
+
+				if (down && physicalKey)
+					pressedKeys.insert(physicalKey, key);
+
 				break;
 			}
 		}
 
-		// Update key states
-		for (IntType key : keys)
+		// Keep the modifier active until both sides are released
+		if (left != vk_nokey)
+		{
+			bool leftDown = down, rightDown = false;
+		#if OS_WINDOWS
+			if (event->nativeScanCode())
+			{
+				leftDown = keyboard_check_direct(left);
+				rightDown = keyboard_check_direct(right);
+			}
+		#elif OS_MAC
+			// Cocoa reports Command as Qt Control and may omit the modifier's key code
+			quint32 leftMask, rightMask;
+			switch (key)
+			{
+				case vk_shift:	 leftMask = NX_DEVICELSHIFTKEYMASK; rightMask = NX_DEVICERSHIFTKEYMASK; break;
+				case vk_control: leftMask = NX_DEVICELCMDKEYMASK;   rightMask = NX_DEVICERCMDKEYMASK;   break;
+				default:		 leftMask = NX_DEVICELALTKEYMASK;   rightMask = NX_DEVICERALTKEYMASK;   break;
+			}
+
+			const quint32 flags = event->nativeModifiers();
+			if (flags & (leftMask | rightMask))
+			{
+				leftDown = (flags & leftMask) != 0;
+				rightDown = (flags & rightMask) != 0;
+			}
+		#else
+			// XKB identifies the modifier side by its keysym
+			const quint32 sym = event->nativeVirtualKey();
+			if (sym == XK_Shift_R || sym == XK_Control_R || sym == XK_Alt_R)
+			{
+				leftDown = keyStateMap[left].down;
+				rightDown = down;
+			}
+			else
+				rightDown = keyStateMap[right].down;
+		#endif
+
+			keyStateMap[left].SetDown(leftDown);
+			keyStateMap[right].SetDown(rightDown);
+			keyStateMap[key].SetDown(leftDown || rightDown);
+		}
+		else
 			keyStateMap[key].SetDown(down);
 
 		// Set last key
-		if (keys.length() && down)
-			gmlGlobal::keyboard_lastkey = keys[0];
+		if (down)
+			gmlGlobal::keyboard_lastkey = key;
 
 		// Update vk_nokey/vk_anykey down state
 		keyStateMap[vk_nokey].down = true;
@@ -691,35 +816,7 @@ namespace CppProject
 		}
 
 	#if DEBUG_MODE && 0
-		QString keyStr = "";
-		for (IntType key : keys)
-			keyStr += NumStr(key) + " ";
-		DEBUG(QString(down ? "KeyPress" : "KeyRelease") + " key=" + NumStr(event->key()) + ", nativeVirtualKey=" + NumStr(event->nativeVirtualKey()) + ", nativeScanCode=" + NumStr(event->nativeScanCode()) + " => " + keyStr);
-	#endif
-	}
-
-	void AppHandler::SetWinKeyDown(IntType keyCode, BoolType down)
-	{
-	#if OS_WINDOWS
-		IntType key = 0;
-		switch (keyCode)
-		{
-			case 312:	key = vk_ralt; break;
-			case 56:	key = vk_lalt; break;
-			case 285:	key = vk_rcontrol; break;
-			case 29:	key = vk_lcontrol; break;
-			case 54:	key = vk_rshift; break;
-			case 42:	key = vk_lshift; break;
-		}
-
-		if (key)
-		{
-			keyWinStateMap[key].SetDown(down);
-
-			// Set last key
-			if (down)
-				gmlGlobal::keyboard_lastkey = key;
-		}
+		DEBUG(QString(down ? "KeyPress" : "KeyRelease") + " key=" + NumStr(event->key()) + ", nativeVirtualKey=" + NumStr(event->nativeVirtualKey()) + ", nativeScanCode=" + NumStr(event->nativeScanCode()) + " => " + NumStr(key));
 	#endif
 	}
 

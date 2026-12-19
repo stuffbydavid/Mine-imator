@@ -52,7 +52,7 @@ function draw_keybind(keybindid, xx, yy)
 	{
 		var update = false;
 		
-		if (keyboard_check_pressed(vk_anykey) || keyboard_check_released(vk_anykey))
+		if (keyboard_check_pressed(vk_anykey) || keyboard_check_released(vk_anykey) || mouse_left_pressed)
 		{
 			keybind_edit[e_keybind_key.CTRL] = (keyboard_check_direct(vk_lcontrol) || keyboard_check_direct(vk_rcontrol))
 			keybind_edit[e_keybind_key.SHIFT] = (keyboard_check_direct(vk_lshift) || keyboard_check_direct(vk_rshift))
@@ -61,12 +61,12 @@ function draw_keybind(keybindid, xx, yy)
 			if (keyboard_check_pressed(vk_anykey))
 			{
 				var key = keyboard_lastkey;
-				keyboard_clear(keyboard_lastkey)
 				
 				if (key != vk_control && key != vk_lcontrol && key != vk_rcontrol && 
 					key != vk_shift && key != vk_lshift && key != vk_rshift && 
 					key != vk_alt && key != vk_lalt && key != vk_ralt)
 				{
+					keyboard_clear(key)
 					keybind_edit[e_keybind_key.CHAR] = key
 					update = true
 				}

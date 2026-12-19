@@ -54,11 +54,11 @@ namespace CppProject
 		// Executes a modal QDialog, returning the result.
 		int ExecDialog(QDialog* dialog);
 
+		// Maps a Qt key event to a GML key code.
+		IntType GetKeyCode(const QKeyEvent* event) const;
+
 		// Sets whether a GML key is down.
 		void SetKeyDown(QKeyEvent* event, BoolType down);
-
-		// Sets whether a Windows key is down (right or left shift/alt/control).
-		void SetWinKeyDown(IntType key, BoolType down);
 
 		// Runs when a HTTP request progresses.
 		struct HttpRequest;
@@ -117,6 +117,7 @@ namespace CppProject
 
 		QHash<IntType, Qt::CursorShape> cursorMap;
 		QHash<IntType, IntType> keyMap;
+		QHash<quint32, IntType> pressedKeys;
 
 		// Keyboard key state, pressed/released is reset after each step
 		struct KeyState
@@ -125,7 +126,6 @@ namespace CppProject
 			void SetDown(BoolType down);
 		};
 		QHash<IntType, KeyState> keyStateMap;
-		QHash<IntType, KeyState> keyWinStateMap;
 
 		static AppHandler* handler;
 	};

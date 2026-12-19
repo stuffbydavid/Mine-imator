@@ -68,7 +68,8 @@ namespace CppProject
 
 	StringType chr(IntType code)
 	{
-		return QString(QChar((char)code));
+		const uint character = static_cast<uint>(code);
+		return QString::fromUcs4(&character, 1);
 	}
 
 	RealType clamp(RealType value, RealType val1, RealType val2)

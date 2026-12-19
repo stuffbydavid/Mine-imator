@@ -2,9 +2,19 @@ function file_lib_startup()
 {
 	globalvar buffer_current;
 	
-	// Skip in C++
+	// GameMaker needs the save directory before the file library copies temporary files
 	if (!is_cpp())
+	{
+		var dir = file_directory_get();
+		directory_create_lib(dir)
+		if (!directory_exists_lib(dir))
+		{
+			log("Couldn't create directory", dir)
+			return false
+		}
+
 		return true
+	}
 	
 	// Define directories
 	log("working_directory", working_directory)

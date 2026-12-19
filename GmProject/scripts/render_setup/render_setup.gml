@@ -13,8 +13,32 @@ function render_setup(target, camera, owner, wid, hei)
 	{
 		var fxscope = (camera != null ? camera : app);
 		with (fxscope)
-			render_camera_effects = tl_camera_effects_get()
+			tl_camera_effects_get()
 
+		// Reapply test overrides after each sample updates the camera and its effects
+		if (test_project != "" && owner = "image")
+		{
+			for (var i = 0; i < array_length(app.test_camera_settings); i++)
+			{
+				var vid, val;
+				vid = app.test_camera_settings[i, 0]
+				val = app.test_camera_settings[i, 1]
+
+				if (vid <= e_value.CAM_ROTATE_ANGLE_Z)
+					camera.value[vid] = val
+				else if (fxscope.camera_effect_value != null)
+				{
+					fxscope.camera_effect_value[vid] = val
+
+					if (vid >= e_value.CAM_FX_BLADE_AMOUNT && vid <= e_value.CAM_FX_BLADE_STRETCH)
+						for (var fx = 0; fx < e_cam_fx.amount; fx++)
+							if (fxscope.camera_effect_aperture[fx] != null)
+								fxscope.camera_effect_aperture[fx, vid] = val
+				}
+			}
+		}
+
+		render_camera_effects = fxscope.camera_effect_value
 		render_camera_effect_enabled = fxscope.camera_effect_enabled
 		render_camera_aperture = fxscope.camera_effect_aperture
 	}
