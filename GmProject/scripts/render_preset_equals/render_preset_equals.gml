@@ -21,7 +21,8 @@ function render_preset_equals(obj, renderer, allsettings)
 			set.aa = objset.aa &&
 			set.aa_power = objset.aa_power &&
 			set.dof_quality = objset.dof_quality &&
-			set.dof_realistic_blur = objset.dof_realistic_blur
+			set.dof_realistic_blur = objset.dof_realistic_blur &&
+			set.motion_blur_quality = objset.motion_blur_quality
 		)
 	}
 

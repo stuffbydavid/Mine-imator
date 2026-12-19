@@ -53,6 +53,9 @@ function render_startup()
 	renderer_name_list = [ "quick", "standard", "realistic" ]
 	renderer_edit = -1
 	
+	globalvar render_samples_time_span, render_samples_world_id;
+	render_samples_time_span = 0
+	render_samples_world_id = -1
 	render_use_samples = false
 	render_view_current = null
 	render_width = 1
@@ -214,6 +217,7 @@ function render_startup()
 	
 	project_render_dof_quality = 16
 	project_render_dof_realistic_blur = false
+	project_render_motion_blur_quality = motion_blur_quality_default
 	
 	render_sample_noise_texture = null
 	render_sample_noise_size = 128

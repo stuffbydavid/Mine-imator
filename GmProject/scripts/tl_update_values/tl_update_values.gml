@@ -1,6 +1,6 @@
 /// @desc Updates the values.
 
-function tl_update_values()
+function tl_update_values(temporarypose = false)
 {
 	if (!animated)
 	{
@@ -17,25 +17,14 @@ function tl_update_values()
 	keyframe_current = null
 	keyframe_next = null
 	
-	// Find the first keyframe after the marker in the ordered list
 	// Search fresh each time so edits, reverse playback and seeks need no cursor invalidation
-	var keyframes, left, right;
-	keyframes = ds_list_size(keyframe_list)
-	left = 0
-	right = keyframes
-	while (left < right)
-	{
-		var middle = floor((left + right) / 2);
-		if (keyframe_list[|middle].position > app.timeline_marker)
-			right = middle
-		else
-			left = middle + 1
-	}
+	var keyframes = ds_list_size(keyframe_list);
+	var nextindex = tl_keyframe_index_after(keyframe_list, app.timeline_marker);
 	
-	if (left > 0)
-		keyframe_current = keyframe_list[|left - 1]
+	if (nextindex > 0)
+		keyframe_current = keyframe_list[|nextindex - 1]
 	if (keyframes > 0)
-		keyframe_next = keyframe_list[|min(left, keyframes - 1)]
+		keyframe_next = keyframe_list[|min(nextindex, keyframes - 1)]
 
 	keyframe_progress = tl_update_values_progress(app.timeline_marker)
 	keyframe_animate = (keyframe_current && keyframe_next && keyframe_current != keyframe_next)
@@ -68,7 +57,7 @@ function tl_update_values()
 	keyframe_value_cache_start = app.timeline_playing_start_time
 	
 	// Play sounds
-	if (type = e_tl_type.AUDIO_TRACK && !hide && app.timeline_marker > app.timeline_marker_previous && app.timeline_playing && app.window_busy != "timeline/marker")
+	if (!temporarypose && type = e_tl_type.AUDIO_TRACK && !hide && app.timeline_marker > app.timeline_marker_previous && app.timeline_playing && app.window_busy != "timeline/marker")
 	{
 		// Play new sound
 		if (keyframe_current)
@@ -101,7 +90,7 @@ function tl_update_values()
 	}
 	
 	// Update particle spawners
-	if (type = e_tl_type.PARTICLE_SPAWNER && app.timeline_marker > app.timeline_marker_previous && keyframe_prev != keyframe_current)
+	if (!temporarypose && type = e_tl_type.PARTICLE_SPAWNER && app.timeline_marker > app.timeline_marker_previous && keyframe_prev != keyframe_current)
 	{
 		// Fire particles
 		if (!temp.pc_spawn_constant && value[e_value.SPAWN] && !value[e_value.FREEZE])

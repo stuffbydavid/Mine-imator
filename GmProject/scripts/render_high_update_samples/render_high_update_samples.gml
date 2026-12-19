@@ -1,9 +1,7 @@
-/// @desc Detects if samples need to be cleared, resume, or stop.
+/// @arg timespan The duration sampled around the playhead, in timeline frames
 
-function render_high_update_samples()
+function render_high_update_samples(timespan)
 {
-	//render_sample_noise_exists = false
-	
 	// Initialize camera for checking
 	render_world_start()
 	render_world_done()
@@ -15,6 +13,8 @@ function render_high_update_samples()
 	var refresh = (
 		render_samples = -1 ||
 		qualitychanged ||
+		render_samples_time_span != timespan ||
+		(timespan > 0 && render_samples_world_id != render_world_id) ||
 		(!matrix_equals(render_matrix, view_proj_matrix)) ||
 		(render_target_size[X] != render_width) ||
 		(render_target_size[Y] != render_height) ||
@@ -27,6 +27,7 @@ function render_high_update_samples()
 		ds_map_clear(render_shadow_cache_ready)
 		render_matrix = array_copy_1d(view_proj_matrix)
 		render_target_size = point2D(render_width, render_height)
+		render_samples_time_span = timespan
 		render_samples = 0
 		render_samples_clear = true
 		render_samples_done = false

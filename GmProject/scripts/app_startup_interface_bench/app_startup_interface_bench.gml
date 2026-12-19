@@ -360,7 +360,7 @@ function app_startup_interface_bench()
 			
 		for (var c = 0; c < e_cam_fx.amount; c++)
 		{
-			if (c <= e_cam_fx.LENS_DIRT)
+			if (c <= e_cam_fx.LENS_DIRT || c = e_cam_fx.MOTION_BLUR)
 				sortlist_add(camera_effect_list_simple, c)
 			sortlist_add(camera_effect_list_advanced, c)
 		}

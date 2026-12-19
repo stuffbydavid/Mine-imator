@@ -68,6 +68,7 @@ function render_preset_apply_settings(settings, renderer)
 			case "aa_power": set.aa_power = val; break
 			case "dof_quality": set.dof_quality = clamp(round(val), 8, 64); break
 			case "dof_realistic_blur": if (renderer = e_renderer.STANDARD) set.dof_realistic_blur = val; break
+			case "motion_blur_quality": standardset.motion_blur_quality = clamp(round(val), motion_blur_quality_min, motion_blur_quality_max); break
 			case "distance": render_distance = val; break
 			case "bend_style": bend_style = val; break
 			case "opaque_leaves": opaque_leaves = val; break

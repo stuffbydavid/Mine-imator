@@ -195,8 +195,8 @@ namespace CppProject
             // Texture2D function to sample using UvRect uniform
             if (code.contains("texture2D("))
             {
-                // Sun-depth textures use the base mip throughout the pass
-                const bool baseMip = depthOnly && !isVertex;
+                // Single-level render targets can be sampled without derivatives
+                const bool baseMip = !isVertex && (depthOnly || code.contains("#define CPP_SAMPLE_BASE_MIP"));
                 QString header = "\n"
                     "float4 _sampleUvRect(Texture2D tex, SamplerState s, float4 uvRect, bool repeat, float2 uv)\n"
                     "{\n";

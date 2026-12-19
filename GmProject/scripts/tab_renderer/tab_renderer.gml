@@ -386,6 +386,26 @@ function tab_renderer()
 	}
 
 
+	if (renderer_edit = e_renderer.STANDARD)
+	{
+		tab_control_switch()
+		draw_button_collapse("render/motion_blur", collapse_map[?"render/motion_blur"], null, true, "render/motion_blur")
+		tab_next()
+
+		if (collapse_map[?"render/motion_blur"])
+		{
+			tab_collapse_start()
+
+			tab_control_meter()
+			draw_meter("render/motion_blur/quality", dx, dy, dw, rendererset.motion_blur_quality,
+				motion_blur_quality_min, motion_blur_quality_max, motion_blur_quality_default, 1,
+				tab.tbx_motion_blur_quality, action_project_render_motion_blur_quality)
+			tab_next()
+
+			tab_collapse_end()
+		}
+	}
+
 	#endregion
 
 	#region GRAPHICS

@@ -22,6 +22,7 @@ function render_preset_copy(to, allsettings = false)
 		toset.aa_power = fromset.aa_power
 		toset.dof_quality = fromset.dof_quality
 		toset.dof_realistic_blur = fromset.dof_realistic_blur
+		toset.motion_blur_quality = fromset.motion_blur_quality
 	}
 	
 	if (has_realistic || allsettings)

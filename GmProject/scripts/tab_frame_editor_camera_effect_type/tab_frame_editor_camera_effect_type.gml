@@ -32,6 +32,26 @@ function tab_frame_editor_camera_effect_type(fxtype)
 			break
 		}
 		
+		case e_cam_fx.MOTION_BLUR:
+		{
+			tab_control_switch()
+			draw_button_collapse("frame_editor/motion_blur", collapse_map[?"frame_editor/motion_blur"], null, true, nameprefix + "motion_blur", nameprefix + "motion_blur/tip")
+			tab_next()
+
+			if (collapse_map[?"frame_editor/motion_blur"])
+			{
+				tab_collapse_start()
+				tab_control_meter()
+				draw_meter(nameprefix + "motion_blur/strength", dx, dy, dw, tl_edit.value[e_value.CAM_FX_MOTION_BLUR_STRENGTH] * 100, 0, 500, 100, 1, tab.camera_effects.tbx_motion_blur_strength, action_tl_frame_cam_fx_motion_blur_strength)
+				tab_next()
+
+				dy += 4
+				draw_tooltip_label(nameprefix + "motion_blur/standard_info", icons.INFO, e_toast.INFO)
+				tab_collapse_end()
+			}
+			break
+		}
+
 		// Camera shake
 		case e_cam_fx.SHAKE:
 		{

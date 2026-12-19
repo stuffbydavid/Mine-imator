@@ -22,6 +22,8 @@ function render_preset_load_settings(map)
 		set.aa_power = value_get_real(standardmap[?"aa_power"], set.aa_power)
 		set.dof_quality = clamp(round(value_get_real(standardmap[?"dof_quality"], set.dof_quality)), 8, 64)
 		set.dof_realistic_blur = value_get_real(standardmap[?"dof_realistic_blur"], set.dof_realistic_blur)
+		set.motion_blur_quality = clamp(round(value_get_real(standardmap[?"motion_blur_quality"], motion_blur_quality_default)),
+			motion_blur_quality_min, motion_blur_quality_max)
 	}
 
 	var realisticmap = map[?"realistic"];

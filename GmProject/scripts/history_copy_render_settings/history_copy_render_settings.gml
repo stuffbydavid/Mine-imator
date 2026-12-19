@@ -20,6 +20,7 @@ function history_copy_render_settings(obj)
 	project_render_shadows_blur_quality = obj.project_render_shadows_blur_quality
 	project_render_dof_quality = obj.project_render_dof_quality
 	project_render_dof_realistic_blur = obj.project_render_dof_realistic_blur
+	project_render_motion_blur_quality = obj.project_render_motion_blur_quality
 	project_render_shadows_blur_size = obj.project_render_shadows_blur_size
 	project_render_shadows_jittered = obj.project_render_shadows_jittered
 	

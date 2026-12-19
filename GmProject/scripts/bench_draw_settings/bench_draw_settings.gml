@@ -43,7 +43,11 @@ function bench_draw_settings(bx, by, bw, minhei, maxhei)
 			case e_bench_tab.WORLD:				subimg = e_bench_example.WORLD; break
 			case e_bench_tab.CAMERA:			subimg = e_bench_example.CAMERA; break
 			case e_bench_tab.AUDIO_TRACK:		subimg = e_bench_example.AUDIO_TRACK; break
-			case e_bench_tab.CAMERA_EFFECT:		subimg = e_bench_example.CAMERA_EFFECT + (bench_settings.camera_effect_show ? 1 + bench_settings.camera_effect_type : 0); break
+			case e_bench_tab.CAMERA_EFFECT:
+				subimg = e_bench_example.CAMERA_EFFECT
+				if (bench_settings.camera_effect_show)
+					subimg += 1 + bench_settings.camera_effect_type
+				break
 			case e_bench_tab.LIGHT_SOURCE:		subimg = (bench_settings.light_type = e_tl_type.POINT_LIGHT) ? e_bench_example.POINT_LIGHT : e_bench_example.SPOT_LIGHT; break
 			case e_bench_tab.PATH:				subimg = e_bench_example.PATH; break
 			case e_bench_tab.ENVIRONMENT:		subimg = e_bench_example.ENVIRONMENT; break

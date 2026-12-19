@@ -1,12 +1,22 @@
 /// @desc Handles the playing of various animations. Runs once per step.
 
-function app_update_animate()
+function app_update_animate(temporarypose = false, restoreenv = null)
 {
 	if (timeline_move_obj != null)
 		return 0
-	
+
+	var mainupdate, maingizmos, secondupdate, secondgizmos;
+
+	if (temporarypose)
+	{
+		mainupdate = view_main.update
+		maingizmos = view_main.update_gizmos
+		secondupdate = view_second.update
+		secondgizmos = view_second.update_gizmos
+	}
+
 	// Go through timelines
-	var envobj, updatevalues, updatepaths, spawnerarr, starttime, biomeani;
+	var updatevalues, updatepaths, spawnerarr, starttime, biomeani;
 	updatevalues = (timeline_marker_previous != timeline_marker)
 	updatepaths = (updatevalues || history_resource_update || project_path_update_id != project_matrix_update_id)
 	biomeani = (env_biome_next != env_biome)
@@ -27,7 +37,7 @@ function app_update_animate()
 	env_time = (timeline_marker / project_tempo) * 60
 	
 	// Update samples
-	if (updatevalues || env_time_prev != env_time || app.history_resource_update || app.timeline_playing)
+	if (!temporarypose && (updatevalues || env_time_prev != env_time || app.history_resource_update || app.timeline_playing))
 	{
 		render_samples = -1
 		view_changed()
@@ -37,7 +47,7 @@ function app_update_animate()
 	{
 		// Update values
 		if (updatevalues)
-			tl_update_values()
+			tl_update_values(temporarypose)
 		
 		tex_obj = value_inherit[e_value.TEXTURE_OBJ]
 		tex_obj_material = value_inherit[e_value.TEXTURE_MATERIAL_OBJ]
@@ -77,7 +87,7 @@ function app_update_animate()
 			array_push(app.project_ik_part_array, id)
 		
 		// Update camera zoom
-		if (type = e_tl_type.CAMERA)
+		if (!temporarypose && type = e_tl_type.CAMERA)
 		{
 			// Animated zoom
 			if (app.window_busy = "") 
@@ -97,7 +107,7 @@ function app_update_animate()
 		}
 		
 		// Update spawner
-		if (type = e_temp_type.PARTICLE_SPAWNER)
+		if (!temporarypose && type = e_temp_type.PARTICLE_SPAWNER)
 			array_push(spawnerarr, id)
 
 		// Add light
@@ -163,6 +173,7 @@ function app_update_animate()
 	project_ik_part_array = null
 	
 	// Find the first active camera and environment in timeline order
+	var previousenvironment = timeline_environment;
 	timeline_camera = null
 	timeline_environment = null
 	
@@ -185,64 +196,77 @@ function app_update_animate()
 	
 	timeline_marker_previous = timeline_marker
 	
+	// Save the fallback environment before a temporary pose applies a track
+	var savedenv = null;
+
+	if (temporarypose && previousenvironment = null && timeline_environment != null)
+	{
+		savedenv = array_create(e_value.ENV_BRIGHTNESS + 1)
+
+		for (var vid = e_value.ENV_IMAGE_SHOW; vid <= e_value.ENV_BRIGHTNESS; vid++)
+			savedenv[@vid] = tl_value_default(vid)
+	}
+
 	// Environment
 	env_biome_next = env_biome
 	env_biome_mix = 0
 	
-	if (timeline_environment)
+	var envobj = timeline_environment;
+	var envvalues = (envobj != null ? envobj.value : restoreenv);
+
+	if (envvalues != null)
 	{
-		var envobj = timeline_environment;
-		env_background_image_show		= envobj.value[e_value.ENV_IMAGE_SHOW]
-		env_background_image_rotation	= envobj.value[e_value.ENV_IMAGE_ROTATION]
-		env_sky_sun_angle				= envobj.value[e_value.ENV_SKY_SUN_ANGLE]
-		env_sky_sun_scale				= envobj.value[e_value.ENV_SKY_SUN_SCALE]
-		env_sky_moon_phase				= envobj.value[e_value.ENV_SKY_MOON_PHASE]
-		env_sky_moon_angle				= envobj.value[e_value.ENV_SKY_MOON_ANGLE]
-		env_sky_moon_scale				= envobj.value[e_value.ENV_SKY_MOON_SCALE]
-		env_sky_time					= envobj.value[e_value.ENV_SKY_TIME]
-		env_sky_rotation				= envobj.value[e_value.ENV_SKY_ROTATION]
-		env_sunlight_strength			= envobj.value[e_value.ENV_SUNLIGHT_STRENGTH]
-		env_sunlight_specular_strength	= envobj.value[e_value.ENV_SUNLIGHT_SPECULAR_STRENGTH]
-		env_sunlight_angle				= envobj.value[e_value.ENV_SUNLIGHT_ANGLE]
-		env_twilight					= envobj.value[e_value.ENV_TWILIGHT]
-		env_sky_clouds_show				= envobj.value[e_value.ENV_SKY_CLOUDS_SHOW]
-		env_sky_clouds_speed			= envobj.value[e_value.ENV_SKY_CLOUDS_SPEED]
-		env_sky_clouds_offset_y			= envobj.value[e_value.ENV_SKY_CLOUDS_OFFSET_Y]
-		env_sky_clouds_offset_z			= envobj.value[e_value.ENV_SKY_CLOUDS_OFFSET_Z]
-		env_ground_show					= envobj.value[e_value.ENV_GROUND_SHOW]
-		env_ground_slot					= envobj.value[e_value.ENV_GROUND_SLOT]
-		env_biome						= envobj.value[e_value.ENV_BIOME]
-		env_sky_color					= envobj.value[e_value.ENV_SKY_COLOR]
-		env_sky_clouds_color			= envobj.value[e_value.ENV_SKY_CLOUDS_COLOR]
-		env_sunlight_color				= envobj.value[e_value.ENV_SUNLIGHT_COLOR]
-		env_ambient_color				= envobj.value[e_value.ENV_AMBIENT_COLOR]
-		env_night_sky_color				= envobj.value[e_value.ENV_NIGHT_SKY_COLOR]
-		env_night_sky_clouds_color		= envobj.value[e_value.ENV_NIGHT_SKY_CLOUDS_COLOR]
-		env_night_sky_stars_color		= envobj.value[e_value.ENV_NIGHT_SKY_STARS_COLOR]
-		env_night_color					= envobj.value[e_value.ENV_NIGHT_COLOR]
+		env_background_image_show		= envvalues[e_value.ENV_IMAGE_SHOW]
+		env_background_image_rotation	= envvalues[e_value.ENV_IMAGE_ROTATION]
+		env_sky_sun_angle				= envvalues[e_value.ENV_SKY_SUN_ANGLE]
+		env_sky_sun_scale				= envvalues[e_value.ENV_SKY_SUN_SCALE]
+		env_sky_moon_phase				= envvalues[e_value.ENV_SKY_MOON_PHASE]
+		env_sky_moon_angle				= envvalues[e_value.ENV_SKY_MOON_ANGLE]
+		env_sky_moon_scale				= envvalues[e_value.ENV_SKY_MOON_SCALE]
+		env_sky_time					= envvalues[e_value.ENV_SKY_TIME]
+		env_sky_rotation				= envvalues[e_value.ENV_SKY_ROTATION]
+		env_sunlight_strength			= envvalues[e_value.ENV_SUNLIGHT_STRENGTH]
+		env_sunlight_specular_strength	= envvalues[e_value.ENV_SUNLIGHT_SPECULAR_STRENGTH]
+		env_sunlight_angle				= envvalues[e_value.ENV_SUNLIGHT_ANGLE]
+		env_twilight					= envvalues[e_value.ENV_TWILIGHT]
+		env_sky_clouds_show				= envvalues[e_value.ENV_SKY_CLOUDS_SHOW]
+		env_sky_clouds_speed			= envvalues[e_value.ENV_SKY_CLOUDS_SPEED]
+		env_sky_clouds_offset_y			= envvalues[e_value.ENV_SKY_CLOUDS_OFFSET_Y]
+		env_sky_clouds_offset_z			= envvalues[e_value.ENV_SKY_CLOUDS_OFFSET_Z]
+		env_ground_show					= envvalues[e_value.ENV_GROUND_SHOW]
+		env_ground_slot					= envvalues[e_value.ENV_GROUND_SLOT]
+		env_biome						= envvalues[e_value.ENV_BIOME]
+		env_sky_color					= envvalues[e_value.ENV_SKY_COLOR]
+		env_sky_clouds_color			= envvalues[e_value.ENV_SKY_CLOUDS_COLOR]
+		env_sunlight_color				= envvalues[e_value.ENV_SUNLIGHT_COLOR]
+		env_ambient_color				= envvalues[e_value.ENV_AMBIENT_COLOR]
+		env_night_sky_color				= envvalues[e_value.ENV_NIGHT_SKY_COLOR]
+		env_night_sky_clouds_color		= envvalues[e_value.ENV_NIGHT_SKY_CLOUDS_COLOR]
+		env_night_sky_stars_color		= envvalues[e_value.ENV_NIGHT_SKY_STARS_COLOR]
+		env_night_color					= envvalues[e_value.ENV_NIGHT_COLOR]
 		for (var i = 0; i < e_biome_color.amount; i++)
-			env_color_list[i] = envobj.value[e_value.ENV_GRASS_COLOR + i]
-		env_fog_show					= envobj.value[e_value.ENV_FOG_SHOW]
-		env_fog_sky						= envobj.value[e_value.ENV_FOG_SKY]
-		env_fog_color_custom			= envobj.value[e_value.ENV_FOG_CUSTOM_COLOR]
-		env_fog_color					= envobj.value[e_value.ENV_FOG_COLOR]
-		env_fog_custom_object_color		= envobj.value[e_value.ENV_FOG_CUSTOM_OBJECT_COLOR]
-		env_fog_object_color			= envobj.value[e_value.ENV_FOG_OBJECT_COLOR]
-		env_fog_distance				= envobj.value[e_value.ENV_FOG_DISTANCE]
-		env_fog_size					= envobj.value[e_value.ENV_FOG_SIZE]
-		env_fog_height					= envobj.value[e_value.ENV_FOG_HEIGHT]
-		env_wind						= envobj.value[e_value.ENV_WIND]
-		env_wind_speed					= envobj.value[e_value.ENV_WIND_SPEED]
-		env_wind_strength				= envobj.value[e_value.ENV_WIND_STRENGTH]
-		env_wind_direction				= envobj.value[e_value.ENV_WIND_DIRECTION]
-		env_wind_directional_speed		= envobj.value[e_value.ENV_WIND_DIRECTIONAL_SPEED]
-		env_wind_directional_strength	= envobj.value[e_value.ENV_WIND_DIRECTIONAL_STRENGTH]
-		env_texture_animation_speed		= envobj.value[e_value.ENV_TEXTURE_ANI_SPEED]
-		env_brightness					= envobj.value[e_value.ENV_BRIGHTNESS]
+			env_color_list[i] = envvalues[e_value.ENV_GRASS_COLOR + i]
+		env_fog_show					= envvalues[e_value.ENV_FOG_SHOW]
+		env_fog_sky						= envvalues[e_value.ENV_FOG_SKY]
+		env_fog_color_custom			= envvalues[e_value.ENV_FOG_CUSTOM_COLOR]
+		env_fog_color					= envvalues[e_value.ENV_FOG_COLOR]
+		env_fog_custom_object_color		= envvalues[e_value.ENV_FOG_CUSTOM_OBJECT_COLOR]
+		env_fog_object_color			= envvalues[e_value.ENV_FOG_OBJECT_COLOR]
+		env_fog_distance				= envvalues[e_value.ENV_FOG_DISTANCE]
+		env_fog_size					= envvalues[e_value.ENV_FOG_SIZE]
+		env_fog_height					= envvalues[e_value.ENV_FOG_HEIGHT]
+		env_wind						= envvalues[e_value.ENV_WIND]
+		env_wind_speed					= envvalues[e_value.ENV_WIND_SPEED]
+		env_wind_strength				= envvalues[e_value.ENV_WIND_STRENGTH]
+		env_wind_direction				= envvalues[e_value.ENV_WIND_DIRECTION]
+		env_wind_directional_speed		= envvalues[e_value.ENV_WIND_DIRECTIONAL_SPEED]
+		env_wind_directional_strength	= envvalues[e_value.ENV_WIND_DIRECTIONAL_STRENGTH]
+		env_texture_animation_speed		= envvalues[e_value.ENV_TEXTURE_ANI_SPEED]
+		env_brightness					= envvalues[e_value.ENV_BRIGHTNESS]
 		
 		env_biome_next = env_biome
 		
-		if (envobj.keyframe_animate && env_biome != envobj.keyframe_next.value[e_value.ENV_BIOME])
+		if (envobj != null && envobj.keyframe_animate && env_biome != envobj.keyframe_next.value[e_value.ENV_BIOME])
 		{
 			env_biome_next = envobj.keyframe_next.value[e_value.ENV_BIOME]
 			env_biome_mix = clamp(envobj.keyframe_progress_ease, 0, 1)
@@ -254,7 +278,7 @@ function app_update_animate()
 			env_biome_prev = env_biome
 		}
 		
-		else if (env_biome = "custom" || env_biome_prev != env_biome || biomeani)
+		else if (restoreenv != null || env_biome = "custom" || env_biome_prev != env_biome || biomeani)
 		{
 			with (obj_resource)
 				res_update_colors()
@@ -285,11 +309,11 @@ function app_update_animate()
 	env_sky_color_final = merge_color(env_sky_color, env_night_sky_color, env_sky_night_alpha())
 	
 	// Benchmark
-	if (benchmark_mode)
+	if (benchmark_mode && !temporarypose)
 		benchmark_animate_total_time += get_timer() - starttime
 	
 	// Cameras
-	if (window_state = "export_movie")
+	if (!temporarypose && window_state = "export_movie")
 		app_update_cameras(exportmovie_renderer, true)
 			
 	// Update current marker
@@ -303,8 +327,18 @@ function app_update_animate()
 	}
 	
 	// Benchmark
-	if (benchmark_mode)
+	if (benchmark_mode && !temporarypose)
 		benchmark_animate_total_time += get_timer() - starttime
 	
-	history_resource_update = false
+	if (temporarypose)
+	{
+		view_main.update = mainupdate
+		view_main.update_gizmos = maingizmos
+		view_second.update = secondupdate
+		view_second.update_gizmos = secondgizmos
+	}
+	else
+		history_resource_update = false
+
+	return savedenv
 }
