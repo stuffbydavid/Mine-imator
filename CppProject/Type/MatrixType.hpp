@@ -30,7 +30,7 @@ namespace CppProject
 		VarType* mRef = nullptr; // References to matrix values
 	};
 
-	// Native mutation without allocating a variant reference wrapper
+	// Native mutation without allocating a variant reference wrapper.
 	void matrix_remove_rotation(MatrixType& mat);
 	void matrix_remove_scale(MatrixType& mat);
 }

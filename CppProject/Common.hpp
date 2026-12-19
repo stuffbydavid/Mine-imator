@@ -166,7 +166,7 @@ namespace CppProject
 		static IntType indent;
 	};
 
-	// Timer for benchmarking.
+	// Timer for benchmarking
 	struct Timer
 	{
 		Timer() { Reset(); }

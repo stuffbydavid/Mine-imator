@@ -1,4 +1,4 @@
-/// @desc Copies state values without build tool-provided states
+/// @desc Copies state values without build tool-provided states.
 
 function state_vars_remove_build(states)
 {

@@ -1,4 +1,4 @@
-/// @arg timespan The duration sampled around the playhead, in timeline frames
+/// @desc Updates render samples using the exposure duration in timeline frames.
 
 function render_high_update_samples(timespan)
 {

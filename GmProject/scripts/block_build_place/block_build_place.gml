@@ -4,6 +4,7 @@
 /// @arg target
 /// @arg position
 /// @arg transform
+/// @arg [standalone]
 
 function block_build_place(block, stateid, target, blockpos, transform, standalone = false)
 {

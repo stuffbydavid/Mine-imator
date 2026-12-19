@@ -10,6 +10,7 @@
 /// @arg [tip]
 /// @arg [sprite]
 /// @arg [background]
+/// @arg [busy]
 
 function draw_button_icon(name, xx, yy, wid, hei, value, icon, script = null, disabled = false, tip = "", spr = null, background = false, busy = "")
 {

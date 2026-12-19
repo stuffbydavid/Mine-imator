@@ -1,4 +1,6 @@
 /// @desc Applies endpoint movement as undoable rotation and bend changes.
+/// @arg move
+/// @arg matrix
 
 function view_control_bend_apply(move, mat)
 {

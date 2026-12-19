@@ -1,4 +1,12 @@
 /// @desc Apply block settings to the current resource.
+/// @arg alltimelinetypes
+/// @arg timelinetypes
+/// @arg integrity
+/// @arg palette
+/// @arg randomizeblocks
+/// @arg filterenabled
+/// @arg filtermode
+/// @arg filterarray
 
 function action_res_block_settings(tlalltypes, tltypes, integrity, palette, randomizeblocks, filterenabled, filtermode, filterarray)
 {

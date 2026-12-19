@@ -1,5 +1,3 @@
-/// @arg value
-
 function action_project_render_bend_style(style)
 {
 	if (!history_undo && !history_redo)

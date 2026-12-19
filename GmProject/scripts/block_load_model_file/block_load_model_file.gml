@@ -1,7 +1,7 @@
 /// @desc Loads a block model and its parent chain.
 /// @arg filename
-/// @arg resource
-/// @arg packresource
+/// @arg [resource]
+/// @arg [packresource]
 
 function block_load_model_file(fn, res = null, packres = null)
 {

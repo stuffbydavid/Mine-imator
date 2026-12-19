@@ -1,6 +1,6 @@
 /// @arg map
 /// @arg block
-/// @arg packresource
+/// @arg [packresource]
 
 function block_load_variant_model(map, block, packres = null)
 {

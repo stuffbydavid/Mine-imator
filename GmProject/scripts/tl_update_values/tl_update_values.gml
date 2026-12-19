@@ -1,6 +1,7 @@
 /// @desc Updates the values.
+/// @arg [temporarypose]
 
-function tl_update_values(temporarypose = false)
+function tl_update_values(temppose = false)
 {
 	if (!animated)
 	{
@@ -58,7 +59,7 @@ function tl_update_values(temporarypose = false)
 	keyframe_value_cache_start = app.timeline_playing_start_time
 	
 	// Play sounds
-	if (!temporarypose && type = e_tl_type.AUDIO_TRACK && !hide && app.timeline_marker > app.timeline_marker_previous && app.timeline_playing && app.window_busy != "timeline/marker")
+	if (!temppose && type = e_tl_type.AUDIO_TRACK && !hide && app.timeline_marker > app.timeline_marker_previous && app.timeline_playing && app.window_busy != "timeline/marker")
 	{
 		// Play new sound
 		if (keyframe_current)
@@ -91,7 +92,7 @@ function tl_update_values(temporarypose = false)
 	}
 	
 	// Update particle spawners
-	if (!temporarypose && type = e_tl_type.PARTICLE_SPAWNER && app.timeline_marker > app.timeline_marker_previous && keyframe_prev != keyframe_current)
+	if (!temppose && type = e_tl_type.PARTICLE_SPAWNER && app.timeline_marker > app.timeline_marker_previous && keyframe_prev != keyframe_current)
 	{
 		// Fire particles
 		if (!temp.pc_spawn_constant && value[e_value.SPAWN] && !value[e_value.FREEZE])

@@ -8,6 +8,7 @@
 /// @arg width
 /// @arg height
 /// @arg [name]
+/// @arg [texturemodel]
 
 function draw_asset_picker(picker, res, select, state, xx, yy, wid, hei, name = "", texmodel = null)
 {

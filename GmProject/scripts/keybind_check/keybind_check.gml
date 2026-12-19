@@ -1,3 +1,6 @@
+/// @arg keybindobject
+/// @arg checkscript
+
 function keybind_check(keybindobj, checkscript)
 {
 	var keybind, scriptres, charcheck;

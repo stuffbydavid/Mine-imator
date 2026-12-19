@@ -1,4 +1,7 @@
 /// @desc Updates the block being placed using workbench settings and the resolved state.
+/// @arg data
+/// @arg historyobject
+/// @arg resolved
 
 function tl_apply_place_block(data, hobj, resolved)
 {

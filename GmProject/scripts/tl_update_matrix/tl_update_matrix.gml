@@ -1,7 +1,4 @@
 /// @desc Updates matrixes and positions.
-/// @arg [paths]
-/// @arg [updateik]
-/// @arg [updatepose]
 /// CppGen vec posebend
 /// CppGen int updateflags
 /// CppGen int childflags

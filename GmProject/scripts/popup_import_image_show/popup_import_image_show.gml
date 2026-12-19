@@ -1,5 +1,6 @@
 /// @arg filename
 /// @arg [script]
+/// @arg [itemsheet]
 
 function popup_import_image_show(fn, script = null, itemsheet = false)
 {

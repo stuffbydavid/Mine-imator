@@ -1,3 +1,10 @@
+/// @arg camera
+/// @arg firstmarker
+/// @arg lastmarker
+/// @arg loopstart
+/// @arg loopend
+/// @arg wrapped
+
 function render_camera_crosses_cut(cam, first, last, loopstart, loopend, wrapped)
 {
 	// Check parent hierarchy

@@ -54,7 +54,7 @@ function render_time_sample_begin(owner, offset)
 
 	if ((!isviewport || owner.camera = view_camera_active) && timeline_camera != cam)
 	{
-		render_time_sample_end(owner, center, [fogshow, savedenv])
+		render_time_sample_end(owner, center, [ fogshow, savedenv ])
 
 		return null
 	}

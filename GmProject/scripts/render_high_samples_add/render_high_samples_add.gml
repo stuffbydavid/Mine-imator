@@ -1,3 +1,5 @@
+/// @arg surface
+
 function render_high_samples_add(surf)
 {
 	var format = (is_cpp() ? surface_rgba32float : surface_rgba16float); // surface_rgba32float support not guaranteed in GM

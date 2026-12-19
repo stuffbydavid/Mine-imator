@@ -1,7 +1,3 @@
-/// @arg id
-/// @arg source
-/// @arg [overwrite]
-
 function ds_map_merge(map, source, overwrite = true)
 {
 	var key = ds_map_find_first(source);

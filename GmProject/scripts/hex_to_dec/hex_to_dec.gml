@@ -1,5 +1,3 @@
-/// @arg value
-
 function hex_to_dec(hex)
 {
 	var dec, h, p;

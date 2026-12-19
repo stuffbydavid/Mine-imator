@@ -1,3 +1,13 @@
+/// @arg name
+/// @arg texturex
+/// @arg texturey
+/// @arg hardcoded
+/// @arg grass
+/// @arg foliage
+/// @arg dryfoliage
+/// @arg water
+/// @arg base
+
 function new_biome(name, tx, ty, hardcoded, grass, foliage, dryfoliage, water, base)
 {
 	with (new_obj(obj_biome))

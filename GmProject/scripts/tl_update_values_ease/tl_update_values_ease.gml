@@ -1,4 +1,5 @@
 /// @arg valueid
+/// @arg [cachechannel]
 
 function tl_update_values_ease(vid, cachechannel = false)
 {

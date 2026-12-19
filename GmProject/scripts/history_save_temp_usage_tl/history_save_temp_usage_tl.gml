@@ -1,7 +1,7 @@
 /// @desc Saves the affected timelines recursively.
 /// @arg template
 /// @arg save
-/// @arg treeobj
+/// @arg treeobject
 
 function history_save_temp_usage_tl(temp, save, treeobj)
 {

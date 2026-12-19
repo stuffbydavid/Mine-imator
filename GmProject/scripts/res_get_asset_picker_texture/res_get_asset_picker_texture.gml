@@ -184,7 +184,7 @@ function res_get_asset_picker_texture(asset, state = [])
 						transform = matrix_create(value_get_point3D(values[?"position"], vec3(0)), value_get_point3D(values[?"rotation"], vec3(0)), vec3(1))
 						original = matrices[?part.name]
 						transform = matrix_multiply(matrix_multiply(matrix_inverse_ext(original), transform), original)
-						parts = [part]
+						parts = [ part ]
 						
 						for (var c = 0; c < array_length(parts); c++)
 						{

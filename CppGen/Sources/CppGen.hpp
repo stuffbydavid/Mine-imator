@@ -197,16 +197,16 @@ public:
 	DataType& operator=(DataType&&) noexcept = default;
 	~DataType() = default;
 
-	// Create a generic type
+	// Create a generic type.
 	DataType(Type rawType = Type::Unknown);
 
-	// Create a reference type
+	// Create a reference type.
 	DataType(Type rawType, StringId refId);
 
-	// Create a container type
+	// Create a container type.
 	DataType(Type rawType, const DataType* containerType);
 
-	// Create a DataType from a text string
+	// Create a DataType from a text string.
 	DataType(StringId name);
 
 	// Update the C++ type.
@@ -392,7 +392,7 @@ public:
 
 	ResolveScope(const StringId& current = 0, const StringId& previous = 0, const std::shared_ptr<const List<Call>>& updatedCalls = nullptr, const StringId& currentInChain = 0, const std::shared_ptr<Statement::Location>& location = nullptr, Function* funcUpdateScope = nullptr);
 
-	// Adds a new function call to a copy of the scope
+	// Adds a new function call to a copy of the scope.
 	ResolveScope(const ResolveScope& scope, const StringId& callFunc, int callLine);
 
 	// Enters a new statement.
@@ -401,10 +401,10 @@ public:
 	// Enters a new with() statement.
 	ResolveScope enterWithStatement(const StringId& newScope, const StringId& otherScope);
 
-	// Moves to the next in the Accessor chain
+	// Moves to the next in the Accessor chain.
 	ResolveScope nextInChain(const StringId& nextInChain);
 
-	// Returns the ResolveScope outside of the current chain (if any)
+	// Returns the ResolveScope outside of the current chain (if any).
 	ResolveScope outsideChain();
 
 	ResolveScope* operator->() { return this; }
@@ -414,11 +414,11 @@ public:
 	// Returns whether a function has been called.
 	bool isCalled(const StringId& funcName);
 
-	// Prints the list of calls to the log
+	// Prints the list of calls to the log.
 	void debugCalls();
 };
 
-// An instance, local or global variable
+// An instance, local or global variable.
 class Variable
 {
 public:
@@ -486,26 +486,26 @@ public:
 	// If the expression is an accessor without a chain, returns the name of it.
 	virtual StringId getAccessorName();
 
-	// Returns the resolved type as a C++ type
+	// Returns the resolved type as a C++ type.
 	DataType::CppType getResolvedCppType();
 
-	// Unwraps parentheses and returns the tail accessor in a chain, or nullptr
+	// Unwraps parentheses and returns the tail accessor in a chain, or nullptr.
 	Accessor* unwrapTailAccessor();
 
-	// Returns whether the expression is the literal false
+	// Returns whether the expression is the literal false.
 	bool isFalseLiteral();
 
-	// Returns whether evaluating the expression may call a function
+	// Returns whether evaluating the expression may call a function.
 	bool containsCall();
 
-	// Adds the names of all accessors in the expression
+	// Adds the names of all accessors in the expression.
 	void collectNames(List<StringId>& names);
 
-	// Reads an assigned array element by reference when the target can't alias or modify the array
+	// Reads an assigned array element by reference when the target can't alias or modify the array.
 	static void borrowAssignedValue(Expression* value, Expression* target, StringId targetName);
 };
 
-// An expression in parenthesis
+// An expression in parenthesis.
 class ExpressionParenthesis : public Expression
 {
 public:
@@ -518,7 +518,7 @@ public:
 	virtual String toConditionCpp(ResolveScope* scope, bool parenthesis) override;
 };
 
-// Operation taking a single expression
+// Operation taking a single expression.
 class UnaryOperation : public Expression
 {
 public:
@@ -531,7 +531,7 @@ public:
 	virtual String toCpp(ResolveScope* scope) override;
 };
 
-// Operation taking two expressions
+// Operation taking two expressions.
 class BinaryOperation : public Expression
 {
 public:
@@ -570,7 +570,7 @@ public:
 	virtual String toCpp(ResolveScope* scope) override;
 };
 
-// Expression value (string or number)
+// Expression value (string or number).
 class ExpressionValue : public Expression
 {
 public:
@@ -630,10 +630,10 @@ public:
 	// Marks the accessor as an assignment.
 	void markAsAssign(Expression* expr);
 
-	// Resolve accessor (when used within an expression or function call statement)
+	// Resolve accessor (when used within an expression or function call statement).
 	virtual void resolve(ResolveScope* scope) override;
 
-	// Apply a type to the accessor when assigned
+	// Apply a type to the accessor when assigned.
 	virtual bool applyType(ResolveScope* scope, const DataType& inputType) override;
 
 	// Write the C++ code of the accessor.
@@ -672,7 +672,7 @@ public:
 	Declaration(StringId name, Expression* expr);
 };
 
-// List of local or global declarations
+// List of local or global declarations.
 class DeclarationList : public Statement
 {
 public:
@@ -712,7 +712,7 @@ public:
 	void writeCpp(ResolveScope* scope, bool brackets);
 };
 
-// Declare variable statement (var/globalvar)
+// Declare variable statement (var/globalvar).
 class DeclareStatement : public Statement
 {
 public:
@@ -1176,7 +1176,7 @@ public:
 	static void writeIndent();
 };
 
-// CppGen console application.
+// CppGen console application
 class Program
 {
 public:
@@ -1202,9 +1202,13 @@ public:
 	inline static List<Function*> hotReloadTargets = List<Function*>();
 	static OrderedMap<DataType*> varTypeOverride;
 
-	// Main script entry.
+	// Main script entry
 	static int main(int argc, char** argv);
+
+	// Resolves scopes and infers types across the project.
 	static void resolveProject();
+
+	// Reuses cached scopes to resolve functions in modified GML files and returns their count.
 	static int hotReloadFunctions(const List<String>& modifiedGmlFiles);
 
 	// Finds a variable with the given name in the current scope and line, or null if it can't be found.
@@ -1212,6 +1216,8 @@ public:
 
 	// Declares a new variable with its scope and optional type and returns it.
 	static Variable* declareVariable(StringId scope, StringId name, const DataType& type, Function* func, const Statement::Location& location, int line = 0, Function* funcAssignScope = nullptr);
+
+	// Records a syntax error unless the same message has already been reported.
 	static void addSyntaxError(String text);
 
 	// Cache

@@ -64,7 +64,7 @@ namespace CppProject
 		static BoolType mouseEnableLock;
 	};
 
-	// Keyboard checker as a hidden QLineEdit widget
+	// Keyboard checker as a hidden QLineEdit widget.
 	struct KeyChecker : QLineEdit
 	{
 		KeyChecker(QWidget* parent);

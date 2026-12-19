@@ -1,13 +1,15 @@
 /// @desc Handles the playing of various animations. Runs once per step.
+/// @arg [temporarypose]
+/// @arg [restoreenvironment]
 
-function app_update_animate(temporarypose = false, restoreenv = null)
+function app_update_animate(temppose = false, restoreenv = null)
 {
 	if (timeline_move_obj != null)
 		return 0
 
 	var mainupdate, maingizmos, secondupdate, secondgizmos;
 
-	if (temporarypose)
+	if (temppose)
 	{
 		mainupdate = view_main.update
 		maingizmos = view_main.update_gizmos
@@ -37,7 +39,7 @@ function app_update_animate(temporarypose = false, restoreenv = null)
 	env_time = (timeline_marker / project_tempo) * 60
 	
 	// Update samples
-	if (!temporarypose && (updatevalues || env_time_prev != env_time || app.history_resource_update || app.timeline_playing))
+	if (!temppose && (updatevalues || env_time_prev != env_time || app.history_resource_update || app.timeline_playing))
 	{
 		render_samples = -1
 		view_changed()
@@ -47,7 +49,7 @@ function app_update_animate(temporarypose = false, restoreenv = null)
 	{
 		// Update values
 		if (updatevalues)
-			tl_update_values(temporarypose)
+			tl_update_values(temppose)
 		
 		tex_obj = value_inherit[e_value.TEXTURE_OBJ]
 		tex_obj_material = value_inherit[e_value.TEXTURE_MATERIAL_OBJ]
@@ -87,7 +89,7 @@ function app_update_animate(temporarypose = false, restoreenv = null)
 			array_push(app.project_ik_part_array, id)
 		
 		// Update camera zoom
-		if (!temporarypose && type = e_tl_type.CAMERA)
+		if (!temppose && type = e_tl_type.CAMERA)
 		{
 			// Animated zoom
 			if (app.window_busy = "") 
@@ -107,7 +109,7 @@ function app_update_animate(temporarypose = false, restoreenv = null)
 		}
 		
 		// Update spawner
-		if (!temporarypose && type = e_temp_type.PARTICLE_SPAWNER)
+		if (!temppose && type = e_temp_type.PARTICLE_SPAWNER)
 			array_push(spawnerarr, id)
 
 		// Add light
@@ -199,7 +201,7 @@ function app_update_animate(temporarypose = false, restoreenv = null)
 	// Save the fallback environment before a temporary pose applies a track
 	var savedenv = null;
 
-	if (temporarypose && prevenv = null && timeline_environment != null)
+	if (temppose && prevenv = null && timeline_environment != null)
 	{
 		savedenv = array_create(e_value.ENV_BRIGHTNESS + 1)
 
@@ -310,11 +312,11 @@ function app_update_animate(temporarypose = false, restoreenv = null)
 	env_sky_color_final = merge_color(env_sky_color, env_night_sky_color, env_sky_night_alpha())
 	
 	// Benchmark
-	if (benchmark_mode && !temporarypose)
+	if (benchmark_mode && !temppose)
 		benchmark_animate_total_time += get_timer() - starttime
 	
 	// Cameras
-	if (!temporarypose && window_state = "export_movie")
+	if (!temppose && window_state = "export_movie")
 		app_update_cameras(exportmovie_renderer, true)
 			
 	// Update current marker
@@ -328,10 +330,10 @@ function app_update_animate(temporarypose = false, restoreenv = null)
 	}
 	
 	// Benchmark
-	if (benchmark_mode && !temporarypose)
+	if (benchmark_mode && !temppose)
 		benchmark_animate_total_time += get_timer() - starttime
 	
-	if (temporarypose)
+	if (temppose)
 	{
 		view_main.update = mainupdate
 		view_main.update_gizmos = maingizmos

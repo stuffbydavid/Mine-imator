@@ -50,7 +50,7 @@ namespace CppProject
 		// Queue a matching triangle for removal.
 		void RemoveTriangle(const Vertex& v1, const Vertex& v2, const Vertex& v3, BlockPos blockPos = {});
 
-		// Adds a triangle with 3 vertices and accompanying GPU bend vertex data
+		// Adds a triangle with 3 vertices and accompanying GPU bend vertex data.
 		struct BendVertex;
 		void AddBendTriangle(const Vertex* vertices, const BendVertex* bends);
 
@@ -92,7 +92,7 @@ namespace CppProject
 		bool completed = false;
 		tinybvh::BVH bvh;
 
-		// Per-buffer GPU bending parameters and pose state
+		// Per-buffer GPU bending parameters and pose state.
 		struct BendState
 		{
 			bool enabled = false;
@@ -105,14 +105,14 @@ namespace CppProject
 			bool hasQuad = false;
 		} bend;
 
-		// GPU vertex data for bendable vertex buffers
+		// GPU vertex data for bendable vertex buffers.
 		struct BendVertex
 		{
 			float data[4] = {}; // Weight, normal mode, two UV tangent coefficients
 			float a[4] = {}, b[4] = {}, c[4] = {}; // Other triangle/quad points and their weights
 		};
 
-		// GPU buffer storing per-vertex bend attributes
+		// GPU buffer storing per-vertex bend attributes.
 		struct BendBuffer
 		{
 			BendBuffer() = default;

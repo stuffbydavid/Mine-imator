@@ -1,4 +1,5 @@
 /// @desc Moves the selected hotbar up or down in the list.
+/// @arg [direction]
 
 function action_build_hotbar_move(dir = 0)
 {

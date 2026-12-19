@@ -1,5 +1,3 @@
-/// @arg preset
-
 function action_project_render_preset(file)
 {
 	// Restore project settings

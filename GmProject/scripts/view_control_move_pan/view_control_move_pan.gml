@@ -1,3 +1,8 @@
+/// @arg view
+/// @arg radius
+/// @arg [control]
+/// @arg [position3d]
+
 function view_control_move_pan(view, radius, control = e_view_control.POS_PAN, pos3d = null)
 {
 	var pos2d, end2d, radius2d, normal, pending;

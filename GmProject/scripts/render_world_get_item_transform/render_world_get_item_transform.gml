@@ -1,4 +1,4 @@
-/// @desc Applies item animation and camera-facing transforms
+/// @desc Applies item animation and camera-facing transforms.
 /// @arg matrix
 /// @arg facecamera
 /// @arg bounce

@@ -1,4 +1,6 @@
 /// @desc Gets a state ID (real number) from the variables, that is used for comparison by the builder.
+/// @arg block
+/// @arg variables
 
 function block_get_state_id(block, vars)
 {

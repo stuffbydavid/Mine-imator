@@ -1,5 +1,3 @@
-/// @desc Sets position + soundstart + soundend
-
 function action_tl_keyframes_sound_resize_start()
 {
 	with (obj_keyframe)

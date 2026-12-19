@@ -3,13 +3,13 @@
 #include "FastVector.hpp"
 #include "Type/StringType.hpp"
 
-// Convert an integer ID to a pointer
+// Convert an integer ID to a pointer.
 #define FindAssetReq(type, id) Asset::Find<type>(id, ID_##type, 0, true)
 #define FindAssetOpt(type, id) Asset::Find<type>(id, ID_##type, 0, false)
 #define FindSubAssetReq(structName, type, id) Asset::Find<structName>(id, ID_##type, ID_##structName, true)
 #define FindSubAssetOpt(structName, type, id) Asset::Find<structName>(id, ID_##type, ID_##structName, false)
 
-// id->pointer shortcuts for different structs
+// id->pointer shortcuts for different structs.
 #define FindScript(id) FindAssetOpt(Script, id)
 #define FindSprite(id) FindAssetOpt(Sprite, id)
 #define FindShader(id) FindAssetOpt(Shader, id)

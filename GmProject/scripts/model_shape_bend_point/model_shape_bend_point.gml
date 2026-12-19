@@ -1,4 +1,10 @@
 /// @desc Stores the fixed segment weight alongside a rotated rest position.
+/// @arg position
+/// @arg segmentposition
+/// @arg bendstart
+/// @arg bendsize
+/// @arg invertangle
+/// @arg [start]
 
 function model_shape_bend_point(pos, segpos, bendstart, bendsize, invangle, start = false)
 {

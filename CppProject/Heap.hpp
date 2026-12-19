@@ -4,7 +4,7 @@
 
 namespace CppProject
 {
-	// Heap storage wrapper.
+	// Heap storage wrapper
 	template <typename T> struct Heap
 	{
 		Heap(IntType initialSize = 0)

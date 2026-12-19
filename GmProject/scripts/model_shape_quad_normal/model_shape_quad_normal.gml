@@ -1,8 +1,8 @@
 /// @desc Returns the normalized vector area normal of a quad, or the fallback for a zero-area quad.
-/// @arg a
-/// @arg b
-/// @arg c
-/// @arg d
+/// @arg point1
+/// @arg point2
+/// @arg point3
+/// @arg point4
 /// @arg fallback
 
 function model_shape_quad_normal(a, b, c, d, fallback)

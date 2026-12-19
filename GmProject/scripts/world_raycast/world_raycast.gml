@@ -1,5 +1,11 @@
 /// CppSeparate ArrType world_raycast(IntType, VecType, VecType, RealType, BoolType, BoolType)
-/// @desc Intersects world triangles without sampling textures or alpha
+/// @desc Intersects world triangles without sampling textures or alpha.
+/// @arg view
+/// @arg origin
+/// @arg direction
+/// @arg distance
+/// @arg placing
+/// @arg build
 
 function world_raycast(view, origin, dir, distance, placing, build)
 {

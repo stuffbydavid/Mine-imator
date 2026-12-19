@@ -1,5 +1,4 @@
 /// CppSeparate BoolType ds_map_valid(VarType)
-/// @arg id
 
 function ds_map_valid(map)
 {

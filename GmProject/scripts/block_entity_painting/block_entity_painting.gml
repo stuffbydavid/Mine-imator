@@ -1,4 +1,7 @@
 /// @desc Position a painting model from its entity data.
+/// @arg data
+/// @arg position
+/// @arg model
 
 function block_entity_painting(data, pos, model)
 {

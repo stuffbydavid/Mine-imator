@@ -1,4 +1,5 @@
 /// @desc Returns the contiguous block picker slot for a texture name, or -1 when absent.
+/// @arg texturename
 
 function minecraft_assets_block_texture_picker_slot_find(texname)
 {

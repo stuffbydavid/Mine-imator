@@ -3,7 +3,7 @@
 
 namespace CppProject
 {
-	// Opened text file asset
+	// Opened text file asset.
 	struct TextFile : Asset
 	{
 		TextFile(QFile* file, bool read);

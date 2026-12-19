@@ -1,6 +1,6 @@
 /// @arg target
 /// @arg camera
-/// @arg owner Viewport, camera texture, or export mode
+/// @arg owner
 /// @arg [width]
 /// @arg [height]
 

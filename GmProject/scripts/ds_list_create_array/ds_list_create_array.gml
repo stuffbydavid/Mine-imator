@@ -1,5 +1,4 @@
 /// @desc Converts a ds list to an array and returns it.
-/// @arg id
 
 function ds_list_create_array(list)
 {

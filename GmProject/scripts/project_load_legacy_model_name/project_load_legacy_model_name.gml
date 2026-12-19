@@ -1,5 +1,3 @@
-/// @arg id
-
 function project_load_legacy_model_name(modelid)
 {
 	if (load_format >= e_project.FORMAT_100_DEMO_2)

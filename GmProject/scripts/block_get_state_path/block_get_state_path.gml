@@ -1,4 +1,5 @@
 /// @desc Returns the effective default asset path for a blockstate file.
+/// @arg filename
 
 function block_get_state_path(fn)
 {

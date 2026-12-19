@@ -1,5 +1,4 @@
 /// CppSeparate BoolType ds_list_valid(VarType)
-/// @arg id
 
 function ds_list_valid(list)
 {

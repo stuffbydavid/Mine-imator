@@ -1,4 +1,7 @@
 /// @desc Creates a new textbox and sets its parameters.
+/// @arg singleline
+/// @arg maximumcharacters
+/// @arg filtercharacters
 
 function new_textbox(singleline, maxchars, filterchars)
 {

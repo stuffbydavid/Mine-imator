@@ -1,6 +1,4 @@
 /// @desc Copies all the template variables into the given object.
-/// @arg object
-/// @arg [copypatternskin]
 
 function temp_copy(to, copypatternskin = true)
 {

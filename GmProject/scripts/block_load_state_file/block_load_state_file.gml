@@ -291,7 +291,7 @@ function block_load_state_file(fn, block, state, packres = null, alias = false)
 								}
 								
 								// Apply to matching state IDs, only with this file's state value
-								var stateids = block_get_matching_state_ids(block, [condvars, state]);
+								var stateids = block_get_matching_state_ids(block, [ condvars, state ]);
 								for (var s = 0; s < array_length(stateids); s++)
 								{
 									var i = stateids[s];
@@ -365,7 +365,7 @@ function block_load_state_file(fn, block, state, packres = null, alias = false)
 							}
 							
 							// Apply to matching state IDs, only with this file's state value
-							var stateids = block_get_matching_state_ids(block, [condvars, state]);
+							var stateids = block_get_matching_state_ids(block, [ condvars, state ]);
 							for (var s = 0; s < array_length(stateids); s++)
 							{
 								var i = stateids[s];
@@ -385,7 +385,7 @@ function block_load_state_file(fn, block, state, packres = null, alias = false)
 					else
 					{
 						// Always applies, to every state ID with this file's state value
-						var stateids = block_get_matching_state_ids(block, [state]);
+						var stateids = block_get_matching_state_ids(block, [ state ]);
 						for (var s = 0; s < array_length(stateids); s++)
 						{
 							var i = stateids[s];

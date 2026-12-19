@@ -1,3 +1,14 @@
+/// @arg alpha
+/// @arg rgbadd
+/// @arg rgbsubtract
+/// @arg rgbmultiply
+/// @arg hsbadd
+/// @arg hsbsubtract
+/// @arg hsbmultiply
+/// @arg glowcolor
+/// @arg mixcolor
+/// @arg mixpercent
+
 function action_tl_frame_set_colors(alpha, rgbadd, rgbsub, rgbmul, hsbadd, hsbsub, hsbmul, glowcolor, mixcolor, mixpercent)
 {
 	tl_value_set_start(action_tl_frame_set_colors, false)

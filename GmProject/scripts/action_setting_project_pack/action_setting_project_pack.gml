@@ -1,5 +1,3 @@
-/// @arg filename
-
 function action_setting_project_pack(pack)
 {
 	if (!is_string(pack) && pack = e_option.BROWSE)

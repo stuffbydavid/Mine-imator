@@ -1,3 +1,9 @@
+/// @arg target
+/// @arg camera
+/// @arg owner
+/// @arg width
+/// @arg height
+
 function render_setup(target, camera, owner, wid, hei)
 {
 	render_target = target

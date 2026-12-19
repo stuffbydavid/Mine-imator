@@ -7,6 +7,7 @@
 /// @arg [script]
 /// @arg [anchor]
 /// @arg [disabled]
+/// @arg [padding]
 
 function draw_button_label(name, xx, yy, wid = null, icon = null, type = e_button.NORMAL, script = null, anchor = e_anchor.LEFT, disabled = false, padding = button_padding_x)
 {

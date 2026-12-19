@@ -1,7 +1,3 @@
-/// @arg color
-/// @arg patternsarray
-/// @arg colorsarray
-
 function action_lib_model_pattern(color, patterns, colors)
 {
 	if (history_undo)

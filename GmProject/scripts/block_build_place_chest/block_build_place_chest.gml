@@ -1,4 +1,9 @@
 /// @desc Resolves double chest placement or an in-place timeline merge.
+/// @arg block
+/// @arg stateid
+/// @arg target
+/// @arg blockposition
+/// @arg timeline
 
 function block_build_place_chest(block, stateid, target, blockpos, timeline)
 {

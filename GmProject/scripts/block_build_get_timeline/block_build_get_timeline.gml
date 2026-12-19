@@ -1,4 +1,7 @@
 /// @desc Finds the block timeline and state occupying a structure cell.
+/// @arg target
+/// @arg blockposition
+/// @arg [sources]
 
 function block_build_get_timeline(target, blockpos, sources = false)
 {

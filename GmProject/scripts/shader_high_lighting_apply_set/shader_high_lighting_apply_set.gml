@@ -1,9 +1,3 @@
-/// @arg shadowssurface
-/// @arg ssaosurface
-/// @arg masksurface
-/// @arg materialsurface
-/// @arg [fallbackonly]
-
 function shader_high_lighting_apply_set(shadows, ssao, mask, material, fallbackonly = false)
 {
 	render_set_uniform_int(e_uniform.FALLBACK_ONLY, fallbackonly)

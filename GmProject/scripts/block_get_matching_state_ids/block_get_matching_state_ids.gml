@@ -1,4 +1,4 @@
-/// @desc Returns the block's state IDs that match every condition, in ascending order, without testing each state ID
+/// @desc Returns the block's state IDs that match every condition, in ascending order, without testing each state ID.
 /// @arg block
 /// @arg conditions
 
@@ -11,7 +11,7 @@ function block_get_matching_state_ids(block, conds)
 			if (is_array(conds[c]) && array_length(conds[c]) > 0)
 				return []
 		
-		return [0]
+		return [ 0 ]
 	}
 	
 	// Sort the states by value_id, the multiplier of each state in the state ID
@@ -88,7 +88,7 @@ function block_get_matching_state_ids(block, conds)
 	
 	// Combine the allowed values into state IDs, starting with the smallest value_id so the result stays sorted
 	var ids, idcount;
-	ids = [0]
+	ids = [ 0 ]
 	idcount = 1
 	
 	for (var s = 0; s < statecount; s++)

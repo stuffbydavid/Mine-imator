@@ -1,4 +1,7 @@
 /// @desc Applies movement in control space through the timeline's position basis.
+/// @arg move
+/// @arg matrix
+/// @arg axes
 
 function view_control_move_apply(move, mat, axes)
 {

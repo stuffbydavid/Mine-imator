@@ -1,6 +1,3 @@
-/// @arg biome
-/// @arg [keyframe]
-
 function res_biome_colors(biomename, frame = null)
 {
 	var biome, grass, foliage, dryfoliage, water, spruce;

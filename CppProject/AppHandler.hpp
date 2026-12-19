@@ -119,7 +119,7 @@ namespace CppProject
 		QHash<IntType, IntType> keyMap;
 		QHash<quint32, IntType> pressedKeys;
 
-		// Keyboard key state, pressed/released is reset after each step
+		// Keyboard key state, pressed/released is reset after each step.
 		struct KeyState
 		{
 			BoolType down = false, pressed = false, released = false;

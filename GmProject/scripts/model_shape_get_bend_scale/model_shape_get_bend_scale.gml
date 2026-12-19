@@ -1,4 +1,10 @@
 /// @desc Returns a scale for blocky bending to adjust pinching.
+/// @arg bendstart
+/// @arg bendend
+/// @arg weight
+/// @arg start
+/// @arg bendposition
+/// @arg bend
 
 function model_shape_get_bend_scale(bendstart, bendend, weight, start, bendpos, bend)
 {

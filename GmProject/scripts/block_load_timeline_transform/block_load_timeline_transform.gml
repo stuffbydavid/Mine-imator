@@ -20,7 +20,7 @@ function block_load_timeline_transform(data, datatype, def)
 				value = value_get_point3D(data[?key], vec3(0))
 
 				// Precompute the block states matched by this rule
-				state_id = block_get_matching_state_ids(other.id, [vars])
+				state_id = block_get_matching_state_ids(other.id, [ vars ])
 
 				array_add(states, id, false)
 			}

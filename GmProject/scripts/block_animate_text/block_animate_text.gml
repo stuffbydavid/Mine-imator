@@ -1,4 +1,12 @@
 /// @desc Create a sign text timeline.
+/// @arg text
+/// @arg textposition
+/// @arg textrotation
+/// @arg textscale
+/// @arg textcolor
+/// @arg textglowcolor
+/// @arg textemissive
+/// @arg textparent
 
 function block_animate_text(text, textpos, textrot, textscale, textcolor, textglowcolor, textemissive, textparent)
 {

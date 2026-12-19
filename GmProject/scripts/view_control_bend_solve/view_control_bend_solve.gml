@@ -1,4 +1,11 @@
 /// @desc Solves endpoint IK using rotation and one bend axis while keeping other bend axes unchanged.
+/// @arg part
+/// @arg goal
+/// @arg state
+/// @arg bend
+/// @arg localmatrix
+/// @arg pivot
+/// @arg bendaxis
 
 function view_control_bend_solve(part, goal, state, bend, localmat, pivot, bendaxis)
 {

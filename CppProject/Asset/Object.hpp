@@ -6,13 +6,13 @@
 #include "Type/VarType.hpp"
 #include "DataStructure.hpp"
 
-// Get an Object from an instance id
+// Get an Object from an instance id.
 #define Obj(id) FindAssetReq(Object, id)
 #define ObjOpt(id) FindAssetOpt(Object, id)
 #define ObjType(type, id) FindSubAssetReq(type, Object, id)
 #define ObjTypeOpt(type, id) FindSubAssetOpt(type, Object, id)
 
-// Access memory locations in the Object of the current scope
+// Access memory locations in the Object of the current scope.
 #define sReal(memberId) self->GetRealRef(M_##memberId)
 #define sInt(memberId) self->GetIntRef(M_##memberId)
 #define sBool(memberId) self->GetBoolRef(M_##memberId)
@@ -22,7 +22,7 @@
 #define sArr(memberId) self->GetArrRef(M_##memberId)
 #define sVar(memberId) self->GetVarRef(M_##memberId)
 
-// Access memory locations in an Object from an ID
+// Access memory locations in an Object from an ID.
 #define idReal(id, memberId) Obj(id)->GetRealRef(M_##memberId)
 #define idInt(id, memberId) Obj(id)->GetIntRef(M_##memberId)
 #define idBool(id, memberId) Obj(id)->GetBoolRef(M_##memberId)
@@ -101,7 +101,7 @@ namespace CppProject
 	protected:
 		Object(QString name, IntType subAssetId);
 
-		// Struct members are resolved inline, other members and type errors are handled by GetRefSlow
+		// Struct members are resolved inline, other members and type errors are handled by GetRefSlow.
 		template <typename T, Type enumType> inline T& GetRef(IntType memberId)
 		{
 			if (!memMap)

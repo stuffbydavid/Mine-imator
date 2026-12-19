@@ -1,4 +1,5 @@
 /// @desc Evaluates a font resource, falling back to the default Minecraft font.
+/// @arg resource
 
 function res_eval_font(res)
 {

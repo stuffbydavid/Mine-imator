@@ -11,7 +11,7 @@ namespace CppProject
 	struct TexturePageLocation;
 	struct Texture;
 
-	// Combines loaded images into independent texture page chains
+	// Combines loaded images into independent texture page chains.
 	struct TexturePage
 	{
 		TexturePage();

@@ -1,5 +1,3 @@
-/// @arg id
-
 function debug_ds_map(map)
 {
 	var keylist, key;

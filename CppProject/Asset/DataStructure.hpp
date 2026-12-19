@@ -65,7 +65,7 @@ namespace CppProject
 		virtual Type GetType() const { return MAP; }
 	};
 
-	// Map data structure with a hash table for faster lookup
+	// Map data structure with a hash table for faster lookup.
 	template <typename T> struct HashMap : Map
 	{
 		using Map::Map;
@@ -101,7 +101,7 @@ namespace CppProject
 	};
 
 	// List data structure
-	// Each element is a struct with { value, dsType }
+	// Each element is a struct with { value, dsType }.
 	struct List : Asset
 	{
 		List() : Asset(ID_List) {};
@@ -112,7 +112,7 @@ namespace CppProject
 		// Returns the value at an index.
 		const VarType& Value(IntType index) const;
 
-		// Clear the list and recursively destroys data structures
+		// Clear the list and recursively destroys data structures.
 		void Clear();
 
 		// Debug list contents
@@ -134,8 +134,8 @@ namespace CppProject
 		QStack<VarType> stack;
 	};
 
-	// Priority queue data structure
-	// Each value is a struct with { value, priority }
+	// Priority queue data structure.
+	// Each value is a struct with { value, priority }.
 	struct Priority : Asset
 	{
 		Priority() : Asset(ID_Priority) {};

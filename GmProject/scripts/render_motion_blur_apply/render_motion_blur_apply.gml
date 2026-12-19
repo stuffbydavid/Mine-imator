@@ -1,3 +1,6 @@
+/// @arg surface
+/// @arg motion
+
 function render_motion_blur_apply(surf, motion)
 {
 	render_fx_index = (surf = render_surface_hdr[0])

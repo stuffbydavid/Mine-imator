@@ -1,4 +1,5 @@
 /// @arg mixtextbox
+/// @arg [showmix]
 
 function tab_frame_editor_color(mixtbx, showmix = true)
 {

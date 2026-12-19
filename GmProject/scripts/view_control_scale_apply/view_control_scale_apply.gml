@@ -1,4 +1,6 @@
 /// @desc Applies control-space scaling using the timeline's supported scale channels.
+/// @arg scale
+/// @arg matrix
 
 function view_control_scale_apply(scale, mat)
 {

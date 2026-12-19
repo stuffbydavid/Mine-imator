@@ -1,4 +1,5 @@
 /// @desc Rotates selected cameras around their orbit points while preserving distance.
+/// @arg rotationmatrix
 
 function view_control_camera_apply(rotmat)
 {

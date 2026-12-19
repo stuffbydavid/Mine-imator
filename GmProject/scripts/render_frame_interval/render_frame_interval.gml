@@ -1,4 +1,4 @@
-/// @desc Returns the duration of one rendered frame in timeline frames
+/// @desc Returns the duration of one rendered frame in timeline frames.
 
 function render_frame_interval(owner)
 {

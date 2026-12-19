@@ -1,4 +1,4 @@
-/// @desc Starts loading the minecraft assets specified in the settings
+/// @desc Starts loading the minecraft assets specified in the settings.
 /// Returns whether successful.
 
 function minecraft_assets_load_startup_version()

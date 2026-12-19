@@ -1,9 +1,9 @@
 /// CppSeparate void vertex_bend_triangle(IntType, VecType, VecType, VecType, VecType, VecType, VecType, VarType, VarType, VarType, BoolType, RealType, RealType, RealType, RealType, RealType)
 /// @desc Adds a bendable triangle to a vertex buffer.
-/// @arg id
-/// @arg p1
-/// @arg p2
-/// @arg p3
+/// @arg vertexbuffer
+/// @arg point1
+/// @arg point2
+/// @arg point3
 /// @arg uv1
 /// @arg uv2
 /// @arg uv3

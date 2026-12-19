@@ -1,3 +1,5 @@
+/// @arg texture
+
 function action_tl_glint_tex(tex)
 {
 	if (history_undo)

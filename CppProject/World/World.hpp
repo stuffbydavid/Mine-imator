@@ -72,7 +72,7 @@ namespace CppProject
 		IntType x, y, z;
 	};
 
-	// World box with a start (inclusive) and end position (exclusive)
+	// World box with a start (inclusive) and end position (exclusive).
 	struct WorldBox
 	{
 		WorldBox() {};
@@ -181,7 +181,7 @@ namespace CppProject
 		QHash<QString, QDir> dimDir;
 	};
 
-	// Handles regions in an opened world
+	// Handles regions in an opened world.
 	struct World
 	{
 		// Initialize lookup tables and generate preview texture.
@@ -205,7 +205,7 @@ namespace CppProject
 		// Apply the selected block filter settings, returns whether the world needs reloading.
 		static BoolType ApplyFilter();
 
-		// Export the blocks and block entities inside the selected box
+		// Export the blocks and block entities inside the selected box.
 		static void ExportSchematic(const WorldBox& box, const QString& filename);
 
 		static QDir currentRegionsDir;
@@ -442,7 +442,7 @@ namespace CppProject
 		RealType loadProgress = 0.0, loadProgressTarget = 0.0;
 		IntType numTimelines = 0;
 
-		// Per layer mesh data
+		// Per layer mesh data.
 		struct MeshData
 		{
 			IntType numVertices = 0, numIndices = 0;
@@ -454,7 +454,7 @@ namespace CppProject
 		static RegionLoader* loader;
 	};
 
-	// Load regions on a separate thread
+	// Load regions on a separate thread.
 	struct RegionLoader : public QObject
 	{
 		Q_OBJECT
@@ -471,7 +471,7 @@ namespace CppProject
 		std::atomic<BoolType> active{ true };
 	};
 
-	// A collection of sections
+	// A collection of sections.
 	struct Chunk
 	{
 		Chunk(Region* region, QByteArray& data, const WorldBox& box, SchematicExport* schematic = nullptr);
@@ -603,7 +603,7 @@ namespace CppProject
 		Chunk* chunk = nullptr;
 		Region* region = nullptr;
 
-		// The type of data stored in the section
+		// The type of data stored in the section.
 		enum DataType
 		{
 			NONE,

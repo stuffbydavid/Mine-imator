@@ -1,3 +1,6 @@
+/// @arg name
+/// @arg variables
+
 function json_save_var_state_vars(name, vars)
 {
 	json_save_object_start(name)

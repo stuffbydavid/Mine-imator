@@ -1,5 +1,4 @@
 /// @desc Loads particle templates from a list.
-/// @arg list
 
 function minecraft_assets_load_particles(particlelist)
 {

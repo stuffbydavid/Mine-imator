@@ -129,7 +129,7 @@ namespace CppProject
 		// Apply a Direct3D blend state based on the current blending settings.
 		void ApplyBlendState();
 
-		// Sets independent alpha blending for the mask and shared fog/emissive target
+		// Sets independent alpha blending for the mask and shared fog/emissive target.
 		void SetMaskBlending(BoolType enabled, BoolType fog = false, BoolType unlit = false);
 
 		// Alpha-blends sunlight and overwrites G-buffer data, including the combined color layout.
@@ -144,7 +144,7 @@ namespace CppProject
 		// Apply the target blending state for assigned targets.
 		void ApplyTargetBlendState();
 
-		// Enables color writes for an individual render target
+		// Enables color writes for an individual render target.
 		void SetTargetWrite(IntType index, BoolType enabled);
 
 		// Set bias level for mipmapping.

@@ -1,5 +1,3 @@
-/// @arg bool
-
 function bool_to_float(value)
 {
 	if (value)

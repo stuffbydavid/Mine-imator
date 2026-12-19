@@ -4,6 +4,7 @@
 /// @arg y
 /// @arg [labels]
 /// @arg [showcaption]
+/// @arg [tip]
 
 function draw_togglebutton(name, xx, yy, labels = true, showcaption = true, tip = "")
 {

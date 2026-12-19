@@ -1,4 +1,6 @@
 /// @desc Applies a world rotation and preserves nearby Euler angles.
+/// @arg angle
+/// @arg [rotationmatrix]
 
 function view_control_rotate_apply(angle, rotmat = null)
 {

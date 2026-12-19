@@ -3,6 +3,7 @@
 /// @arg [index]
 /// @arg [preserve]
 /// @arg [historyobject]
+/// @arg [applyaction]
 
 function tl_set_parent(newparent, index = -1, preserve = false, hobj = null, applyaction = true)
 {

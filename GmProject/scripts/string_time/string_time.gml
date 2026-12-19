@@ -1,7 +1,3 @@
-/// @arg time
-/// @arg [hours]
-/// @arg [milliseconds]
-
 function string_time(time, hour = true, millisecond = true)
 {
 	var sep, hrs, mins, secs;

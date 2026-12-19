@@ -1,3 +1,7 @@
+/// @arg timelinetype
+/// @arg source
+/// @arg [saved]
+
 function tl_new_block(tltype, source, saved = false)
 {
 	with (new_obj(obj_timeline))

@@ -1,4 +1,5 @@
 /// @desc Applies lighting to the scene.
+/// @arg [ssaosurface]
 
 function render_high_lighting(ssaosurf = null)
 {

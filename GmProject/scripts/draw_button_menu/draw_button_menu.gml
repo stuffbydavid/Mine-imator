@@ -13,7 +13,7 @@
 /// @arg [caption]
 /// @arg [texcolor]
 /// @arg [texalpha]
-/// @arg [captionwid]
+/// @arg [captionwidth]
 /// @arg [tip]
 
 function draw_button_menu(name, type, xx, yy, wid, hei, value, text, script, disabled = false, tex = null, icon = null, caption = "", texcolor = null, texalpha = null, capwid = null, tip = "")

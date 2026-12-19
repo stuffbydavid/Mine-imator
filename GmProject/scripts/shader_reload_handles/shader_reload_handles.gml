@@ -1,4 +1,4 @@
-/// @desc Refreshes cached uniform and sampler handles after a shader reload
+/// @desc Refreshes cached uniform and sampler handles after a shader reload.
 
 function shader_reload_handles()
 {

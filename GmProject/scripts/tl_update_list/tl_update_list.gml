@@ -1,5 +1,5 @@
 /// @arg [root]
-/// @arg [level]
+/// @arg [timelinelevel]
 /// @arg [collapsed]
 
 function tl_update_list(root = true, tllevel = -1, collapsed = false)

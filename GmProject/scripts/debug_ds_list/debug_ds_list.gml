@@ -1,5 +1,3 @@
-/// @arg id
-
 function debug_ds_list(list)
 {
 	debug("Elements", ds_list_size(list))

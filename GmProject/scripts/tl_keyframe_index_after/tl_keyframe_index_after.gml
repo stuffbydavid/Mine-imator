@@ -1,3 +1,6 @@
+/// @arg keyframes
+/// @arg marker
+
 function tl_keyframe_index_after(kflist, marker)
 {
 	var left, right;

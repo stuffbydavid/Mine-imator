@@ -1,4 +1,4 @@
-/// @arg level
+/// @arg timelinelevel
 
 function tl_update_list_indent(tllevel)
 {

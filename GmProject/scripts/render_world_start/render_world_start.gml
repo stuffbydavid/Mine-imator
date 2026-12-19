@@ -1,3 +1,5 @@
+/// @arg [farplane]
+
 function render_world_start(zfar = null)
 {
 	if (zfar != null)

@@ -19,7 +19,7 @@ function minecraft_assets_load_item_place_target(map)
 				case "bow":		 parentaction = [ bow_parent_action_right, bow_parent_action_left ]; break
 				case "tool":	 parentaction = [ tool_parent_action, tool_parent_action ]; break
 				case "rod":		 parentaction = [ rod_parent_action, rod_parent_action ]; break
-				case "crossbow": parentaction = [ crossbow_parent_action_right,crossbow_parent_action_left ]; break
+				case "crossbow": parentaction = [ crossbow_parent_action_right, crossbow_parent_action_left ]; break
 				case "spear":	 parentaction = [ spear_parent_action, spear_parent_action ]; break
 			}
 

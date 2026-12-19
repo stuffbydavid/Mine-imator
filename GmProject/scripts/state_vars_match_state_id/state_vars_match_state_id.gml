@@ -1,4 +1,7 @@
 /// @desc Returns whether the collection of variables matches the given state ID.
+/// @arg variables
+/// @arg block
+/// @arg stateid
 
 function state_vars_match_state_id(vars, block, stateid)
 {

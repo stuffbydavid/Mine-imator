@@ -1,3 +1,7 @@
+/// @arg object
+/// @arg renderer
+/// @arg allsettings
+
 function render_preset_equals(obj, renderer, allsettings)
 {
 	var match, set, objset;

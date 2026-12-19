@@ -1,4 +1,6 @@
 /// @desc Gets a single (string) value from a variable, null if not set.
+/// @arg variables
+/// @arg name
 
 function state_vars_get_value(vars, name)
 {

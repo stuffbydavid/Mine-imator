@@ -6,6 +6,13 @@
 /// CppGen vec vertexdir
 /// CppGen real vertexkind
 /// CppGen int vertexaxis
+/// @arg vertexweight
+/// @arg vertexbend
+/// @arg vertexminimum
+/// @arg vertexmaximum
+/// @arg vertexdirection
+/// @arg vertexkind
+/// @arg vertexaxis
 
 function vbuffer_get_bend_matrix(vertexweight, vertexbend, vertexminimum, vertexmaximum, vertexdir, vertexkind, vertexaxis)
 {

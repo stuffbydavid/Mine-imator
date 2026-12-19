@@ -1,5 +1,5 @@
 /// @desc Sets a 3-float uniform (if it exists) of the currently selected shader.
-/// @arg name
+/// @arg uniformid
 /// @arg x
 /// @arg y
 /// @arg z

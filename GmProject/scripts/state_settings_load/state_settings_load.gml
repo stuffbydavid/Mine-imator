@@ -1,10 +1,12 @@
 /// @desc Prepares state settings elements and their total height.
 /// @arg asset
 /// @arg build
+/// @arg buildstates
 /// @arg states
 /// @arg width
 /// @arg [grid]
 /// @arg [maxrows]
+/// @arg [selectors]
 
 function state_settings_load(asset, build, buildstates, states, wid, grid = true, maxrows = 3, selectors = [])
 {
