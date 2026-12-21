@@ -93,7 +93,7 @@ namespace CppProject
 
 	BoolType window_get_fullscreen()
 	{
-		return AppWin->windowState() & Qt::WindowFullScreen;
+		return AppWin->isFullScreen();
 	}
 
 	IntType window_get_height()
