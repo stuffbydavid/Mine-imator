@@ -91,6 +91,11 @@ namespace CppProject
 		return 0;
 	}
 
+	BoolType window_get_fullscreen()
+	{
+		return AppWin->windowState() & Qt::WindowFullScreen;
+	}
+
 	IntType window_get_height()
 	{
 		if (App->headless)
@@ -155,6 +160,14 @@ namespace CppProject
 	{
 		if (AppWin)
 			AppWin->setCursor(App->cursorMap[cursor]);
+	}
+
+	void window_set_fullscreen(BoolType enable)
+	{
+		if (enable)
+			AppWin->showFullScreen();
+		else
+			AppWin->showNormal();
 	}
 
 	void window_set_min_height(IntType height)

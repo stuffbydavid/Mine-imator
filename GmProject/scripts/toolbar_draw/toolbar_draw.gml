@@ -53,6 +53,15 @@ function toolbar_draw()
 	dx += 8
 	draw_label(text_get("toolbar/backup"), dx, dy + toolbar_size / 2, fa_left, fa_middle, c_text_secondary, a_text_secondary * clamp(backup_text_ani, 0, 1), font_value)
 	
+	// Fullscreen project name
+	if (window_get_fullscreen())
+	{
+		var cap = "";
+		if (project_name != "")
+			cap = project_name + string_repeat(" * ", project_changed)
+		draw_label(cap, content_x + (content_width / 2), dy + (toolbar_size / 2), fa_center, fa_middle, c_text_main, a_text_main, font_value)
+	}
+	
 	// "Simple mode" button label
 	if (!setting_advanced_mode)
 	{

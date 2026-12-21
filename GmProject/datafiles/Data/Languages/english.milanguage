@@ -543,7 +543,8 @@
 			"save": "Save project",
 			"save_as": "Save project as...",
 			"import": "Import asset...",
-			"world_import": "Import from world..."
+			"world_import": "Import from world...",
+			"exit": "Exit"
 		},
 		"edit": "Edit",
 		"edit/": {
@@ -568,6 +569,7 @@
 			"reset": "Reset work camera",
 			"secondary_view": "Show secondary view",
 			"shortcuts_bar": "Show shortcuts bar",
+			"fullscreen": "Full screen",
 			"home": "Home screen",
 			"timeline/": {
 				"compact": "Compact timeline view",

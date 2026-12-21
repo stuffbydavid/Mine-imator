@@ -534,7 +534,7 @@
   "isEcma":false,
   "LibraryEmitters":[],
   "MetaData":{
-    "IDEVersion":"2026.1.1.34",
+    "IDEVersion":"2026.1.0.27",
   },
   "name":"Mine-imator",
   "resources":[
@@ -1522,6 +1522,7 @@
     {"id":{"name":"action_view_transform_space","path":"scripts/action_view_transform_space/action_view_transform_space.yy",},},
     {"id":{"name":"alpha_ease","path":"scripts/alpha_ease/alpha_ease.yy",},},
     {"id":{"name":"angle_difference_fix","path":"scripts/angle_difference_fix/angle_difference_fix.yy",},},
+    {"id":{"name":"app_end","path":"scripts/app_end/app_end.yy",},},
     {"id":{"name":"app_event_create","path":"scripts/app_event_create/app_event_create.yy",},},
     {"id":{"name":"app_event_draw","path":"scripts/app_event_draw/app_event_draw.yy",},},
     {"id":{"name":"app_event_game_end","path":"scripts/app_event_game_end/app_event_game_end.yy",},},
@@ -3300,6 +3301,7 @@
     {"id":{"name":"window_state_save","path":"scripts/window_state_save/window_state_save.yy",},},
     {"id":{"name":"window_taskbar_progress_state_set","path":"scripts/window_taskbar_progress_state_set/window_taskbar_progress_state_set.yy",},},
     {"id":{"name":"window_taskbar_progress_value_set","path":"scripts/window_taskbar_progress_value_set/window_taskbar_progress_value_set.yy",},},
+    {"id":{"name":"window_toggle_fullscreen","path":"scripts/window_toggle_fullscreen/window_toggle_fullscreen.yy",},},
     {"id":{"name":"world_import_apply_settings","path":"scripts/world_import_apply_settings/world_import_apply_settings.yy",},},
     {"id":{"name":"world_import_begin","path":"scripts/world_import_begin/world_import_begin.yy",},},
     {"id":{"name":"world_import_cancel","path":"scripts/world_import_cancel/world_import_cancel.yy",},},

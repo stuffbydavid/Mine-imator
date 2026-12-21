@@ -252,6 +252,8 @@ function list_init_context_menu(name)
 				list_item_add(text_get("toolbar/file/world_import"), undefined, "", null, icons.SCENERY_IMPORT, null, world_import_begin, false)
 			}
 			
+			list_item_add(text_get("toolbar/file/exit"), undefined, "", null, icons.EXIT, null, app_end, true)
+			
 			break
 		}
 		
@@ -326,6 +328,9 @@ function list_init_context_menu(name)
 			list_item_add(text_get("toolbar/view/shortcuts_bar"), null, "", null, icons.KEYBOARD, null, action_setting_shortcuts_bar, true)
 			list_item_last.toggled = setting_show_shortcuts_bar
 			
+			list_item_add(text_get("toolbar/view/fullscreen"), null, "", null, icons.FULLSCREEN, null, window_toggle_fullscreen)
+			list_item_last.toggled = window_get_fullscreen()
+				
 			list_item_add(text_get("toolbar/view/home"), null, "", null, icons.HOUSE, null, action_setting_home_screen, true)
 			
 			break
