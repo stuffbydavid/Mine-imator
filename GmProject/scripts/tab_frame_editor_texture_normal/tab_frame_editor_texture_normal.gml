@@ -87,7 +87,7 @@ function tab_frame_editor_texture_normal()
 	{
 		// Paths don't use templates
 		content_name = "frame_editor/shape_tex_normal"
-		texobj = tl_edit.value[e_value.TEXTURE_NORMAL_OBJ]
+		texobj = tl_path_get_texobj(tl_edit.value[e_value.TEXTURE_NORMAL_OBJ])
 		
 		if (texobj != null)
 			tex = texobj.texture

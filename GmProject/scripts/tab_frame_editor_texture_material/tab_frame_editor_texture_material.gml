@@ -110,7 +110,7 @@ function tab_frame_editor_texture_material()
 	{
 		// Paths don't use templates
 		content_name = "frame_editor/shape_tex_material"
-		texobj = tl_edit.value[e_value.TEXTURE_MATERIAL_OBJ]
+		texobj = tl_path_get_texobj(tl_edit.value[e_value.TEXTURE_MATERIAL_OBJ])
 			
 		if (texobj != null)
 			tex = texobj.texture

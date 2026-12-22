@@ -90,7 +90,7 @@ function tab_frame_editor_texture()
 	if (tl_edit.type = e_tl_type.PATH)
 	{
 		content_name = "frame_editor/shape_tex"
-		texobj = tl_edit.value[e_value.TEXTURE_OBJ]
+		texobj = tl_path_get_texobj(tl_edit.value[e_value.TEXTURE_OBJ])
 		
 		if (texobj = null)
 			tex = spr_shape
