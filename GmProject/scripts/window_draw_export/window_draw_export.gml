@@ -57,9 +57,9 @@ function window_draw_export()
 	if (window_state != "export_movie" || exportmovie_frame > 0)
 	{
 		if (window_state = "export_movie")
-			timeleftsecs = max(0, ceil(((exportmovie_frame_last_time - exportmovie_start) / exportmovie_frame) * (totalframes - exportmovie_frame) / 1000000))
+			timeleftsecs = max(0, ceil(((exportmovie_frame_last_time - export_start_time) / exportmovie_frame) * (totalframes - exportmovie_frame) / 1000000))
 		else
-			timeleftsecs = max(0, ceil((exportmovie_start + (get_timer() - exportmovie_start) / perc - get_timer()) / 1000000))
+			timeleftsecs = max(0, ceil((export_start_time + (get_timer() - export_start_time) / perc - get_timer()) / 1000000))
 		timeleftmins = timeleftsecs div 60
 		timelefthours = timeleftmins div 60
 		timeleftsecs = timeleftsecs mod 60

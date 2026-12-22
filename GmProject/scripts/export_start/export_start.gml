@@ -4,6 +4,7 @@ function export_start(state)
 	
 	export_surface = null
 	exportmovie_preview_surface = null
+	export_start_time = get_timer()
 	export_sample = 0
 	export_sample_rate_start = get_timer()
 	export_sample_rate_count = 0

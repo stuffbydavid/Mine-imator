@@ -32,7 +32,7 @@ function export_done_movie()
 	// Save optional benchmark results
 	if (benchmark_exportmovie)
 	{
-		var totaltime = get_timer() - exportmovie_start;
+		var totaltime = get_timer() - export_start_time;
 		exportmovie_benchmark_csv += "All_ms," + string_format(totaltime / 1000, 0, 3)
 	
 		var file = file_text_open_write(temp_file);
