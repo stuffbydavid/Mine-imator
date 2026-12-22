@@ -107,8 +107,6 @@ void getMaterial(out float roughness, out float metallic, out float emissive, ou
 		return;
 	}
 
-	float baseEmissive = max(uEmissive, vCustom.z * uDefaultEmissive);
-	
 	if (uMaterialFormat == 2) // LabPBR
 	{
 		vec4 matColor = texture2D(uTextureMaterial, vTexCoord);
@@ -126,7 +124,7 @@ void getMaterial(out float roughness, out float metallic, out float emissive, ou
 		}
 		
 		roughness = (1.0 - matColor.r);
-		emissive = max(baseEmissive, (matColor.a < 1.0 ? matColor.a / 0.9961 : 0.0) * uDefaultEmissive);
+		emissive = (matColor.a < 1.0 ? matColor.a / 0.9961 : 0.0) * uDefaultEmissive;
 		
 		return;
 	}
@@ -136,13 +134,13 @@ void getMaterial(out float roughness, out float metallic, out float emissive, ou
 		vec4 matColor = texture2D(uTextureMaterial, vTexCoord);
 		roughness = (1.0 - matColor.r);
 		metallic = matColor.g;
-		emissive = max(baseEmissive, matColor.b * uDefaultEmissive);
+		emissive = matColor.b * uDefaultEmissive;
 	}
 	else // No map
 	{
 		roughness = uRoughness;
 		metallic = uMetallic;
-		emissive = baseEmissive;
+		emissive = max(uEmissive, vCustom.z * uDefaultEmissive);
 	}
 	
 	/* F0 = DIELECTRIC_F0; */
