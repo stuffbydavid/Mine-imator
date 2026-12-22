@@ -126,7 +126,6 @@ function draw_recent_list(xx, yy, wid, hei, sb)
 				if (action_toolbar_open(item.filename))
 				{
 					window_state = ""
-					popup_close()
 					return 0
 				}
 			}
