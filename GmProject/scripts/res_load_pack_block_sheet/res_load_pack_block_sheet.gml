@@ -1,7 +1,7 @@
 function res_load_pack_block_sheet(type, suffix)
 {
 	var blocksize, blockscale, texlist, anifiles, surf, anisurf, fileslist;
-	blocksize = null
+	blocksize = block_size
 	blockscale = 1
 	texlist = array_create(e_block_sheet.amount, null)
 	surf = array_create(e_block_sheet.amount, null)
@@ -115,8 +115,14 @@ function res_load_pack_block_sheet(type, suffix)
 				animate = true
 
 			// Pack size is determined by the maximum width of the first 10 block textures
-			if (size = e_block_sheet.STATIC16 && t < 10)
-				blocksize = max(blocksize, texture_width(tex))
+			// Packs with custom models can mix resolutions, let the remaining textures raise it up to 32
+			if (size = e_block_sheet.STATIC16)
+			{
+				if (t < 10)
+					blocksize = max(blocksize, texture_width(tex))
+				else if (id != mc_res && block_json_map != null)
+					blocksize = max(blocksize, min(texture_width(tex), 32))
+			}
 
 			ds_list_add(texlist[size], tex)
 			if (fileslist != null)
@@ -143,8 +149,18 @@ function res_load_pack_block_sheet(type, suffix)
 		ds_list_destroy(fileslist)
 	}
 	
-	if (blocksize = null)
-		blocksize = block_size
+	// Limit sheets to the maximum surface size
+	for (var size = 0; size < e_block_sheet.amount; size++)
+	{
+		if (texlist[size] = null)
+			continue
+		
+		var sheetscale, sheetsize;
+		sheetscale = (size = e_block_sheet.ANIMATED ? 1 : block_size_list[size] / block_size)
+		sheetsize = max(minecraft_block_sheet_size[size][X], minecraft_block_sheet_size[size][Y]) * sheetscale
+		blocksize = min(blocksize, floor(surface_get_max_size() / sheetsize))
+	}
+	
 	blockscale = blocksize / block_size
 	
 	log("Block textures, blocksize, blockscale", type, blocksize, blockscale)
