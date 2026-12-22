@@ -4,7 +4,24 @@ function tab_show(tab, raise = false)
 	
 	if (!tab.show)
 	{
-		panel_tab_list_add(panel, 0, tab)
+		var pos = 0;
+		var restore = false;
+
+		for (var i = 0; i < array_length(panel.tab_order); i++)
+		{
+			var entry = panel.tab_order[i];
+			
+			if (entry = tab)
+			{
+				restore = true
+				break
+			}
+			
+			if (pos < panel.tab_list_amount && panel.tab_list[pos] = entry)
+				pos++
+		}
+
+		panel_tab_list_add(panel, restore ? pos : 0, tab, restore)
 		tab.show = true
 	}
 	
