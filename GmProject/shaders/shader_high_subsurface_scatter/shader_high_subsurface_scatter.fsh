@@ -4,7 +4,6 @@ uniform sampler2D uSSSBuffer;
 uniform sampler2D uSSSRangeBuffer;
 uniform sampler2D uDepthBuffer;
 uniform sampler2D uDirect;
-uniform sampler2D uNoiseBuffer;
 
 // Camera data
 uniform mat4 uProjMatrix;
@@ -13,12 +12,12 @@ uniform float uFar;
 uniform vec2 uScreenSize;
 
 uniform int uSamples;
-uniform float uNoiseSize;
 uniform vec3 uKernel[MAX_SAMPLES]; // xy = disk offset, z = weight
 
 varying vec2 vTexCoord;
 
 #pragma shady: inline(common_util.DEPTH_BUFFER_LIB)
+#pragma shady: inline(common_util.BLUE_NOISE_SAMPLING_LIB)
 #pragma shady: inline(common_constants.MATH)
 
 float getDepth(vec2 coord)
@@ -53,7 +52,7 @@ void main()
 		}
 
 		// Rotate and offset the progressive disk for each pixel
-		vec2 noise = texture2D(uNoiseBuffer, vTexCoord * (uScreenSize / uNoiseSize)).rg;
+		vec2 noise = sampleBlueNoise(vTexCoord * uScreenSize).rg;
 		float angle = noise.r * TWO_PI;
 		vec2 rotation = vec2(cos(angle), sin(angle));
 		vec3 lightNew = lightOrigin * uKernel[0].z;

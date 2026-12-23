@@ -212,7 +212,7 @@ function render_startup()
 	render_alpha_hash_shadows = false
 	
 	// Noise sampling
-	globalvar render_sample_noise_texture, render_sample_noise_size, render_sample_noise_texture_array,
+	globalvar render_sample_noise_texture, render_sample_noise_size, render_sample_noise_sprite, render_sample_noise_phase,
 			  render_pcss_kernel, render_pcss_kernel_rotated, render_pcss_quality_prev;
 	
 	project_render_dof_quality = 16
@@ -221,7 +221,8 @@ function render_startup()
 	
 	render_sample_noise_texture = null
 	render_sample_noise_size = 128
-	render_sample_noise_texture_array = []
+	render_sample_noise_sprite = null
+	render_sample_noise_phase = vec3(0)
 	
 	render_pcss_kernel = render_generate_progressive_disk_samples(4, 0)
 	render_pcss_kernel_rotated = render_pcss_kernel

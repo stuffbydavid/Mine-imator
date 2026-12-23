@@ -2678,6 +2678,7 @@
     {"id":{"name":"settings_save","path":"scripts/settings_save/settings_save.yy",},},
     {"id":{"name":"settings_startup","path":"scripts/settings_startup/settings_startup.yy",},},
     {"id":{"name":"shader_add_set","path":"scripts/shader_add_set/shader_add_set.yy",},},
+    {"id":{"name":"shader_bind_sample_noise","path":"scripts/shader_bind_sample_noise/shader_bind_sample_noise.yy",},},
     {"id":{"name":"shader_blur_set","path":"scripts/shader_blur_set/shader_blur_set.yy",},},
     {"id":{"name":"shader_ca_set","path":"scripts/shader_ca_set/shader_ca_set.yy",},},
     {"id":{"name":"shader_clear","path":"scripts/shader_clear/shader_clear.yy",},},

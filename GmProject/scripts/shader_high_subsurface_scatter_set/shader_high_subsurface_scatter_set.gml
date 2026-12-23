@@ -15,10 +15,8 @@ function shader_high_subsurface_scatter_set(ssssurf, rangesurf)
 	texture_set_stage(sampler_handle[e_sampler.DIRECT], surface_get_texture(render_surface_shadows))
 	gpu_set_texfilter_ext(sampler_handle[e_sampler.DIRECT], false)
 	
-	texture_set_stage(sampler_handle[e_sampler.NOISE_BUFFER], surface_get_texture(render_sample_noise_texture))
-	gpu_set_texfilter_ext(sampler_handle[e_sampler.NOISE_BUFFER], false)
+	shader_bind_sample_noise()
 	
-	render_set_uniform(e_uniform.NOISE_SIZE, render_sample_noise_size)
 	render_set_uniform(e_uniform.PROJ_MATRIX, proj_matrix)
 	render_set_uniform_vec2(e_uniform.SCREEN_SIZE, render_width, render_height)
 	render_set_uniform(e_uniform.NEAR, depth_near)

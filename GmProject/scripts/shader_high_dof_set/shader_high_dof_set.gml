@@ -4,11 +4,7 @@ function shader_high_dof_set(blurbuffer)
 	
 	var pixelvariation = (renderer_current = e_renderer.REALISTIC || app.project_render_dof_realistic_blur);
 	if (pixelvariation)
-	{
-		texture_set_stage(sampler_handle[e_sampler.NOISE_BUFFER], surface_get_texture(render_sample_noise_texture))
-		gpu_set_texrepeat_ext(sampler_handle[e_sampler.NOISE_BUFFER], true)
-		gpu_set_texfilter_ext(sampler_handle[e_sampler.NOISE_BUFFER], false)
-	}
+		shader_bind_sample_noise()
 	
 	render_set_uniform_vec2(e_uniform.SCREEN_SIZE, render_width, render_height)
 	
@@ -46,7 +42,6 @@ function shader_high_dof_set(blurbuffer)
 	render_set_uniform(e_uniform.BLADE_ROUNDING, render_dof_blade_rounding)
 	render_set_uniform(e_uniform.BLADE_STRETCH, aperture[e_value.CAM_FX_BLADE_STRETCH])
 	render_set_uniform_int(e_uniform.PIXEL_ROTATION, bool_to_float(pixelvariation))
-	render_set_uniform(e_uniform.NOISE_SIZE, render_sample_noise_size)
 	render_set_uniform_int(e_uniform.SAMPLE_AMOUNT, render_dof_sample_amount)
 	render_set_uniform(e_uniform.SAMPLES, render_dof_samples)
 	render_set_uniform(e_uniform.WEIGHT_SAMPLES, render_dof_weight_samples)
