@@ -78,6 +78,18 @@ from [revision 0480cb05](https://code.videolan.org/videolan/x264/-/commit/0480cb
 The source is licensed under [GPLv2](LICENSES/GPL-2.0.txt) or later.
 Mine-imator uses [GPLv3](LICENSES/GPL-3.0-only.txt) for the combined work.
 
+### Assimp 6.0.6
+
+Copyright (c) 2006-2026, assimp team. Mine-imator statically links the
+[Open Asset Import Library](https://github.com/assimp/assimp/tree/v6.0.6)
+under the [BSD 3-Clause License](LICENSES/Assimp/LICENSE.txt). The build
+enables glTF (including GLB), FBX and OBJ import and uses Qt's zlib.
+See the [Assimp component notices](LICENSES/Assimp/ThirdParty.txt) for
+the bundled dependencies.
+
+The source archive in `CppProject/External/Sources/assimp-6.0.6-src.tar.gz`
+omits the upstream `test/models` and `test/models-nonbsd` directories.
+
 ### Zstandard 1.5.7
 
 Copyright Meta Platforms, Inc. and affiliates.

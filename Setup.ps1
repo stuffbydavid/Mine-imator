@@ -1,7 +1,7 @@
-# Usage: .\Setup.ps1 [Qt|External|OpenSSL|FFmpeg|Libzip|OpenAL|Zstd|VisualStudio|CppGen|Release] [x64|x86]
+# Usage: .\Setup.ps1 [Qt|External|OpenSSL|FFmpeg|Libzip|OpenAL|Zstd|Assimp|VisualStudio|CppGen|Release] [x64|x86]
 #   External:
 #       Builds all libraries except Qt
-#   Qt|OpenSSL|FFmpeg|Libzip|OpenAL|Zstd:
+#   Qt|OpenSSL|FFmpeg|Libzip|OpenAL|Zstd|Assimp:
 #       Unzips or downloads external libraries into DEV_DIR, then builds them
 #   VisualStudio:
 #       Generates and opens a Visual Studio 2022/2026 solution
@@ -31,10 +31,10 @@ if (-not $env:DEV_DIR) {
 }
 
 $actionKey = $Action.ToLowerInvariant()
-$externalLibraries = @("openssl", "ffmpeg", "libzip", "openal", "zstd")
+$externalLibraries = @("openssl", "ffmpeg", "libzip", "openal", "zstd", "assimp")
 $validActions = @("qt", "external", "visualstudio", "cppgen", "release") + $externalLibraries
 if ($actionKey -notin $validActions) {
-    throw "Unknown action '$Action'. Use Qt, External, OpenSSL, FFmpeg, Libzip, OpenAL, Zstd, VisualStudio, CppGen or Release."
+    throw "Unknown action '$Action'. Use Qt, External, OpenSSL, FFmpeg, Libzip, OpenAL, Zstd, Assimp, VisualStudio, CppGen or Release."
 }
 
 $architectureKey = $Architecture.ToLowerInvariant()
@@ -73,6 +73,7 @@ $x264Revision = "0480cb05"
 $libzipVersion = "1.11.4"
 $openAlVersion = "1.24.3"
 $zstdVersion = "1.5.7"
+$assimpVersion = "6.0.6"
 
 $devDirectory = [System.IO.Path]::GetFullPath($env:DEV_DIR)
 if (-not (Test-Path -LiteralPath $devDirectory -PathType Container)) {
@@ -100,7 +101,8 @@ function Get-SafeSourceTarget {
         "Libzip\libzip-$libzipVersion",
         "OpenAL\openal-soft-$openAlVersion",
         "OpenSSL\openssl-$openSslVersion",
-        "Zstd\zstd-$zstdVersion"
+        "Zstd\zstd-$zstdVersion",
+        "Assimp\assimp-$assimpVersion"
     )
     if ($allowedRelativePaths -notcontains $RelativePath) {
         throw "Unexpected source directory request: $RelativePath"
@@ -173,6 +175,14 @@ function Ensure-SourceArchive {
                     Marker = "build\cmake\CMakeLists.txt"
                 }
             }
+            "assimp" {
+                @{
+                    Archive = "assimp-$assimpVersion-src.tar.gz"
+                    Destination = Join-Path $devDirectory "Assimp"
+                    RelativePath = "Assimp\assimp-$assimpVersion"
+                    Marker = "CMakeLists.txt"
+                }
+            }
             default { throw "Unknown source library: $library" }
         }
 
@@ -236,6 +246,7 @@ function Remove-BuildDirectory {
         Join-Path $devDirectory "OpenAL\openal-soft-$openAlVersion\build$architectureSuffix"
         Join-Path $devDirectory "Zstd\zstd-$zstdVersion\build-msvc$architectureSuffix"
         Join-Path $devDirectory "Zstd\zstd-$zstdVersion\install$architectureSuffix"
+        Join-Path $devDirectory "Assimp\assimp-$assimpVersion\build$architectureSuffix"
     )
     if ($allowedPaths -notcontains $resolvedPath) {
         throw "Refusing to remove unexpected build directory: $resolvedPath"
@@ -536,6 +547,44 @@ function Build-Zstd {
     Copy-BuiltFile -Source (Join-Path $installDirectory "lib\zstd_static.lib")
 }
 
+function Build-Assimp {
+    $qtCoreLibrary = Join-Path $qtInstallDirectory "lib\Qt5Core.lib"
+    Require-File -Path $qtCoreLibrary -Description "Qt Core static library"
+
+    $assimpDirectory = Get-SafeSourceTarget -RelativePath "Assimp\assimp-$assimpVersion"
+    $buildDirectory = Join-Path $assimpDirectory "build${architectureSuffix}"
+
+    Remove-BuildDirectory -Path $buildDirectory
+
+    Import-VisualStudioEnvironment -TargetArchitecture $architectureKey
+
+    # Include Qt before MiniZip pulls in Qt's zlib inside extern "C"
+    & $cmake `
+        -S $assimpDirectory -B $buildDirectory `
+        -G $cmakeGenerator -A $cmakeArchitecture `
+        -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DASSIMP_INSTALL_PDB=OFF "-DLIBRARY_SUFFIX:STRING=" `
+        "-DCMAKE_CXX_FLAGS_RELEASE=/O2 /Ob2 /DNDEBUG /D_USE_STD_VECTOR_ALGORITHMS=0 /FIqglobal.h" `
+        "-DZLIB_INCLUDE_DIR=$qtInstallDirectory\include\QtZlib" `
+        "-DCMAKE_C_STANDARD_INCLUDE_DIRECTORIES=$qtInstallDirectory\include;$qtInstallDirectory\include\QtCore" `
+        "-DCMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES=$qtInstallDirectory\include;$qtInstallDirectory\include\QtCore" `
+        "-DZLIB_LIBRARY=$qtCoreLibrary" `
+        -DASSIMP_BUILD_ZLIB=OFF -DASSIMP_BUILD_MINIZIP=ON -DBUILD_SHARED_LIBS=OFF `
+        -DASSIMP_NO_EXPORT=ON -DASSIMP_BUILD_ALL_IMPORTERS_BY_DEFAULT=OFF `
+        -DASSIMP_BUILD_GLTF_IMPORTER=ON -DASSIMP_BUILD_FBX_IMPORTER=ON -DASSIMP_BUILD_OBJ_IMPORTER=ON `
+        -DASSIMP_BUILD_TESTS=OFF -DASSIMP_INSTALL=OFF -DASSIMP_WARNINGS_AS_ERRORS=OFF
+    
+    if ($LASTEXITCODE -ne 0) {
+        throw "Assimp configuration failed for $($cmakeArchitecture)."
+    }
+
+    & $cmake --build $buildDirectory --target assimp --parallel $jobs --config Release
+    if ($LASTEXITCODE -ne 0) {
+        throw "Assimp build failed for $($cmakeArchitecture)."
+    }
+
+    Copy-BuiltFile -Source (Join-Path $buildDirectory "lib\Release\assimp.lib")
+}
+
 function Invoke-OpenSSLTarget {
     param(
         [Parameter(Mandatory = $true)][string] $BuildTarget
@@ -746,6 +795,10 @@ switch ($actionKey) {
     "zstd" {
         Ensure-SourceArchive "Zstd"
         Build-Zstd
+    }
+    "assimp" {
+        Ensure-SourceArchive "Assimp"
+        Build-Assimp
     }
     "visualstudio" {
         Ensure-GeneratedSources

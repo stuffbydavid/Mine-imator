@@ -1,8 +1,8 @@
 #!/usr/bin/env sh
-# Usage: ./Setup.sh [Qt|External|OpenSSL|FFmpeg|Libzip|OpenAL|Zstd|Xcode|CppGen|Release] [x86_64|arm64]
+# Usage: ./Setup.sh [Qt|External|OpenSSL|FFmpeg|Libzip|OpenAL|Zstd|Assimp|Xcode|CppGen|Release] [x86_64|arm64]
 #   External:
 #       Builds all libraries except Qt (OpenSSL on Linux only)
-#   Qt|OpenSSL|FFmpeg|Libzip|OpenAL|Zstd:
+#   Qt|OpenSSL|FFmpeg|Libzip|OpenAL|Zstd|Assimp:
 #       Unzips or downloads external libraries into DEV_DIR, then builds them
 #   Xcode:
 #       For Mac OS, generates and opens an Xcode project file
@@ -23,16 +23,16 @@ if [ -z "${DEV_DIR:-}" ]; then
 fi
 
 if [ "$#" -gt 2 ]; then
-    echo "Usage: $0 [Qt|External|OpenSSL|FFmpeg|Libzip|OpenAL|Zstd|Xcode|CppGen|Release] [x86_64|arm64]" >&2
+    echo "Usage: $0 [Qt|External|OpenSSL|FFmpeg|Libzip|OpenAL|Zstd|Assimp|Xcode|CppGen|Release] [x86_64|arm64]" >&2
     exit 1
 fi
 
 action="${1:-Qt}" # Qt is the default action
 action_key=$(printf '%s' "$action" | tr '[:upper:]' '[:lower:]')
 case "$action_key" in
-    qt|external|openssl|ffmpeg|libzip|openal|zstd|xcode|cppgen|release) ;;
+    qt|external|openssl|ffmpeg|libzip|openal|zstd|assimp|xcode|cppgen|release) ;;
     *)
-        echo "Unknown action '$action'. Use Qt, External, OpenSSL, FFmpeg, Libzip, OpenAL, Zstd, Xcode, CppGen or Release." >&2
+        echo "Unknown action '$action'. Use Qt, External, OpenSSL, FFmpeg, Libzip, OpenAL, Zstd, Assimp, Xcode, CppGen or Release." >&2
         exit 1
         ;;
 esac
@@ -86,6 +86,7 @@ x264_revision="0480cb05"
 libzip_version="1.11.4"
 openal_version="1.24.3"
 zstd_version="1.5.7"
+assimp_version="6.0.6"
 
 mkdir -p "$DEV_DIR"
 dev_directory=$(cd "$DEV_DIR" && pwd -P)
@@ -99,6 +100,7 @@ x264_directory="$dev_directory/x264/x264-master"
 libzip_directory="$dev_directory/Libzip/libzip-$libzip_version"
 openal_directory="$dev_directory/OpenAL/openal-soft-$openal_version"
 zstd_directory="$dev_directory/Zstd/zstd-$zstd_version"
+assimp_directory="$dev_directory/Assimp/assimp-$assimp_version"
 
 require_command() {
     if ! command -v "$1" >/dev/null 2>&1; then
@@ -154,7 +156,7 @@ ensure_source_archive() {
         source_library_key=$(printf '%s' "$source_library" | tr '[:upper:]' '[:lower:]')
         case "$source_library_key" in
             ffmpeg) source_names="ffmpeg x264" ;;
-            libzip|openal|zstd|openssl) source_names=$source_library_key ;;
+            libzip|openal|zstd|openssl|assimp) source_names=$source_library_key ;;
             *)
                 echo "Unknown source library: $source_library" >&2
                 exit 1
@@ -199,10 +201,16 @@ ensure_source_archive() {
                     target_directory=$zstd_directory
                     source_marker=build/cmake/CMakeLists.txt
                     ;;
+                assimp)
+                    archive_name="assimp-$assimp_version-src.tar.gz"
+                    destination_parent="$dev_directory/Assimp"
+                    target_directory=$assimp_directory
+                    source_marker=CMakeLists.txt
+                    ;;
             esac
 
             case "$target_directory" in
-                "$ffmpeg_directory"|"$x264_directory"|"$libzip_directory"|"$openal_directory"|"$zstd_directory"|"$openssl_directory") ;;
+                "$ffmpeg_directory"|"$x264_directory"|"$libzip_directory"|"$openal_directory"|"$zstd_directory"|"$openssl_directory"|"$assimp_directory") ;;
                 *)
                     echo "Unexpected source directory request: $target_directory" >&2
                     exit 1
@@ -240,7 +248,8 @@ remove_build_directory() {
         "$ffmpeg_directory/build"|"$ffmpeg_directory/install"|\
         "$x264_directory/build"|"$x264_directory/install"|\
         "$libzip_directory/build"|"$openal_directory/build"|\
-        "$zstd_directory/build-cmake"|"$zstd_directory/install") ;;
+        "$zstd_directory/build-cmake"|"$zstd_directory/install"|\
+        "$assimp_directory/build") ;;
         *)
             echo "Refusing to remove unexpected build directory: $1" >&2
             exit 1
@@ -469,6 +478,39 @@ build_zstd() {
     copy_built_file "$install_directory/lib/libzstd.a" "$external_lib_directory"
 }
 
+build_assimp() {
+    require_command cmake
+    qt_core_library="$qt_install_directory/lib/libQt5Core.a"
+    require_file "$qt_core_library" "Qt Core static library"
+    build_directory="$assimp_directory/build"
+
+    remove_build_directory "$build_directory"
+
+    # Include Qt before MiniZip pulls in Qt's zlib inside extern "C"
+    set -- \
+        -S "$assimp_directory" -B "$build_directory" -G "Unix Makefiles" \
+        -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+        "-DCMAKE_CXX_FLAGS_RELEASE=-O3 -DNDEBUG -include qglobal.h" \
+        "-DZLIB_INCLUDE_DIR=$qt_install_directory/include/QtZlib" \
+        "-DCMAKE_C_STANDARD_INCLUDE_DIRECTORIES=$qt_install_directory/include;$qt_install_directory/include/QtCore" \
+        "-DCMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES=$qt_install_directory/include;$qt_install_directory/include/QtCore" \
+        "-DZLIB_LIBRARY=$qt_core_library" \
+        -DASSIMP_BUILD_ZLIB=OFF -DASSIMP_BUILD_MINIZIP=ON -DBUILD_SHARED_LIBS=OFF \
+        -DASSIMP_NO_EXPORT=ON -DASSIMP_BUILD_ALL_IMPORTERS_BY_DEFAULT=OFF \
+        -DASSIMP_BUILD_GLTF_IMPORTER=ON -DASSIMP_BUILD_FBX_IMPORTER=ON -DASSIMP_BUILD_OBJ_IMPORTER=ON \
+        -DASSIMP_BUILD_TESTS=OFF -DASSIMP_INSTALL=OFF -DASSIMP_WARNINGS_AS_ERRORS=OFF
+
+    if [ "$platform" = "macos" ]; then
+        set -- "$@" \
+            "-DCMAKE_OSX_DEPLOYMENT_TARGET=$macos_deployment_target" \
+            "-DCMAKE_OSX_ARCHITECTURES=$macos_arch"
+    fi
+
+    cmake "$@"
+    cmake --build "$build_directory" --target assimp --parallel "$jobs"
+    copy_built_file "$build_directory/lib/libassimp.a" "$external_lib_directory"
+}
+
 build_openssl() {
     for required_command in perl make clang; do
         require_command "$required_command"
@@ -567,7 +609,7 @@ build_qt() {
 case "$action_key" in
     qt)
         ensure_generated_sources
-        ensure_source_archive FFmpeg Libzip OpenAL Zstd
+        ensure_source_archive FFmpeg Libzip OpenAL Zstd Assimp
         if [ "$platform" = "linux" ]; then
             ensure_source_archive OpenSSL
         fi
@@ -575,7 +617,7 @@ case "$action_key" in
         build_qt
         ;;
     external)
-        ensure_source_archive FFmpeg Libzip OpenAL Zstd
+        ensure_source_archive FFmpeg Libzip OpenAL Zstd Assimp
         if [ "$platform" = "linux" ]; then
             ensure_source_archive OpenSSL
             build_openssl
@@ -585,6 +627,7 @@ case "$action_key" in
         build_libzip
         build_openal
         build_zstd
+        build_assimp
         ;;
     openssl)
         if [ "$platform" != "linux" ]; then
@@ -610,6 +653,10 @@ case "$action_key" in
     zstd)
         ensure_source_archive Zstd
         build_zstd
+        ;;
+    assimp)
+        ensure_source_archive Assimp
+        build_assimp
         ;;
     xcode)
         if [ "$platform" = "linux" ]; then

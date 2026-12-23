@@ -80,6 +80,10 @@ set(LIBZIP_SOURCE_DIR "${DEV_DIR}/Libzip/libzip-1.11.4")
 set(FFMPEG_SOURCE_DIR "${DEV_DIR}/FFmpeg/ffmpeg-5.1.10")
 set(OPENAL_SOURCE_DIR "${DEV_DIR}/OpenAL/openal-soft-1.24.3")
 set(ZSTD_SOURCE_DIR "${DEV_DIR}/Zstd/zstd-1.5.7")
+set(ASSIMP_SOURCE_DIR "${DEV_DIR}/Assimp/assimp-6.0.6")
+
+# Generate Assimp's default single-precision header when using prebuilt libraries
+configure_file("${ASSIMP_SOURCE_DIR}/include/assimp/config.h.in" "${CMAKE_BINARY_DIR}/include/assimp/config.h")
 
 set(ASSET_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Asset")
 set(GM_SHADERS_DIR "${REPO_DIR}/GmProject/shaders")
@@ -390,6 +394,8 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 	"${LIBZIP_SOURCE_DIR}/lib"
 	"${OPENAL_SOURCE_DIR}/include"
 	"${ZSTD_SOURCE_DIR}/lib"
+	"${ASSIMP_SOURCE_DIR}/include"
+	"${CMAKE_BINARY_DIR}/include"
 	"${QT_SOURCE_DIR}/qtbase/src/3rdparty/freetype/include"
 )
 
@@ -430,6 +436,7 @@ if(WIN32)
 		"${EXTERNAL_PLATFORM_DIR}/zip.lib"
 		"${EXTERNAL_PLATFORM_DIR}/OpenAL32.lib"
 		"${EXTERNAL_PLATFORM_DIR}/zstd_static.lib"
+		"${EXTERNAL_PLATFORM_DIR}/assimp.lib"
 		"${EXTERNAL_PLATFORM_DIR}/libavformat.a"
 		"${EXTERNAL_PLATFORM_DIR}/libavcodec.a"
 		"${EXTERNAL_PLATFORM_DIR}/libswresample.a"
@@ -482,6 +489,7 @@ else()
 		"${EXTERNAL_PLATFORM_DIR}/libzip.a"
 		"${EXTERNAL_PLATFORM_DIR}/libopenal.a"
 		"${EXTERNAL_PLATFORM_DIR}/libzstd.a"
+		"${EXTERNAL_PLATFORM_DIR}/libassimp.a"
 		"${EXTERNAL_PLATFORM_DIR}/libavformat.a"
 		"${EXTERNAL_PLATFORM_DIR}/libavcodec.a"
 		"${EXTERNAL_PLATFORM_DIR}/libswresample.a"

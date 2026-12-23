@@ -17,7 +17,7 @@ You will see "Project Directory Modified" warnings when running due to the "Shad
 
 To support all features you must prepare and compile the C++ project:
 
-## C++ project guide
+## C++ project
 This guide uses the following folders on Windows:
 * Mine-imator repo: `C:\Dev\Mine-imator`
 * Third-party libraries: `C:\Dev\...`
@@ -142,7 +142,7 @@ To change the third-party source code location, set the `DEV_DIR` environment va
     * Run `.\Setup.ps1 External` for 64-bit or `.\Setup.ps1 External x86` for 32-bit
     * Libraries are copied into `CppProject\External\Win64` or `CppProject\External\Win32`
 
-To build a specific library, use `.\Setup.ps1 <LibraryName>` with `Qt`, `OpenSSL`, `FFmpeg`, `Libzip`, `OpenAL` or `Zstd`. Append `x86` for 32-bit builds, for example `.\Setup.ps1 Qt x86`.
+To build a specific library, use `.\Setup.ps1 <LibraryName>` with `Qt`, `OpenSSL`, `FFmpeg`, `Libzip`, `OpenAL`, `Zstd` or `Assimp`. Append `x86` for 32-bit builds, for example `.\Setup.ps1 Qt x86`.
 
 ## Building libraries (Mac OS Intel/ARM) (optional)
 1. Open terminal
@@ -151,7 +151,7 @@ To build a specific library, use `.\Setup.ps1 <LibraryName>` with `Qt`, `OpenSSL
 4. With Qt installed for the target architecture, run `./Setup.sh External` to build all non-Qt libraries
 5. Libraries are copied into `CppProject/External/Mac`
 
-To build a specific library, use `./Setup.sh <LibraryName>` with `Qt`, `FFmpeg`, `Libzip`, `OpenAL` or `Zstd`. Append `x86_64` or `arm64` to select an architecture.
+To build a specific library, use `./Setup.sh <LibraryName>` with `Qt`, `FFmpeg`, `Libzip`, `OpenAL`, `Zstd` or `Assimp`. Append `x86_64` or `arm64` to select an architecture.
 
 ## Building libraries (Linux) (optional)
 1. Open terminal
@@ -163,7 +163,7 @@ To build a specific library, use `./Setup.sh <LibraryName>` with `Qt`, `FFmpeg`,
 4. With Qt installed, run `./Setup.sh External` to build all non-Qt libraries
 5. Libraries are copied into `CppProject/External/Linux`
 
-To build a specific library, use `./Setup.sh <LibraryName>` with `Qt`, `OpenSSL`, `FFmpeg`, `Libzip`, `OpenAL` or `Zstd`.
+To build a specific library, use `./Setup.sh <LibraryName>` with `Qt`, `OpenSSL`, `FFmpeg`, `Libzip`, `OpenAL`, `Zstd` or `Assimp`.
 
 ## Building Mine-imator (on Windows 64-bit for 32-bit)
 1. Follow steps 1-5 for Windows 64-bit setup
