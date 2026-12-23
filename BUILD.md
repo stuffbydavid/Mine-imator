@@ -1,4 +1,23 @@
 # Mine-imator build guide
+The software is written using GameMaker Language and converted to a separate C++ environment using a custom built GML parser (CppGen). The final executable is built for Windows, Mac OS and Linux using the Qt framework, DirectX/OpenGL rendering and various other libraries.
+
+## GameMaker project
+You can open `GmProject/Mine-imator.yyp` directly in GameMaker-LTS2026 for development and debugging, but with the following restrictions:
+* Windows-only due to `.dll` dependencies for file operations, window handling, audio importing and movie exporting
+* Limitations with `sprite_add` and transparent PNGs, affecting certain blocks, item and cloud textures found in Minecraft resource packs and causes crashes (run `ConvertPng.ps1` to patch extracted files in AppData)
+* Slower overall performance
+* Invalid workbench thumbnails for assets
+* No Minecraft world importer
+* No build/placement mode
+* No drag-n-drop support for files into Mine-imator
+* No multi-window support for secondary views
+* No "Cancel" option when closing Mine-imator
+
+You will see "Project Directory Modified" warnings when running due to the "Shady.gml" shader plugin, disable this via File > Preferences > General Settings > Turn on "Automatically reload changed files"
+
+To support all features you must prepare and compile the C++ project:
+
+## C++ project guide
 This guide uses the following folders on Windows:
 * Mine-imator repo: `C:\Dev\Mine-imator`
 * Third-party libraries: `C:\Dev\...`
@@ -78,10 +97,7 @@ To change the third-party source code location, set the `DEV_DIR` environment va
 1. Follow steps 1-4 for Mac OS Intel setup
 2. Run `brew install nasm yasm pkg-config`
 3. Build libraries for Mac OS ARM
-    1. Run `./Setup.sh FFmpeg`
-    2. Run `./Setup.sh Libzip`
-    3. Run `./Setup.sh OpenAL`
-    4. Run `./Setup.sh Zstd`
+    * Run `./Setup.sh External`
 4. Follow steps 5-7 for Mac OS Intel setup
 
 ## Building Mine-imator (Linux)
@@ -122,30 +138,20 @@ To change the third-party source code location, set the `DEV_DIR` environment va
     3. Run `pacman -S --noconfirm make nasm pkgconf`
 2. Open Windows PowerShell
 3. Run `cd $env:DEV_DIR\Mine-imator`
-4. Build libraries for Windows 64-bit
-    1. Run `.\Setup.ps1 OpenSSL`
-    2. Run `.\Setup.ps1 FFmpeg`
-    3. Run `.\Setup.ps1 Libzip` (requires Qt)
-    4. Run `.\Setup.ps1 OpenAL`
-    5. Run `.\Setup.ps1 Zstd`
-5. Build libraries for Windows 32-bit
-    1. Run `.\Setup.ps1 Qt x86`
-    2. Run `.\Setup.ps1 OpenSSL x86`
-    3. Run `.\Setup.ps1 FFmpeg x86`
-    4. Run `.\Setup.ps1 Libzip x86`
-    5. Run `.\Setup.ps1 OpenAL x86`
-    6. Run `.\Setup.ps1 Zstd x86`
-6. Libraries are copied into `CppProject\External\Win32` and `CppProject\External\Win64`
+4. With Qt installed for the target architecture, build all non-Qt libraries
+    * Run `.\Setup.ps1 External` for 64-bit or `.\Setup.ps1 External x86` for 32-bit
+    * Libraries are copied into `CppProject\External\Win64` or `CppProject\External\Win32`
+
+To build a specific library, use `.\Setup.ps1 <LibraryName>` with `Qt`, `OpenSSL`, `FFmpeg`, `Libzip`, `OpenAL` or `Zstd`. Append `x86` for 32-bit builds, for example `.\Setup.ps1 Qt x86`.
 
 ## Building libraries (Mac OS Intel/ARM) (optional)
 1. Open terminal
 2. Run `brew install nasm yasm pkg-config`
 3. Run `cd $DEV_DIR/Mine-imator`
-4. Run `./Setup.sh FFmpeg`
-5. Run `./Setup.sh Libzip` (requires Qt)
-6. Run `./Setup.sh OpenAL`
-7. Run `./Setup.sh Zstd`
-8. Libraries are copied into `CppProject/External/Mac`
+4. With Qt installed for the target architecture, run `./Setup.sh External` to build all non-Qt libraries
+5. Libraries are copied into `CppProject/External/Mac`
+
+To build a specific library, use `./Setup.sh <LibraryName>` with `Qt`, `FFmpeg`, `Libzip`, `OpenAL` or `Zstd`. Append `x86_64` or `arm64` to select an architecture.
 
 ## Building libraries (Linux) (optional)
 1. Open terminal
@@ -154,11 +160,10 @@ To change the third-party source code location, set the `DEV_DIR` environment va
     * **Fedora**: Run `sudo dnf install -y nasm yasm pkgconf-pkg-config`
     * **Arch Linux/CachyOS**: Run `sudo pacman -S --needed --noconfirm nasm yasm pkgconf`
 3. Run `cd $DEV_DIR/Mine-imator`
-4. Run `./Setup.sh FFmpeg`
-5. Run `./Setup.sh Libzip` (requires Qt)
-6. Run `./Setup.sh OpenAL`
-7. Run `./Setup.sh Zstd`
-8. Libraries are copied into `CppProject/External/Linux`
+4. With Qt installed, run `./Setup.sh External` to build all non-Qt libraries
+5. Libraries are copied into `CppProject/External/Linux`
+
+To build a specific library, use `./Setup.sh <LibraryName>` with `Qt`, `OpenSSL`, `FFmpeg`, `Libzip`, `OpenAL` or `Zstd`.
 
 ## Building Mine-imator (on Windows 64-bit for 32-bit)
 1. Follow steps 1-5 for Windows 64-bit setup
@@ -174,10 +179,7 @@ To change the third-party source code location, set the `DEV_DIR` environment va
 3. Run `brew install nasm yasm pkg-config`
 4. Build libraries for Mac OS Intel
     1. Run `./Setup.sh Qt x86_64`
-    2. Run `./Setup.sh FFmpeg x86_64`
-    3. Run `./Setup.sh Libzip x86_64`
-    4. Run `./Setup.sh OpenAL x86_64`
-    5. Run `./Setup.sh Zstd x86_64`
+    2. Run `./Setup.sh External x86_64`
 5. Generate Release build in `install/`
     * Run `./Setup.sh Release x86_64`
 

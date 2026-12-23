@@ -11,20 +11,11 @@ Mine-imator is a 3D movie maker based on the sandbox game Minecraft, with over 1
 
 Website and download: https://www.mineimator.com
 
-The software is written using GameMaker Language and converted to a separate C++ environment using a custom built GML parser (CppGen). The final executable is built for Windows, Mac OS and Linux using the Qt framework, DirectX/OpenGL rendering and various other libraries.
+For build instructions, see [BUILD](BUILD.md).
 
-## GameMaker project
-You can open `GmProject/Mine-imator.yyp` directly in GameMaker-LTS2026 for development and debugging, but with the following restrictions:
-* Windows-only due to `.dll` dependencies for file operations, window handling, audio importing and movie exporting
-* Limitations with `sprite_add` and grayscale/tRNS chunks in transparent PNGs, affecting certain blocks, item and cloud textures found in Minecraft resource packs
-* Slower overall performance
-* No Minecraft world importer
-* No build/placement mode
-* No cached scenery loading
-* No drag-n-drop support for files into Mine-imator
-* No multi-window support for secondary views
-* No "Cancel" option when closing Mine-imator
+## Licensing
 
-You will see "Project Directory Modified" warnings when running due to the "Shady.gml" shader plugin, disable this via File > Preferences > General Settings > Turn on "Automatically reload changed files"
-
-To support all features you must prepare and compile the C++ project. For full build instructions, see `BUILD.md`.
+Mine-imator's original source code is available under the [MIT License](LICENSES/MIT.txt).
+The combined executable uses [GNU GPL version 3 only](LICENSES/GPL-3.0-only.txt).
+Minecraft assets belong to Mojang and Microsoft and are excluded from both grants.
+See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md) before redistributing.

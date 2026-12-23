@@ -1,6 +1,8 @@
 #!/usr/bin/env sh
-# Usage: ./Setup.sh [Qt|FFmpeg|Libzip|OpenAL|Zstd|Xcode|CppGen|Release] [x86_64|arm64]
-#   Qt|FFmpeg|Libzip|OpenAL|Zstd:
+# Usage: ./Setup.sh [Qt|External|OpenSSL|FFmpeg|Libzip|OpenAL|Zstd|Xcode|CppGen|Release] [x86_64|arm64]
+#   External:
+#       Builds all libraries except Qt (OpenSSL on Linux only)
+#   Qt|OpenSSL|FFmpeg|Libzip|OpenAL|Zstd:
 #       Unzips or downloads external libraries into DEV_DIR, then builds them
 #   Xcode:
 #       For Mac OS, generates and opens an Xcode project file
@@ -21,16 +23,16 @@ if [ -z "${DEV_DIR:-}" ]; then
 fi
 
 if [ "$#" -gt 2 ]; then
-    echo "Usage: $0 [Qt|FFmpeg|Libzip|OpenAL|Zstd|Xcode|CppGen|Release] [x86_64|arm64]" >&2
+    echo "Usage: $0 [Qt|External|OpenSSL|FFmpeg|Libzip|OpenAL|Zstd|Xcode|CppGen|Release] [x86_64|arm64]" >&2
     exit 1
 fi
 
 action="${1:-Qt}" # Qt is the default action
 action_key=$(printf '%s' "$action" | tr '[:upper:]' '[:lower:]')
 case "$action_key" in
-    qt|ffmpeg|libzip|openal|zstd|xcode|cppgen|release) ;;
+    qt|external|openssl|ffmpeg|libzip|openal|zstd|xcode|cppgen|release) ;;
     *)
-        echo "Unknown action '$action'. Use Qt, FFmpeg, Libzip, OpenAL, Zstd, Xcode, CppGen or Release." >&2
+        echo "Unknown action '$action'. Use Qt, External, OpenSSL, FFmpeg, Libzip, OpenAL, Zstd, Xcode, CppGen or Release." >&2
         exit 1
         ;;
 esac
@@ -78,6 +80,7 @@ case "$(uname -s)" in
 
 qt_version="5.15.19"
 qt_ref="${qt_ref:-v${qt_version}-lts-lgpl}"
+openssl_version="3.5.10"
 ffmpeg_version="5.1.10"
 x264_revision="0480cb05"
 libzip_version="1.11.4"
@@ -90,6 +93,7 @@ qt_directory="$dev_directory/Qt/$qt_version"
 qt_source_directory="$qt_directory/qt5"
 qt_build_directory="$qt_directory/build"
 qt_install_directory="$qt_directory/install"
+openssl_directory="$dev_directory/OpenSSL/openssl-$openssl_version"
 ffmpeg_directory="$dev_directory/FFmpeg/ffmpeg-$ffmpeg_version"
 x264_directory="$dev_directory/x264/x264-master"
 libzip_directory="$dev_directory/Libzip/libzip-$libzip_version"
@@ -150,7 +154,7 @@ ensure_source_archive() {
         source_library_key=$(printf '%s' "$source_library" | tr '[:upper:]' '[:lower:]')
         case "$source_library_key" in
             ffmpeg) source_names="ffmpeg x264" ;;
-            libzip|openal|zstd) source_names=$source_library_key ;;
+            libzip|openal|zstd|openssl) source_names=$source_library_key ;;
             *)
                 echo "Unknown source library: $source_library" >&2
                 exit 1
@@ -159,6 +163,12 @@ ensure_source_archive() {
 
         for source_name in $source_names; do
             case "$source_name" in
+                openssl)
+                    archive_name="openssl-$openssl_version.tar.gz"
+                    destination_parent="$dev_directory/OpenSSL"
+                    target_directory=$openssl_directory
+                    source_marker=Configure
+                    ;;
                 ffmpeg)
                     archive_name="ffmpeg-$ffmpeg_version.tar.xz"
                     destination_parent="$dev_directory/FFmpeg"
@@ -192,7 +202,7 @@ ensure_source_archive() {
             esac
 
             case "$target_directory" in
-                "$ffmpeg_directory"|"$x264_directory"|"$libzip_directory"|"$openal_directory"|"$zstd_directory") ;;
+                "$ffmpeg_directory"|"$x264_directory"|"$libzip_directory"|"$openal_directory"|"$zstd_directory"|"$openssl_directory") ;;
                 *)
                     echo "Unexpected source directory request: $target_directory" >&2
                     exit 1
@@ -224,21 +234,21 @@ ensure_source_archive() {
 }
 
 remove_build_directory() {
-    build_directory=$1
-    case "$build_directory" in
-        "$dev_directory/Qt/"*|\
-        "$dev_directory/FFmpeg/"*|\
-        "$dev_directory/x264/"*|\
-        "$dev_directory/Libzip/"*|\
-        "$dev_directory/OpenAL/"*) ;;
+    case "$1" in
+        "$qt_directory"|"$qt_build_directory"|"$qt_install_directory"|\
+        "$openssl_directory/build"|"$openssl_directory/install"|\
+        "$ffmpeg_directory/build"|"$ffmpeg_directory/install"|\
+        "$x264_directory/build"|"$x264_directory/install"|\
+        "$libzip_directory/build"|"$openal_directory/build"|\
+        "$zstd_directory/build-cmake"|"$zstd_directory/install") ;;
         *)
-            echo "Refusing to remove unexpected build directory: $build_directory" >&2
+            echo "Refusing to remove unexpected build directory: $1" >&2
             exit 1
             ;;
     esac
-    if [ -e "$build_directory" ]; then
-        echo "Removing build directory $build_directory"
-        rm -rf -- "$build_directory"
+    if [ -e "$1" ]; then
+        echo "Removing build directory $1"
+        rm -rf -- "$1"
     fi
 }
 
@@ -435,6 +445,9 @@ build_zstd() {
     build_directory="$zstd_directory/build-cmake"
     install_directory="$zstd_directory/install"
 
+    remove_build_directory "$build_directory"
+    remove_build_directory "$install_directory"
+
     set -- \
         -S "$zstd_directory/build/cmake" -B "$build_directory" -G "Unix Makefiles" \
         -DCMAKE_BUILD_TYPE=Release "-DCMAKE_INSTALL_PREFIX=$install_directory" \
@@ -454,6 +467,27 @@ build_zstd() {
     cmake --install "$build_directory"
     
     copy_built_file "$install_directory/lib/libzstd.a" "$external_lib_directory"
+}
+
+build_openssl() {
+    for required_command in perl make clang; do
+        require_command "$required_command"
+    done
+
+    remove_build_directory "$openssl_directory/build"
+    remove_build_directory "$openssl_directory/install"
+
+    # Build position-independent static libraries for Qt Network
+    mkdir -p "$openssl_directory/build"
+    (
+        cd "$openssl_directory/build"
+        perl ../Configure linux-x86_64-clang no-shared no-module no-tests -fPIC \
+            --prefix="$openssl_directory/install" --openssldir=/etc/ssl --libdir=lib
+        make -j"$jobs" install_dev
+    )
+
+    copy_built_file "$openssl_directory/install/lib/libssl.a" "$external_lib_directory"
+    copy_built_file "$openssl_directory/install/lib/libcrypto.a" "$external_lib_directory"
 }
 
 build_qt() {
@@ -508,7 +542,10 @@ build_qt() {
             "QMAKE_APPLE_DEVICE_ARCHS=$macos_arch" \
             "QMAKE_MACOSX_DEPLOYMENT_TARGET=$macos_deployment_target"
     else
+        build_openssl
+        export OPENSSL_LIBS="$external_lib_directory/libssl.a $external_lib_directory/libcrypto.a -ldl -lpthread"
         set -- "$@" \
+            -I "$openssl_directory/install/include" \
             -openssl-linked -xcb -xcb-xlib -bundled-xcb-xinput
     fi
 
@@ -518,14 +555,45 @@ build_qt() {
         make -j"$jobs"
         make install
     )
+
+    if [ "$platform" = "linux" ] && ! grep -Fq "$external_lib_directory/libssl.a" "$qt_install_directory/lib/libQt5Network.prl"; then
+        echo "Qt Network did not link the bundled static OpenSSL libraries." >&2
+        exit 1
+    fi
+
     echo "Qt $qt_ref for $platform was installed to $qt_install_directory"
 }
 
 case "$action_key" in
     qt)
         ensure_generated_sources
-        ensure_source_archive FFmpeg OpenAL Libzip Zstd
+        ensure_source_archive FFmpeg Libzip OpenAL Zstd
+        if [ "$platform" = "linux" ]; then
+            ensure_source_archive OpenSSL
+        fi
+
         build_qt
+        ;;
+    external)
+        ensure_source_archive FFmpeg Libzip OpenAL Zstd
+        if [ "$platform" = "linux" ]; then
+            ensure_source_archive OpenSSL
+            build_openssl
+        fi
+
+        build_ffmpeg
+        build_libzip
+        build_openal
+        build_zstd
+        ;;
+    openssl)
+        if [ "$platform" != "linux" ]; then
+            echo "The OpenSSL action is supported only on Linux." >&2
+            exit 1
+        fi
+
+        ensure_source_archive OpenSSL
+        build_openssl
         ;;
     ffmpeg)
         ensure_source_archive FFmpeg
