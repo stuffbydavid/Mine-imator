@@ -93,14 +93,14 @@ function view_control_move_axis(view, control, vid, color, start3d, end3d, fade 
 	else
 		draw_set_color(color)
 	
-	// Line
-	view_shape_line_draw(start2d, end2d)
-	
 	var rotation = point3D_angle(start3d, end3d);
 	
 	// Arrow
 	var size = (point3D_distance(cam_from, control = e_view_control.ROT_DISTANCE ? tl_edit.world_pos_rotate : center3d) * view_3d_control_size) * .05 * view_control_ratio;
-	view_shape_cone_draw(MAT_IDENTITY, end3d, rotation, size)
+	var hull = view_shape_cone_draw(MAT_IDENTITY, end3d, rotation, size);
+	
+	// Line
+	view_shape_line_hull_draw(start2d, end2d, hull)
 	
 	// Check mouse
 	if (place_tl = null && content_mouseon && point_line_distance(start2d[X], start2d[Y], end2d[X], end2d[Y], mouse_x - content_x, mouse_y - content_y) < view_3d_control_width / 2)

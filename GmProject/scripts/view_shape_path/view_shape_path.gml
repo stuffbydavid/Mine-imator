@@ -18,57 +18,26 @@ function view_shape_path(view, tl)
 		}
 	}
 	
-	var prevcoord, nextcoord, prevcoord2d, nextcoord2d, prevcoord2derror, nextcoord2derror, points;
+	var nextcoord, nextcoord2d, nextcoord2derror, points, linepoints;
 	
 	if (showpoints)
 	{
 		draw_set_color(c_controls)
 		
-		prevcoord = point3D_mul_matrix(tl.path_points_list[|0], tl.matrix)
-		prevcoord2d = view_shape_project(prevcoord)
-		prevcoord2derror = point3D_project_error
 		points = ds_list_size(tl.path_points_list)
-		
 		if (!tl.path_closed)
 			points--
 		
-		for (var i = 1; i <= points; i++)
-		{
-			nextcoord = point3D_mul_matrix(tl.path_points_list[|(i mod ds_list_size(tl.path_points_list))], tl.matrix)
-			nextcoord2d = view_shape_project(nextcoord)
-			nextcoord2derror = point3D_project_error
-			
-			if (!prevcoord2derror && !nextcoord2derror)
-				view_shape_line_draw(prevcoord2d, nextcoord2d)
-			
-			prevcoord = nextcoord
-			prevcoord2d = nextcoord2d
-			prevcoord2derror = nextcoord2derror
-		}
+		linepoints = []
+		for (var i = 0; i <= points; i++)
+			array_push(linepoints, point3D_mul_matrix(tl.path_points_list[|(i mod ds_list_size(tl.path_points_list))], tl.matrix))
 		
+		view_shape_polyline_3d(linepoints)
 		draw_set_color(c_white)
 	}
 	
-	prevcoord = tl.path_table_matrix[0]
-	prevcoord2d = view_shape_project(prevcoord)
-	prevcoord2derror = point3D_project_error
-	
 	if (showpoints || tl.path_shape = "none")
-	{
-		for (var i = 1; i < array_length(tl.path_table_matrix); i++)
-		{
-			nextcoord = tl.path_table_matrix[i]
-			nextcoord2d = view_shape_project(nextcoord)
-			nextcoord2derror = point3D_project_error
-		
-			if (!prevcoord2derror && !nextcoord2derror)
-				view_shape_line_draw(prevcoord2d, nextcoord2d)
-		
-			prevcoord = nextcoord
-			prevcoord2d = nextcoord2d
-			prevcoord2derror = nextcoord2derror
-		}
-	}
+		view_shape_polyline_3d(tl.path_table_matrix)
 	
 	if (showpoints)
 	{

@@ -1,10 +1,11 @@
 /// @arg position
 /// @arg radius
 /// @arg [matrix]
+/// @arg [width]
 
-function view_shape_circle(pos, rad, mat = null)
+function view_shape_circle(pos, rad, mat = null, w = 2)
 {
-	var pos2d, rad2d, detail;
+	var pos2d, rad2d, detail, points;
 	
 	if (mat != null)
 	{
@@ -32,18 +33,10 @@ function view_shape_circle(pos, rad, mat = null)
 	rad2d = ((rad / cdist) * render_height) / (cam_fov / 58.72) //point3D_distance(pos, cam_from)
 	
 	detail = 32
+	points = []
 	
-	for (var i = 0; i < 1; i += 1 / detail)
-	{
-		view_shape_line_draw(
-			point2D(
-				pos2d[X] + lengthdir_x(rad2d, (i - 1 / detail) * 360), 
-				pos2d[Y] + lengthdir_y(rad2d, (i - 1 / detail) * 360)
-			), 
-			point2D(
-				pos2d[X] + lengthdir_x(rad2d, i * 360), 
-				pos2d[Y] + lengthdir_y(rad2d, i * 360)
-			)
-		)
-	}
+	for (var i = 0; i <= detail; i++)
+		array_push(points, point2D(pos2d[X] + lengthdir_x(rad2d, i / detail * 360), pos2d[Y] + lengthdir_y(rad2d, i / detail * 360)))
+	
+	view_shape_polyline(points, w)
 }

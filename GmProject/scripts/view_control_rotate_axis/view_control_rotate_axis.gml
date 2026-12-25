@@ -112,66 +112,39 @@ function view_control_rotate_axis(view, control, vid, color, mat, len)
 	else
 		draw_set_color(color)
 	
-	var start3d, start2d, end3d, end2d, v, vdot;
-	v = point3D_sub(pos3d, cam_from)
-	vdot = vec3_dot(v, v)
-	
-	// Convert start position to screen
-	start3d = point3D_mul_matrix(point3D(cos(0) * len, sin(0) * len, 0), mat)
-	start2d = view_shape_project(start3d)
-	if (point3D_project_error)
+	// Hide the half behind the center, opening up to a full circle when viewed from the front
+	var hidden, start, points;
+	hidden = 0
+	if (view_control_edit != control)
 	{
-		draw_set_color(c_white)
-		draw_set_alpha(1)
+		hidden = pi / 2 * percent(radtodeg(arccos(min(1, anglevis))), 10, 40)
 		
-		return 0
+		// Hide slightly more from the side, where the ends would curl over themselves
+		hidden += degtorad(10) * percent(anglevis, .3, .1)
 	}
 	
-	// Draw circle
-	var j = 0;
-	for (var i = 0; i <= 1; i += 1/detail)
+	// Start where the hidden part ends, with its middle at the point furthest away
+	start = arctan2(-vec3_dot(vec3_mul_matrix(vec3(0, 1, 0), mat), camvec), -vec3_dot(vec3_mul_matrix(vec3(1, 0, 0), mat), camvec)) + hidden
+	points = []
+	
+	for (var i = 0; i <= detail; i++)
 	{
-		j++
+		var angle, point2d;
+		angle = start + (pi - hidden) * 2 * i / detail
 		
-		// Convert end position to screen
-		end3d = point3D_mul_matrix(point3D(cos(pi * 2 * i) * len, sin(pi * 2 * i) * len, 0), mat)
-		end2d = view_shape_project(end3d)
+		// Convert position to screen
+		point2d = view_shape_project(point3D_mul_matrix(point3D(cos(angle) * len, sin(angle) * len, 0), mat))
 		if (point3D_project_error)
-		{
-			start3d = end3d
-			start2d = end2d
-			
-			draw_set_color(c_white)
-			draw_set_alpha(1)
-			return 0
-		}
-		
-		// Hide line in circle if behind world position
-		if (view_control_edit != control)
-		{	
-			// Adjust full-wheel bias depending on distance
-			var dis = lerp(0.001, .75, percent(point3D_distance(pos3d, cam_from), 0, 100));
-			
-			if (control_test_point(start3d, (vid - e_value.BEND_ANGLE_X) > Z ? tl_edit.world_pos_rotate : tl_edit.world_pos, dis * anglevis))
-			{
-				start3d = end3d
-				start2d = end2d
-				continue
-			}
-		}
-		
-		// Using 0 to set up start positions
-		if (i > 0)
-			view_shape_line_draw(start2d, end2d)
+			break
 		
 		// Check mouse
-		if (place_tl = null && content_mouseon && point_line_distance(start2d[X], start2d[Y], end2d[X], end2d[Y], mouse_x - content_x, mouse_y - content_y) < view_3d_control_width / 2)
+		if (i > 0 && place_tl = null && content_mouseon && point_line_distance(points[i - 1][X], points[i - 1][Y], point2d[X], point2d[Y], mouse_x - content_x, mouse_y - content_y) < view_3d_control_width / 2)
 			view.control_mouseon = control
 		
-		// Set next start position as current end position
-		start3d = end3d
-		start2d = end2d
+		array_push(points, point2d)
 	}
+	
+	view_shape_polyline(points, view_3d_control_line_width, true)
 	
 	draw_set_color(c_white)
 	draw_set_alpha(1)

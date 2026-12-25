@@ -99,9 +99,15 @@ function view_navgizmo_draw(view)
 		
 		if (buttons[i][type] = e_button.FILLED)
 		{
-			draw_set_color(buttons[i][color])
-			draw_line_width(center[X], center[Y], pos2d[X], pos2d[Y], 2)
-			draw_set_color(c_white)
+			// End at the edge of the button, which may be transparent
+			var offset, len, end2d;
+			offset = [ -((dw / 2) - 8) * bdir[X], -((dw / 2) - 8) * bdir[Y] ]
+			len = point_distance(0, 0, offset[X], offset[Y])
+			if (len > buttons[i][rad])
+			{
+				end2d = [ center[X] + offset[X] * (1 - buttons[i][rad] / len), center[Y] + offset[Y] * (1 - buttons[i][rad] / len) ]
+				draw_line_smooth([ center, end2d ], 2, buttons[i][color], 1)
+			}
 		}
 		
 		tip = ""

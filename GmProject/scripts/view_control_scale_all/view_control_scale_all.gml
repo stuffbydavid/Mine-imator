@@ -1,18 +1,18 @@
 /// @arg view
 /// @arg matrix
-/// @arg radius
+/// @arg length
 
-function view_control_scale_all(view, mat, radius)
+function view_control_scale_all(view, mat, len)
 {
-	var radius2d, coord, alpha;
-	radius2d = ((radius / point3D_distance(tl_edit.world_pos, cam_from)) * content_height) / (cam_fov / 60)
+	var coord, size, cornerlen;
 	coord = point3D_project(matrix_position(mat), view_proj_matrix, content_width, content_height)
 	
 	if (point3D_project_error)
 		return 0
 	
-	coord[X] = round(coord[X])
-	coord[Y] = round(coord[Y])
+	// Match the projected size of the other controls
+	size = len * abs(proj_matrix[5]) * content_height / (vec3_dot(point3D_sub(matrix_position(mat), cam_from), vec3_direction(cam_from, cam_to)) * 2)
+	cornerlen = size * .3
 	
 	// Check state
 	if (window_busy = "render/control")
@@ -57,44 +57,40 @@ function view_control_scale_all(view, mat, radius)
 	
 	draw_set_color(c_control_white)
 	
-	// Draw circle
-	if (view.control_mouseon_last = e_view_control.SCA_XYZ)
-		alpha = 1
-	else
-		alpha = 0.6
-	
-	var drawcoord, mousecoord;
-	drawcoord = coord
-	mousecoord = point2D((mouse_wrap_x * content_width) + mouse_x - content_x, (mouse_wrap_y * content_height) + mouse_y - content_y)
-	
-	if (view_control_edit != e_view_control.SCA_XYZ)
+	if (view_control_edit = e_view_control.SCA_XYZ)
 	{
-		draw_set_alpha(alpha)
-		view_shape_circle(tl_edit.world_pos, radius)
-	}
-	else
-	{
-		draw_circle_ext(mousecoord[X], mousecoord[Y], 4, false, 16, c_black, 1)
+		// Get the resulting scale, including snapping and limits
+		var amount = view_control_scale_amount;
+		if (view_control_value_scale[X] != 0)
+			amount = tl_edit.value[e_value.SCA_X] / view_control_value_scale[X]
 		
-		// Draw notches
-		for (var i = 1; i < ceil(view_control_scale_amount * 8); i++)
-		{
-			var nx, ny, angle;
-			nx = lerp(mousecoord[X], drawcoord[X], i/(view_control_scale_amount * 8))
-			ny = lerp(mousecoord[Y], drawcoord[Y], i/(view_control_scale_amount * 8))
-			
-			if (nx > content_width || ny > content_height || nx < 0 || ny < 0)
-				continue
-			
-			angle = -radtodeg(arctan2(mousecoord[Y] - drawcoord[Y], mousecoord[X] - drawcoord[X]))
-			
-			draw_line_ext(nx, ny, nx + lengthdir_x(5, angle), ny + lengthdir_y(5, angle), c_black, 1)
-		}
+		// Original size
+		draw_set_alpha(.35)
+		view_shape_frame_draw(coord, size, cornerlen)
+		
+		// Distance from the center
+		view_shape_line_draw(coord, point2D((mouse_wrap_x * content_width) + mouse_x - content_x, (mouse_wrap_y * content_height) + mouse_y - content_y))
+		
+		// New size
+		draw_set_alpha(1)
+		view_shape_frame_draw(coord, size * amount, cornerlen * amount)
+	}
+	else
+	{
+		draw_set_alpha(view.control_mouseon_last = e_view_control.SCA_XYZ ? 1 : .6)
+		view_shape_frame_draw(coord, size, cornerlen)
 	}
 	
-	// Check mouse
-	if (place_tl = null && content_mouseon && (abs(point_distance(mouse_x - content_x, mouse_y - content_y, coord[X], coord[Y]) - radius2d) < view_3d_control_width/2))
-		view.control_mouseon = e_view_control.SCA_XYZ
+	// Check mouse, the corners are mirrored around the center
+	if (place_tl = null && content_mouseon)
+	{
+		var mx, my;
+		mx = abs(mouse_x - content_x - coord[X])
+		my = abs(mouse_y - content_y - coord[Y])
+		
+		if (min(point_line_distance(size - cornerlen, size, size, size, mx, my), point_line_distance(size, size - cornerlen, size, size, mx, my)) < view_3d_control_width / 2)
+			view.control_mouseon = e_view_control.SCA_XYZ
+	}
 	
 	draw_set_color(c_white)
 	draw_set_alpha(1)
