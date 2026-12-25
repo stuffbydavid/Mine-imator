@@ -24,6 +24,8 @@ function render_select_outline(mode, selectsurface)
 		surface_set_target(render_target)
 		{
 			gpu_set_texrepeat(false)
+			gpu_set_texfilter(true)
+			gpu_set_blendmode_ext_sepalpha(bm_src_alpha, bm_inv_src_alpha, bm_one, bm_inv_src_alpha)
 			
 			render_shader_obj = shader_map[?shader_outline]
 			with (render_shader_obj)
@@ -34,6 +36,8 @@ function render_select_outline(mode, selectsurface)
 			with (render_shader_obj)
 				shader_reset()
 			
+			gpu_set_blendmode(bm_normal)
+			gpu_set_texfilter(false)
 			gpu_set_texrepeat(true)
 		}
 		surface_reset_target()
