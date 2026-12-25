@@ -21,6 +21,9 @@ function menu_transitions(xx, yy, wid, hei, menu = "all")
 		
 		for (var i = 0; i < ds_list_size(transition_list); i++)
 		{
+			if (transition_list[|i] = "bezier" && !setting_advanced_mode)
+				continue
+			
 			if (!string_contains(transition_list[|i], "ease"))
 			{
 				if (dx + 46 > xx + wid)
@@ -125,8 +128,8 @@ function menu_transitions(xx, yy, wid, hei, menu = "all")
 		dy += 46
 	}
 	
-	// Quick transition menu Bezier
-	if (menu = "easeinout" && setting_advanced_mode)
+	// Quick transition menu Auto/Bezier
+	if (menu = "easeinout")
 	{
 		dy += 14
 		draw_label(text_get("transition/menu/other"), dx, dy, fa_left, fa_bottom, c_text_tertiary, a_text_tertiary, font_subheading)
@@ -134,7 +137,7 @@ function menu_transitions(xx, yy, wid, hei, menu = "all")
 		
 		for (var i = 0; i < ds_list_size(transition_list); i++)
 		{
-			if (string_contains(transition_list[|i], "bezier"))
+			if (transition_list[|i] = "auto" || (transition_list[|i] = "bezier" && setting_advanced_mode))
 			{
 				if (dx + 46 > xx + wid)
 				{

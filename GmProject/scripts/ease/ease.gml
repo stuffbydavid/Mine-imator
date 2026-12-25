@@ -22,6 +22,9 @@ function ease(func, xx)
 		case "instant":
 			return 0
 		
+		case "auto": // Curve without surrounding keyframes
+			return xx * xx * (3 - xx2)
+		
 		case "easeinquad":
 			return xx * xx
 		

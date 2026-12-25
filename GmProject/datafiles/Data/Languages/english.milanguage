@@ -5395,6 +5395,7 @@
 		"linear": "Linear",
 		"instant": "Instant",
 		"bezier": "Bézier",
+		"auto": "Auto",
 		"ease/": {
 			"in": "%1 (Ease in)",
 			"out": "%1 (Ease out)",

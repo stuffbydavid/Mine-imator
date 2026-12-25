@@ -41,6 +41,7 @@ function tl_update_values(temppose = false)
 
 	// Transition
 	keyframe_progress_ease = 0
+	keyframe_auto = false
 	tl_update_values_batch(true)
 	
 	keyframe_transition = value[e_value.TRANSITION]
@@ -49,6 +50,13 @@ function tl_update_values(temppose = false)
 		keyframe_progress_ease = ease_bezier_curve([ 0, 0 ], [ value[e_value.EASE_IN_X], value[e_value.EASE_IN_Y] ], [ value[e_value.EASE_OUT_X], value[e_value.EASE_OUT_Y] ], [ 1, 1 ], keyframe_progress)
 	else
 		keyframe_progress_ease = ease(keyframe_transition, keyframe_progress)
+	
+	keyframe_auto = (keyframe_animate && keyframe_transition = "auto")
+	if (keyframe_auto)
+	{
+		keyframe_auto_prev = tl_update_values_auto_neighbor(keyframe_current, -1)
+		keyframe_auto_next = tl_update_values_auto_neighbor(keyframe_next, 1)
+	}
 	
 	// Evaluate enabled channels
 	tl_update_values_batch(false)
