@@ -52,10 +52,12 @@ function temp_update_model_timeline_tree(hobj = null)
 			hobj.usage_tl_attractor_amount = 0
 			hobj.usage_tl_ik_target_amount = 0
 			hobj.usage_tl_ik_target_angle_amount = 0
+			hobj.usage_tl_constraint_amount = 0
 			
 			hobj.usage_kf_ik_target_amount = 0
 			hobj.usage_kf_ik_target_angle_amount = 0
 			hobj.usage_kf_attractor_amount = 0
+			hobj.usage_kf_constraint_amount = 0
 		}
 		
 		// Remove empty timelines and set others to root

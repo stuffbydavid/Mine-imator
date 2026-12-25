@@ -9,6 +9,9 @@ function tl_value_clamp(vid, val)
 	if (vid = e_value.CAM_FX_MOTION_BLUR_STRENGTH)
 		return clamp(val, 0, 5)
 
+	if (vid = e_value.COPY_POS_BLEND || vid = e_value.COPY_ROT_BLEND || vid = e_value.COPY_SCALE_BLEND || vid = e_value.COPY_BEND_BLEND)
+		return clamp(val, 0, 1)
+
 	if (app.setting_unlimited_values)
 	{
 		if (tl_value_is_string(vid) || tl_value_is_bool(vid) || tl_value_is_obj(vid))

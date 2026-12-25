@@ -5,11 +5,17 @@
 
 function tl_update_matrix(usepaths = false, updateik = true, updatepose = false)
 {
-	var tlamount, matrixchanged, viewupdate, worldupdate, start;
+	var tlamount, matrixchanged, viewupdate, worldupdate, start, matrix_update_root;
 	tlamount = ds_list_size(app.project_timeline_list)
 	matrixchanged = false
 	viewupdate = false
 	worldupdate = false
+	matrix_update_root = (ds_list_size(app.project_matrix_update_stack) = 0)
+
+	if (matrix_update_root)
+		with (obj_timeline)
+			if (value[e_value.POS_TARGET] != null || value[e_value.ROT_TARGET] != null || value[e_value.SCALE_TARGET] != null || value[e_value.COPY_BEND_TARGET] != null)
+				update_matrix = true
 	
 	if (object_index = obj_timeline)
 		start = ds_list_find_index(app.project_timeline_list, id)
@@ -22,6 +28,8 @@ function tl_update_matrix(usepaths = false, updateik = true, updatepose = false)
 	for (var i = start; i < tlamount; i++)
 	{
 		var curtl = app.project_timeline_list[|i];
+		if (ds_list_find_index(app.project_matrix_update_stack, curtl) >= 0)
+			continue
 		
 		// Re-evaluate followers along their path when they or their path changed
 		if (usepaths && curtl.path_follow_update)
@@ -51,6 +59,19 @@ function tl_update_matrix(usepaths = false, updateik = true, updatepose = false)
 			curtl.update_matrix = false
 			curtl.update_value_flags = 0
 			continue
+		}
+
+		ds_list_add(app.project_matrix_update_stack, curtl)
+
+		var constraint_targets = [ curtl.value[e_value.POS_TARGET], curtl.value[e_value.ROT_TARGET], curtl.value[e_value.SCALE_TARGET], curtl.value[e_value.COPY_BEND_TARGET] ];
+		for (var c = 0; c < array_length(constraint_targets); c++)
+		{
+			var copy_target = constraint_targets[c];
+			if (copy_target != null && instance_exists(copy_target) &&
+				(copy_target.update_matrix || copy_target.update_value_flags != 0) &&
+				!tl_copy_constraint_depends_on(copy_target, curtl))
+				with (copy_target)
+					tl_update_matrix(usepaths, false, updatepose)
 		}
 		
 		with (curtl)
@@ -91,7 +112,102 @@ function tl_update_matrix(usepaths = false, updateik = true, updatepose = false)
 			if (transformupdate)
 			{
 				posebend = tl_update_transform(usepaths, updatepose, hasik)
+				var copytransform = false;
+
+				// Copy rotation
+				var rot_target = value[e_value.ROT_TARGET];
+				if (rot_target != null && instance_exists(rot_target) && value[e_value.COPY_ROT_BLEND] > 0 && !tl_copy_constraint_depends_on(rot_target, id))
+				{
+					var currentrot, targetrot, offsetrot, copyrotscale, copyrotpos;
+					currentrot = matrix_rotation_global(matrix)
+					targetrot = matrix_copy(rot_target.matrix)
+					matrix_remove_scale(targetrot)
+
+					if (value[e_value.COPY_ROT_BEND] && rot_target.type = e_tl_type.MODEL_PART && rot_target.model_part != null && rot_target.model_part.bend_part != null)
+					{
+						var targetbend = vec3(rot_target.value_inherit[e_value.BEND_ANGLE_X], rot_target.value_inherit[e_value.BEND_ANGLE_Y], rot_target.value_inherit[e_value.BEND_ANGLE_Z]);
+						targetrot = matrix_multiply(model_part_get_bend_matrix(rot_target.model_part, targetbend, point3D(0), vec3(1)), targetrot)
+					}
+
+					targetrot = matrix_rotation_global(matrix_multiply(matrix_create(vec3(0), vec3(value[e_value.COPY_ROT_OFFSET_X], value[e_value.COPY_ROT_OFFSET_Y], value[e_value.COPY_ROT_OFFSET_Z]), vec3(1)), targetrot))
+					for (var axis = X; axis <= Z; axis++)
+						if (!value[e_value.COPY_ROT_X + axis])
+							targetrot[axis] = currentrot[axis]
+					offsetrot = point_lerp(currentrot, targetrot, value[e_value.COPY_ROT_BLEND])
+					copyrotscale = vec3(value[e_value.SCA_X], value[e_value.SCA_Y], value[e_value.SCA_Z])
+					if (inherit_scale)
+					{
+						copyrotscale = vec3_mul(copyrotscale, transform_pose_scale)
+						var tl = id;
+						while (true)
+						{
+							var par = tl.parent;
+							if (!tl.inherit_scale || par = app)
+								break
+							copyrotscale = vec3_mul(copyrotscale, vec3(par.value[e_value.SCA_X], par.value[e_value.SCA_Y], par.value[e_value.SCA_Z]))
+							copyrotscale = vec3_mul(copyrotscale, par.transform_pose_scale)
+							tl = par
+						}
+					}
+					copyrotpos = matrix_position(matrix)
+					matrix = matrix_multiply(matrix_create(vec3(0), vec3(0), copyrotscale), matrix_create(vec3(0), offsetrot, vec3(1)))
+					matrix = matrix_multiply(matrix, matrix_create(copyrotpos, vec3(0), vec3(1)))
+					matrix_rotation = matrix_create(vec3(0), offsetrot, vec3(1))
+					copytransform = true
+				}
+
+				// Copy position
+				var pos_target = value[e_value.POS_TARGET];
+				if (pos_target != null && instance_exists(pos_target) && value[e_value.COPY_POS_BLEND] > 0 && !tl_copy_constraint_depends_on(pos_target, id))
+				{
+					var targetposmat = matrix_copy(pos_target.matrix);
+					if (value[e_value.COPY_POS_BEND] && pos_target.type = e_tl_type.MODEL_PART && pos_target.model_part != null && pos_target.model_part.bend_part != null)
+					{
+						var targetbend = vec3(pos_target.value_inherit[e_value.BEND_ANGLE_X], pos_target.value_inherit[e_value.BEND_ANGLE_Y], pos_target.value_inherit[e_value.BEND_ANGLE_Z]);
+						targetposmat = matrix_multiply(model_part_get_bend_matrix(pos_target.model_part, targetbend, point3D(0), vec3(1)), targetposmat)
+					}
+
+					if (value[e_value.COPY_POS_CHILD])
+					{
+						var localoffset = vec3(value[e_value.POS_X] + value[e_value.COPY_POS_OFFSET_X], value[e_value.POS_Y] + value[e_value.COPY_POS_OFFSET_Y], value[e_value.POS_Z] + value[e_value.COPY_POS_OFFSET_Z]);
+						targetposmat = matrix_multiply(matrix_create(localoffset, vec3(0), vec3(1)), targetposmat)
+					}
+
+					for (var axis = X; axis <= Z; axis++)
+						if (value[e_value.COPY_POS_X + axis])
+						{
+							var targetcoordinate = targetposmat[MAT_X + axis];
+							if (!value[e_value.COPY_POS_CHILD])
+								targetcoordinate += value[e_value.POS_X + axis] + value[e_value.COPY_POS_OFFSET_X + axis]
+							matrix[MAT_X + axis] = lerp(matrix[MAT_X + axis], targetcoordinate, value[e_value.COPY_POS_BLEND])
+						}
+					copytransform = true
+				}
+
+				// Copy scale
+				var scale_target = value[e_value.SCALE_TARGET];
+				if (scale_target != null && instance_exists(scale_target) && value[e_value.COPY_SCALE_BLEND] > 0 && !tl_copy_constraint_depends_on(scale_target, id))
+				{
+					var copiedscale = vec3(value[e_value.SCA_X], value[e_value.SCA_Y], value[e_value.SCA_Z]);
+					for (var axis = X; axis <= Z; axis++)
+						if (value[e_value.COPY_SCALE_X + axis])
+							copiedscale[axis] = lerp(copiedscale[axis], scale_target.value[e_value.SCA_X + axis], value[e_value.COPY_SCALE_BLEND])
+					var scale_ratio = vec3(1);
+					for (var axis = X; axis <= Z; axis++)
+					{
+						var source_scale = value[e_value.SCA_X + axis];
+						scale_ratio[axis] = (abs(source_scale) < 0.00001 ? copiedscale[axis] : copiedscale[axis] / source_scale)
+					}
+					matrix = matrix_multiply(matrix_create(vec3(0), vec3(0), scale_ratio), matrix)
+					copytransform = true
+				}
 				
+				if (copytransform)
+				{
+					world_pos = matrix_position(matrix)
+					matrix_render = matrix_multiply(matrix_create(point3D_mul(rot_point_render, -1), vec3(0), vec3(1)), matrix)
+				}
+
 				if (bend_pose_inherit[X] != posebend[X] || bend_pose_inherit[Y] != posebend[Y] || bend_pose_inherit[Z] != posebend[Z])
 				{
 					bend_pose_inherit = posebend
@@ -308,6 +424,15 @@ function tl_update_matrix(usepaths = false, updateik = true, updatepose = false)
 			if (bendupdate && hasik)
 				value_inherit[e_value.BEND_ANGLE_X] += part_joint_bend_angle * ikblend
 			
+			// Copy bend without changing the authored value
+			var bend_target = value[e_value.COPY_BEND_TARGET];
+			if (bendupdate && type = e_tl_type.MODEL_PART && bend_target != null && instance_exists(bend_target) && value[e_value.COPY_BEND_BLEND] > 0 && tl_copy_constraint_target_valid(id, bend_target, true))
+			{
+				for (var axis = X; axis <= Z; axis++)
+					if (value[e_value.COPY_BEND_X + axis])
+						value_inherit[e_value.BEND_ANGLE_X + axis] = lerp(value_inherit[e_value.BEND_ANGLE_X + axis], bend_target.value_inherit[e_value.BEND_ANGLE_X + axis], value[e_value.COPY_BEND_BLEND])
+			}
+
 			if ((appearanceupdate || bendupdate) && (value_inherit[e_value.ALPHA] * 1000) != 0)
 			{
 				// Update 3D planes if texture changed
@@ -377,6 +502,8 @@ function tl_update_matrix(usepaths = false, updateik = true, updatepose = false)
 			update_matrix = false
 			update_value_flags = 0
 		}
+
+		ds_list_delete(app.project_matrix_update_stack, ds_list_size(app.project_matrix_update_stack) - 1)
 	}
 	
 	if (matrixchanged)
@@ -402,6 +529,14 @@ function tl_update_matrix(usepaths = false, updateik = true, updatepose = false)
 		}
 		
 		tl_update_ik(app.project_ik_part_array)
+
+		var has_copy_bend_target = false;
+		with (obj_timeline)
+			if (value[e_value.COPY_BEND_TARGET] != null)
+				has_copy_bend_target = true
+		if (has_copy_bend_target)
+			with (app)
+				tl_update_matrix(false, false, updatepose)
 	}
 	
 	// Update models with "inherit pose"

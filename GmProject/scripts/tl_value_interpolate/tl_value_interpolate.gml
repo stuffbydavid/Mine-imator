@@ -58,6 +58,10 @@ function tl_value_interpolate(valueid, p, valuestart, valueend)
 		case e_value.PATH_OBJ:
 		case e_value.IK_TARGET:
 		case e_value.IK_TARGET_ANGLE:
+		case e_value.POS_TARGET:
+		case e_value.ROT_TARGET:
+		case e_value.SCALE_TARGET:
+		case e_value.COPY_BEND_TARGET:
 		case e_value.ATTRACTOR:
 		case e_value.CAM_SIZE_USE_PROJECT:
 		case e_value.CAM_SIZE_KEEP_ASPECT_RATIO:
@@ -69,6 +73,21 @@ function tl_value_interpolate(valueid, p, valuestart, valueend)
 		case e_value.CAM_FX_LENS_DIRT_GLOW:
 		case e_value.CAM_FX_CA_DISTORT_CHANNELS:
 		case e_value.CAM_FX_DISTORT_REPEAT:
+		case e_value.COPY_POS_X:
+		case e_value.COPY_POS_Y:
+		case e_value.COPY_POS_Z:
+		case e_value.COPY_POS_CHILD:
+		case e_value.COPY_POS_BEND:
+		case e_value.COPY_ROT_X:
+		case e_value.COPY_ROT_Y:
+		case e_value.COPY_ROT_Z:
+		case e_value.COPY_ROT_BEND:
+		case e_value.COPY_SCALE_X:
+		case e_value.COPY_SCALE_Y:
+		case e_value.COPY_SCALE_Z:
+		case e_value.COPY_BEND_X:
+		case e_value.COPY_BEND_Y:
+		case e_value.COPY_BEND_Z:
 		case e_value.ENV_IMAGE_SHOW:
 		case e_value.ENV_SKY_MOON_PHASE:
 		case e_value.ENV_TWILIGHT:

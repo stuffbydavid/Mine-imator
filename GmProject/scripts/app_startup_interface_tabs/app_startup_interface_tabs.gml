@@ -944,6 +944,18 @@ function app_startup_interface_tabs()
 			tbx_ik_blend.suffix = "%"
 			tbx_ik_angle_offset = new_textbox_ndecimals()
 			tbx_ik_angle_offset.suffix = "°"
+			tbx_copy_pos_blend = new_textbox_integer()
+			tbx_copy_pos_blend.suffix = "%"
+			tbx_copy_pos_offset = [ new_textbox_decimals(), new_textbox_decimals(), new_textbox_decimals() ]
+			tbx_copy_rot_blend = new_textbox_integer()
+			tbx_copy_rot_blend.suffix = "%"
+			tbx_copy_rot_offset = [ new_textbox_ndecimals(), new_textbox_ndecimals(), new_textbox_ndecimals() ]
+			for (var axis = X; axis <= Z; axis++)
+				tbx_copy_rot_offset[axis].suffix = "°"
+			tbx_copy_scale_blend = new_textbox_integer()
+			tbx_copy_scale_blend.suffix = "%"
+			tbx_copy_bend_blend = new_textbox_integer()
+			tbx_copy_bend_blend.suffix = "%"
 		}
 		
 		// Material

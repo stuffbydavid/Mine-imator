@@ -62,6 +62,28 @@ function tl_remove_clean()
 		
 	with (obj_timeline)
 	{
+		var constraint_target_values = [ e_value.POS_TARGET, e_value.ROT_TARGET, e_value.SCALE_TARGET, e_value.COPY_BEND_TARGET ];
+		var constraint_changed = false;
+		for (var i = 0; i < array_length(constraint_target_values); i++)
+		{
+			var valueid = constraint_target_values[i];
+			if (value[valueid] = other.id)
+			{
+				value[valueid] = null
+				constraint_changed = true
+			}
+			if (value_default[valueid] = other.id)
+			{
+				value_default[valueid] = null
+				constraint_changed = true
+			}
+		}
+		if (constraint_changed)
+		{
+			update_matrix = true
+			keyframe_value_cache_valid = false
+		}
+
 		if (value[e_value.TEXTURE_OBJ] = other.id)
 			value[e_value.TEXTURE_OBJ] = null
 			
@@ -107,6 +129,23 @@ function tl_remove_clean()
 		
 	with (obj_keyframe)
 	{
+		var constraint_target_values = [ e_value.POS_TARGET, e_value.ROT_TARGET, e_value.SCALE_TARGET, e_value.COPY_BEND_TARGET ];
+		var constraint_changed = false;
+		for (var i = 0; i < array_length(constraint_target_values); i++)
+		{
+			var valueid = constraint_target_values[i];
+			if (value[valueid] = other.id)
+			{
+				value[valueid] = null
+				constraint_changed = true
+			}
+		}
+		if (constraint_changed)
+		{
+			timeline.update_matrix = true
+			timeline.keyframe_value_cache_valid = false
+		}
+
 		if (value[e_value.PATH_OBJ] = other.id)
 			value[e_value.PATH_OBJ] = null
 			

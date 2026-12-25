@@ -5314,6 +5314,47 @@
 			"angle_target": "Angle target",
 			"angle_offset": "Angle offset"
 		},
+		"copy_position": "Copy Position",
+		"copy_position/": {
+			"target": "Target",
+			"blend": "Blend",
+			"axis": "Axes",
+			"x": "X",
+			"y": "Y",
+			"z": "Z",
+			"offset": "Offset",
+			"child": "Use target as parent",
+			"bend": "Bent half"
+		},
+		"copy_rotation": "Copy Rotation",
+		"copy_rotation/": {
+			"target": "Target",
+			"blend": "Blend",
+			"axis": "Axes",
+			"x": "X",
+			"y": "Y",
+			"z": "Z",
+			"offset": "Offset",
+			"bend": "Bent half"
+		},
+		"copy_scale": "Copy Scale",
+		"copy_scale/": {
+			"target": "Target",
+			"blend": "Blend",
+			"axis": "Axes",
+			"x": "X",
+			"y": "Y",
+			"z": "Z"
+		},
+		"copy_bend": "Copy Bend",
+		"copy_bend/": {
+			"target": "Target",
+			"blend": "Blend",
+			"axis": "Axes",
+			"x": "X",
+			"y": "Y",
+			"z": "Z"
+		},
 		"material": "MATERIAL",
 		"opacity": "Opacity",
 		"opacity_tip": "Controls how see-through the object is, being completely invisible at 0%.",

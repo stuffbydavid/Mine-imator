@@ -2140,6 +2140,7 @@
     {"id":{"name":"matrix_position","path":"scripts/matrix_position/matrix_position.yy",},},
     {"id":{"name":"matrix_remove_rotation","path":"scripts/matrix_remove_rotation/matrix_remove_rotation.yy",},},
     {"id":{"name":"matrix_remove_scale","path":"scripts/matrix_remove_scale/matrix_remove_scale.yy",},},
+    {"id":{"name":"matrix_rotation_global","path":"scripts/matrix_rotation_global/matrix_rotation_global.yy",},},
     {"id":{"name":"matrix_transpose","path":"scripts/matrix_transpose/matrix_transpose.yy",},},
     {"id":{"name":"matrix_world_multiply_post","path":"scripts/matrix_world_multiply_post/matrix_world_multiply_post.yy",},},
     {"id":{"name":"matrix_world_multiply_pre","path":"scripts/matrix_world_multiply_pre/matrix_world_multiply_pre.yy",},},

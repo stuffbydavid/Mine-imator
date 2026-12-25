@@ -148,12 +148,35 @@ function tl_value_default(valueid)
 		case e_value.PATH_OBJ:
 		case e_value.IK_TARGET:
 		case e_value.IK_TARGET_ANGLE:
+		case e_value.POS_TARGET:
+		case e_value.ROT_TARGET:
+		case e_value.SCALE_TARGET:
+		case e_value.COPY_BEND_TARGET:
 		case e_value.ATTRACTOR:
 		case e_value.TEXTURE_OBJ:
 		case e_value.TEXTURE_MATERIAL_OBJ:
 		case e_value.TEXTURE_NORMAL_OBJ:
 		case e_value.SOUND_OBJ:
 		case e_value.TEXT_FONT: return null
+		case e_value.COPY_POS_X:
+		case e_value.COPY_POS_Y:
+		case e_value.COPY_POS_Z:
+		case e_value.COPY_POS_CHILD:
+		case e_value.COPY_POS_BEND:
+		case e_value.COPY_ROT_X:
+		case e_value.COPY_ROT_Y:
+		case e_value.COPY_ROT_Z:
+		case e_value.COPY_ROT_BEND:
+		case e_value.COPY_SCALE_X:
+		case e_value.COPY_SCALE_Y:
+		case e_value.COPY_SCALE_Z:
+		case e_value.COPY_BEND_X:
+		case e_value.COPY_BEND_Y:
+		case e_value.COPY_BEND_Z: return true
+		case e_value.COPY_POS_BLEND:
+		case e_value.COPY_ROT_BLEND:
+		case e_value.COPY_SCALE_BLEND:
+		case e_value.COPY_BEND_BLEND: return 1
 		case e_value.IK_BLEND:
 		case e_value.SOUND_VOLUME:
 		case e_value.SOUND_PITCH: return 1

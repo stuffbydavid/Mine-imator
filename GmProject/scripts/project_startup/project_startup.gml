@@ -29,4 +29,5 @@ function project_startup()
 
 	project_matrix_update_id = 0
 	project_path_update_id = null
+	project_matrix_update_stack = ds_list_create()
 }

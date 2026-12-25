@@ -19,6 +19,13 @@ function tl_value_is_bool(vid)
 			vid = e_value.CAM_FX_LENS_DIRT_GLOW ||
 			vid = e_value.CAM_FX_CA_DISTORT_CHANNELS ||
 			vid = e_value.CAM_FX_DISTORT_REPEAT ||
+			(vid >= e_value.COPY_POS_X && vid <= e_value.COPY_POS_Z) ||
+			vid = e_value.COPY_POS_CHILD ||
+			vid = e_value.COPY_POS_BEND ||
+			(vid >= e_value.COPY_ROT_X && vid <= e_value.COPY_ROT_Z) ||
+			vid = e_value.COPY_ROT_BEND ||
+			(vid >= e_value.COPY_SCALE_X && vid <= e_value.COPY_SCALE_Z) ||
+			(vid >= e_value.COPY_BEND_X && vid <= e_value.COPY_BEND_Z) ||
 			vid = e_value.TEXT_CUSTOM_ALIGNMENT ||
 			vid = e_value.TEXT_OUTLINE ||
 			vid = e_value.TEXT_CUSTOM_OUTLINE ||

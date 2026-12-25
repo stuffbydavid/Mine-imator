@@ -140,6 +140,16 @@ function history_restore_tl(save, tl = null, buildblock = true)
 				update_matrix = true
 			}
 		}
+
+		for (var s = 0; s < save.usage_tl_constraint_amount; s++)
+		{
+			with (save_id_find(save.usage_tl_constraint_save_id[s]))
+			{
+				value[save.usage_tl_constraint_value[s]] = tl
+				update_matrix = true
+				keyframe_value_cache_valid = false
+			}
+		}
 		
 		for (var s = 0; s < save.usage_kf_texture_amount; s++)
 			with (save_id_find(save.usage_kf_texture_tl_save_id[s]))
@@ -160,6 +170,16 @@ function history_restore_tl(save, tl = null, buildblock = true)
 		for (var s = 0; s < save.usage_kf_ik_target_angle_amount; s++)
 			with (save_id_find(save.usage_kf_ik_target_angle_tl_save_id[s]))
 				keyframe_list[|save.usage_kf_ik_target_angle_index[s]].value[e_value.IK_TARGET_ANGLE] = tl
+
+		for (var s = 0; s < save.usage_kf_constraint_amount; s++)
+		{
+			with (save_id_find(save.usage_kf_constraint_tl_save_id[s]))
+			{
+				keyframe_list[|save.usage_kf_constraint_index[s]].value[save.usage_kf_constraint_value[s]] = tl
+				update_matrix = true
+				keyframe_value_cache_valid = false
+			}
+		}
 	}
 	
 	return tl

@@ -4,6 +4,7 @@
 function history_save_tl(tl)
 {
 	var save = new_obj(obj_history_save);
+	var constraint_values = [ e_value.POS_TARGET, e_value.ROT_TARGET, e_value.SCALE_TARGET, e_value.COPY_BEND_TARGET ];
 	save.hobj = id
 	
 	with (tl)
@@ -83,6 +84,7 @@ function history_save_tl(tl)
 		usage_tl_attractor_amount = 0
 		usage_tl_ik_target_amount = 0
 		usage_tl_ik_target_angle_amount = 0
+		usage_tl_constraint_amount = 0
 		
 		with (obj_timeline)
 		{
@@ -115,6 +117,17 @@ function history_save_tl(tl)
 				save.usage_tl_ik_target_angle_save_id[save.usage_tl_ik_target_angle_amount] = save_id
 				save.usage_tl_ik_target_angle_amount++
 			}
+
+			for (var c = 0; c < array_length(constraint_values); c++)
+			{
+				var valueid = constraint_values[c];
+				if (value[valueid] = tl)
+				{
+					save.usage_tl_constraint_save_id[save.usage_tl_constraint_amount] = save_id
+					save.usage_tl_constraint_value[save.usage_tl_constraint_amount] = valueid
+					save.usage_tl_constraint_amount++
+				}
+			}
 		}
 		
 		// Save references in keyframes
@@ -123,6 +136,7 @@ function history_save_tl(tl)
 		usage_kf_ik_target_amount = 0
 		usage_kf_ik_target_angle_amount = 0
 		usage_kf_attractor_amount = 0
+		usage_kf_constraint_amount = 0
 		
 		with (obj_keyframe)
 		{
@@ -159,6 +173,18 @@ function history_save_tl(tl)
 				save.usage_kf_attractor_tl_save_id[save.usage_kf_attractor_amount] = save_id_get(timeline)
 				save.usage_kf_attractor_index[save.usage_kf_attractor_amount] = ds_list_find_index(timeline.keyframe_list, id)
 				save.usage_kf_attractor_amount++
+			}
+
+			for (var c = 0; c < array_length(constraint_values); c++)
+			{
+				var valueid = constraint_values[c];
+				if (value[valueid] = tl)
+				{
+					save.usage_kf_constraint_tl_save_id[save.usage_kf_constraint_amount] = save_id_get(timeline)
+					save.usage_kf_constraint_index[save.usage_kf_constraint_amount] = ds_list_find_index(timeline.keyframe_list, id)
+					save.usage_kf_constraint_value[save.usage_kf_constraint_amount] = valueid
+					save.usage_kf_constraint_amount++
+				}
 			}
 		}
 		

@@ -12,3 +12,4 @@ thumbnail.png
 *.fsh_mod
 *.vsh_mod
 *.resource_order
+.idea/

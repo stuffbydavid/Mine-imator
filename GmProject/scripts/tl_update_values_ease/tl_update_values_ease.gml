@@ -36,10 +36,10 @@ function tl_update_values_ease(vid, cachechannel = false)
 			else if (vid >= e_value.BEND_ANGLE_LEGACY)
 				updateflags = e_tl_update.BEND
 		}
-		else if (vid >= e_value.PATH_OBJ && vid <= e_value.IK_ANGLE_OFFSET)
+		else if (vid >= e_value.PATH_OBJ && vid <= e_value.COPY_BEND_Z)
 		{
 			updateflags = e_tl_update.TRANSFORM
-			if (vid >= e_value.IK_TARGET)
+			if ((vid >= e_value.IK_TARGET && vid <= e_value.IK_ANGLE_OFFSET) || vid >= e_value.COPY_BEND_TARGET)
 				updateflags = updateflags | e_tl_update.BEND
 		}
 		else if (vid >= e_value.CAM_ROTATE && vid <= e_value.CAM_ROTATE_ANGLE_Z)

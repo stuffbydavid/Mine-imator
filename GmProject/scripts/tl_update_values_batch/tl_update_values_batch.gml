@@ -26,8 +26,13 @@ function tl_update_values_batch(transitions = false)
 			tl_update_values_ease(vid, true)
 
 		if (type != e_tl_type.PATH && type != e_tl_type.PATH_POINT)
+		{
 			for (var vid = e_value.PATH_OBJ; vid <= e_value.PATH_OFFSET; vid++)
 				tl_update_values_ease(vid, true)
+
+			for (var vid = e_value.POS_TARGET; vid <= e_value.COPY_SCALE_Z; vid++)
+				tl_update_values_ease(vid, true)
+		}
 	}
 
 	// Rotation
@@ -47,6 +52,9 @@ function tl_update_values_batch(transitions = false)
 			tl_update_values_ease(vid, true)
 
 		for (var vid = e_value.IK_TARGET; vid <= e_value.IK_ANGLE_OFFSET; vid++)
+			tl_update_values_ease(vid, true)
+
+		for (var vid = e_value.COPY_BEND_TARGET; vid <= e_value.COPY_BEND_Z; vid++)
 			tl_update_values_ease(vid, true)
 	}
 

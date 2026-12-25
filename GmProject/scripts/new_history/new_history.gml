@@ -35,9 +35,11 @@ function new_history(script)
 		usage_tl_attractor_amount = 0
 		usage_tl_ik_target_amount = 0
 		usage_tl_ik_target_angle_amount = 0
+		usage_tl_constraint_amount = 0
 		usage_kf_attractor_amount = 0
 		usage_kf_ik_target_amount = 0
 		usage_kf_ik_target_angle_amount = 0
+		usage_kf_constraint_amount = 0
 		
 		return id
 	}
