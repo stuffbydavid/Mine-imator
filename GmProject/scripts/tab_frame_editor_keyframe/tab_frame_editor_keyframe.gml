@@ -32,7 +32,7 @@ function tab_frame_editor_keyframe()
 
 	// Transition
 	var transition = tl_edit.value[e_value.TRANSITION];
-	if (transition != "linear" && transition != "instant" && transition != "bezier")
+	if (transition != "linear" && transition != "instant" && transition != "bezier" && transition != "auto")
 	{
 		if (string_contains(transition, "easeinout"))
 		{

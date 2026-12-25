@@ -143,7 +143,7 @@ function tab_timeline_header(headerx, headery, headerw, headerh, listw)
 		
 	// Ease in/out
 	buttonmouseon = app_mouse_box(buttonsx, buttonsy, 24, 24) && !transitiondisabled
-	if (draw_button_icon("timeline/transitioneaseinout", buttonsx, buttonsy, 24, 24, string_contains(curtransition, "easeinout") || string_contains(curtransition, "bezier"), icons.EASE_IN_OUT, null, transitiondisabled, "tooltip/tl/transition/ease_in_out"))
+	if (draw_button_icon("timeline/transitioneaseinout", buttonsx, buttonsy, 24, 24, string_contains(curtransition, "easeinout") || string_contains(curtransition, "bezier") || curtransition = "auto", icons.EASE_IN_OUT, null, transitiondisabled, "tooltip/tl/transition/ease_in_out"))
 		action_tl_frame_transition(timeline.transition_easeinout)
 	
 	if (buttonmouseon && mouse_right_released)

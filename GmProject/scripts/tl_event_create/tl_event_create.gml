@@ -142,6 +142,11 @@ function tl_event_create()
 	keyframe_select_amount = 0
 	keyframe_progress = 0
 	keyframe_animate = false
+	keyframe_loop_start = null
+	keyframe_loop_end = null
+	keyframe_auto = false
+	keyframe_auto_prev = null
+	keyframe_auto_next = null
 	keyframe_value_cache_valid = false
 	keyframe_value_cache_reuse = false
 	keyframe_value_cache_current = null
