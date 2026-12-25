@@ -1,3 +1,4 @@
+/// @desc Generates an icon for each transition, returned as a map of sprites.
 /// @arg width
 /// @arg height
 /// @arg padding
@@ -5,66 +6,92 @@
 
 function new_transition_texture_map(w, h, padding, center)
 {
-	var wp, hp, surf, surfaa, map, quality, aa, prevp, p;
+	var aa, thickness, dotsize, boxw, boxh, surfs, map;
+	aa = 16 // Supersampling, must be a power of two
+	thickness = 2
+	dotsize = 5
+	boxw = w - padding * 2
+	boxh = h - padding * 2
 	map = ds_map_create()
-	aa = 4
-	quality = w * aa
 	
-	surf = surface_create(w * aa, h * aa)
-	surfaa = surface_create(w, h)
+	// Halve the size in each step, for an even average of all samples
+	surfs = []
+	for (var s = aa; s >= 1; s /= 2)
+		array_push(surfs, surface_create(w * s, h * s))
 	
-	wp = (w * aa) - (padding * 2 * aa)
-	hp = (h * aa) - (padding * 2 * aa)
-	
+	// Overwrite pixels to keep the edges white, only the alpha is smoothed
 	draw_set_color(c_white)
+	gpu_set_blendenable(false)
+	gpu_set_tex_filter(true)
 	
 	for (var t = 0; t < ds_list_size(transition_list); t++)
 	{
-		// Draw transition at double res.
-		surface_set_target(surf)
+		var transition, points, ymin, ymax;
+		transition = transition_list[|t]
+		points = transition_icon_get_points(transition, boxw * 4)
+		ymin = 0
+		ymax = 1
+		
+		for (var i = 0; i < array_length(points); i++)
 		{
-			draw_clear_alpha(c_black, 0)
-			for (var d = 0; d <= quality; d++)
+			ymin = min(ymin, points[i][Y])
+			ymax = max(ymax, points[i][Y])
+		}
+		
+		// Fit overshooting curves in the icon, with the start and end on whole pixels for sharp lines
+		var ystart, yend;
+		ystart = round(h - padding + ymin * boxh / (ymax - ymin))
+		yend = round(padding + (ymax - 1) * boxh / (ymax - ymin))
+		
+		for (var i = 0; i < array_length(points); i++)
+			points[i] = [ (padding + points[i][X] * boxw) * aa, lerp(ystart, yend, points[i][Y]) * aa ]
+		
+		surface_set_target(surfs[0])
+		{
+			draw_clear_alpha(c_white, 0)
+			
+			// Handles
+			if (transition = "bezier")
 			{
-				var xx = d / quality;
-				if (transition_list[|t] = "bezier")
-				{
-					prevp = ease_bezier_curve([ 0, 0 ], [ 1, 0 ], [ 0, 1 ], [ 1, 1 ], xx - 1 / wp)
-					p = ease_bezier_curve([ 0, 0 ], [ 1, 0 ], [ 0, 1 ], [ 1, 1 ], xx)
-				}
-				else
-				{
-					prevp = ease(transition_list[|t], xx - 1 / wp)
-					p = ease(transition_list[|t], xx)
-				}
+				var handle1, handle2, first, last;
+				handle1 = [ (padding + 0.62 * boxw) * aa, ystart * aa ]
+				handle2 = [ (padding + 0.38 * boxw) * aa, yend * aa ]
+				first = points[0]
+				last = points[array_length(points) - 1]
 				
-				draw_line_width((padding * aa) + floor((xx - 1/wp) * wp), 
-							(padding * aa) + floor((1 - prevp) * hp), 
-							(padding * aa) + floor(xx * wp), 
-							(padding * aa) + floor((1 - p) * hp), (2 * aa) + 1)
+				draw_set_alpha(0.5)
+				draw_stroke([ first, handle1 ], aa)
+				draw_stroke([ last, handle2 ], aa)
+				draw_set_alpha(1)
+				draw_stroke([ handle1 ], dotsize * aa)
+				draw_stroke([ handle2 ], dotsize * aa)
 			}
-		
+			
+			draw_stroke(points, thickness * aa)
 		}
 		surface_reset_target()
 		
-		// Copy to smaller surface and filter
-		gpu_set_tex_filter(true)
-		surface_set_target(surfaa)
+		for (var i = 1; i < array_length(surfs); i++)
 		{
-			draw_clear_alpha(c_black, 0)
-			draw_surface_ext(surf, 0, 0, 1/aa, 1/aa, 0, c_white, 1)
+			surface_set_target(surfs[i])
+			{
+				draw_clear_alpha(c_white, 0)
+				draw_surface_ext(surfs[i - 1], 0, 0, 0.5, 0.5, 0, c_white, 1)
+			}
+			surface_reset_target()
 		}
-		surface_reset_target()
-		gpu_set_tex_filter(false)
 		
-		map[?transition_list[|t]] = texture_surface(surfaa, false)
+		map[?transition] = texture_surface(surfs[array_length(surfs) - 1], false)
 		
 		if (center)
-			sprite_set_offset(map[?transition_list[|t]], w/2, h/2)
+			sprite_set_offset(map[?transition], w/2, h/2)
 	}
 	
-	surface_free(surf)
-	surface_free(surfaa)
+	gpu_set_tex_filter(false)
+	gpu_set_blendenable(true)
+	
+	for (var i = 0; i < array_length(surfs); i++)
+		surface_free(surfs[i])
 	
 	return map
 }
