@@ -80,7 +80,7 @@ function view_control_move_pan(view, radius, control = e_view_control.POS_PAN, p
 	else
 		draw_set_alpha(.6)
 	
-	view_shape_circle(pos3d, radius)
+	view_shape_circle(pos3d, radius, null, view_3d_control_line_width)
 	
 	draw_set_alpha(1)
 	

@@ -146,6 +146,7 @@ function macros()
 	#macro shadow_alpha					0.1
 	#macro view_3d_control_size			0.2125
 	#macro view_3d_control_width		20
+	#macro view_3d_control_line_width	3
 	#macro view_3d_box_size				12
 	#macro button_padding_x				16
 	#macro snap_min						0.000001

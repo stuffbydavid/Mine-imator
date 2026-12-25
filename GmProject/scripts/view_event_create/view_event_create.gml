@@ -18,7 +18,6 @@ function view_event_create()
 	surface = null
 	surface_select = null
 	surface_gizmos = null
-	surface_gizmos_temp = null
 	surface_camera = null
 	
 	surface_width = 0
