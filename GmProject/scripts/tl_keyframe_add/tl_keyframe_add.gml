@@ -36,6 +36,10 @@ function tl_keyframe_add(pos, kf = null)
 		kf = new_obj(obj_keyframe)
 		kf.selected = false
 		
+		// Default to Auto for the first keyframe
+		if (ds_list_size(keyframe_list) = 0 && type != e_tl_type.AUDIO_TRACK && value[e_value.TRANSITION] = value_default[e_value.TRANSITION])
+			value[e_value.TRANSITION] = "auto"
+		
 		// Get current parameters
 		for (var v = 0; v < e_value.amount; v++)
 			kf.value[v] = value[v] 

@@ -20,6 +20,9 @@ function tl_update_values_progress(markerpos)
 	}
 	
 	seamlessloop = (app.timeline_seamless_repeat && markerpos >= loopstart && markerpos < loopend)
+	keyframe_loop_start = (seamlessloop ? loopstart : null)
+	keyframe_loop_end = (seamlessloop ? loopend : null)
+	
 	if (!seamlessloop)
 	{
 		if (keyframe_current && keyframe_next && keyframe_current != keyframe_next)

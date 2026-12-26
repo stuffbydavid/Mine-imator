@@ -98,6 +98,11 @@ function tab_timeline_header(headerx, headery, headerw, headerh, listw)
 	transitiondisabled = !timeline_settings_keyframes && (tl_edit = null || !tl_edit.animated)
 	curtransition = (tl_edit != null ? tl_edit.value[e_value.TRANSITION] : "linear")
 		
+	// Auto
+	if (draw_button_icon("timeline/transitionauto", buttonsx, buttonsy, 24, 24, curtransition = "auto", icons.EASE_AUTO, null, transitiondisabled, "tooltip/tl/transition/auto"))
+		action_tl_frame_transition("auto")
+	buttonsx += 24 + 4
+		
 	// Linear
 	if (draw_button_icon("timeline/transitionlinear", buttonsx, buttonsy, 24, 24, curtransition = "linear", icons.EASE_LINEAR, null, transitiondisabled, "tooltip/tl/transition/linear"))
 		action_tl_frame_transition("linear")
