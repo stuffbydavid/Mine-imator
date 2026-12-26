@@ -26,6 +26,13 @@ varying vec2 vTexCoord;
 
 #pragma shady: inline(common_util.BLUE_NOISE_SAMPLING_LIB)
 
+struct Tap
+{
+	vec2 offset;
+	float weight;
+	float radius;
+};
+
 vec3 apertureSample(vec2 polar, float pixelAngle, vec2 cameraRotation, vec2 bladeGeometry)
 {
 	float angle = polar.y + pixelAngle;
@@ -89,10 +96,52 @@ vec4 getColor(vec2 coord, float blur)
 	return baseColor;
 }
 
+Tap getTap(int index, float pixelAngle, float radialJitter, vec2 cameraRotation, vec2 bladeGeometry, mat2 circleTransform)
+{
+	vec2 offset = uSamples[index];
+	float area = uAreaSamples[index];
+	float radius = uWeightSamples[index];
+
+	if (uPixelRotation > 0)
+	{
+		float radiusScale = sqrt((float(index) + radialJitter) / (float(index) + 0.5));
+		radius *= radiusScale;
+
+		if (uBladeAmount > 2)
+		{
+			offset.x *= radiusScale;
+			vec3 aperture = apertureSample(offset, pixelAngle, cameraRotation, bladeGeometry);
+			offset = aperture.xy;
+			area = aperture.z;
+		}
+		else
+		{
+			offset *= radiusScale;
+			offset = circleTransform * offset;
+			area = 1.0;
+		}
+	}
+
+	// Add rim bias
+	float rim = smoothstep(0.0, 1.0, radius);
+
+	Tap tap;
+	tap.offset = offset;
+	tap.weight = (1.0 + max(uBias, 0.0) * rim) * area;
+	tap.radius = radius;
+	return tap;
+}
+
 // Get how much of a blurred tap reaches this pixel
 float getReach(float tapBlur, float radius, float blur)
 {
 	return smoothstep(0.5, 1.0, tapBlur / max(radius * blur, 0.0001));
+}
+
+// Get how much a tap belongs to a sharper surface in front of the blur
+float getEdgeAmount(float backBlur, float frontBlur, float blur)
+{
+	return (1.0 - smoothstep(0.5, 0.8, backBlur / blur)) * (1.0 - clamp(frontBlur * 8.0, 0.0, 1.0));
 }
 
 void main()
@@ -139,48 +188,72 @@ void main()
 		float frontAmount = blurTex.r / (blurTex.r + blurTex.g);
 		vec4 color = vec4(0.0);
 		float totalWeight = 0.0;
+		float edgeBlur = 0.0;
+		float edgeBlurWeight = 0.0;
 
 		for (int i = 0; i < 128; i++)
 		{
 			if (i >= uSampleAmount)
 				break;
 			
-			vec3 aperture = vec3(uSamples[i], uAreaSamples[i]);
-			float weightRadius = uWeightSamples[i];
-			if (uPixelRotation > 0)
-			{
-				float radiusScale = sqrt((float(i) + radialJitter) / (float(i) + 0.5));
-				weightRadius *= radiusScale;
-				if (uBladeAmount > 2)
-				{
-					vec2 polar = uSamples[i];
-					polar.x *= radiusScale;
-					aperture = apertureSample(polar, pixelAngle, cameraRotation, bladeGeometry);
-				}
-				else
-				{
-					vec2 samplePoint = uSamples[i] * radiusScale;
-					samplePoint = circleTransform * samplePoint;
-					aperture = vec3(samplePoint, 1.0);
-				}
-			}
-			
-			// Add rim bias
-			float rim = smoothstep(0.0, 1.0, weightRadius);
-			float weight = (1.0 + max(uBias, 0.0) * rim) * aperture.z;
-			vec2 tex = vTexCoord + texelSize * (aperture.xy * blur * screenSampleSize);
+			Tap tap = getTap(i, pixelAngle, radialJitter, cameraRotation, bladeGeometry, circleTransform);
+			vec2 tex = vTexCoord + texelSize * (tap.offset * blur * screenSampleSize);
 			vec3 sampleCoc = texture2D(uBlurBuffer, tex).rgb;
 			float sampleBlur = clamp(sampleCoc.r + sampleCoc.g, 0.0, 1.0);
 
 			// Reject sharp taps from back blur, but let front blur spread over them
 			float tapBlur = clamp(sampleCoc.r + sampleCoc.b, 0.0, 1.0);
-			float backWeight = getReach(tapBlur, weightRadius, blur);
+			float backWeight = getReach(tapBlur, tap.radius, blur);
 			float frontWeight = 1.0 - (1.0 - tapBlur) * blur;
-			float tapWeight = weight * mix(backWeight, frontWeight, frontAmount);
+
+			// Leave sharper surfaces to the edge blur
+			backWeight *= 1.0 - getEdgeAmount(sampleCoc.b, sampleCoc.r, blur);
+
+			float tapWeight = tap.weight * mix(backWeight, frontWeight, frontAmount);
 			color += getColor(tex, sampleBlur) * tapWeight;
 			totalWeight += tapWeight;
+
+			// Favor nearby taps when estimating edge blur
+			float radiusSquared = tap.radius * tap.radius;
+			float nearWeight = getEdgeAmount(sampleCoc.g, sampleCoc.r, blur) / (radiusSquared * radiusSquared + 0.0001);
+			edgeBlur += sampleCoc.b * nearWeight;
+			edgeBlurWeight += nearWeight;
 		}
-		gl_FragColor = totalWeight > 0.0 ? color / totalWeight : baseColor;
+
+		color = totalWeight > 0.0 ? color / totalWeight : baseColor;
+
+		// Blur edges by the blur amount of the sharper surface
+		if (edgeBlurWeight > 0.0)
+			edgeBlur /= edgeBlurWeight;
+
+		float edgeFade = smoothstep(0.5, 2.0, edgeBlur * screenSampleSize) * (1.0 - frontAmount);
+
+		if (edgeFade > 0.0)
+		{
+			vec4 edgeColor = vec4(0.0);
+			float edgeWeight = 0.0;
+			float apertureWeight = 0.0;
+
+			for (int i = 0; i < 128; i++)
+			{
+				if (i >= uSampleAmount)
+					break;
+				
+				Tap tap = getTap(i, pixelAngle, radialJitter, cameraRotation, bladeGeometry, circleTransform);
+				vec2 tex = vTexCoord + texelSize * (tap.offset * edgeBlur * screenSampleSize);
+				vec3 sampleCoc = texture2D(uBlurBuffer, tex).rgb;
+				float edgeAmount = getEdgeAmount(sampleCoc.g, sampleCoc.r, blur);
+				float tapWeight = tap.weight * edgeAmount * getReach(sampleCoc.b, tap.radius, edgeBlur);
+				edgeColor += getColor(tex, sampleCoc.g) * tapWeight;
+				edgeWeight += tapWeight;
+				apertureWeight += tap.weight;
+			}
+
+			if (edgeWeight > 0.0)
+				color = mix(color, edgeColor / edgeWeight, edgeWeight / apertureWeight * edgeFade);
+		}
+
+		gl_FragColor = color;
 	}
 	else
 		gl_FragColor = baseColor;
