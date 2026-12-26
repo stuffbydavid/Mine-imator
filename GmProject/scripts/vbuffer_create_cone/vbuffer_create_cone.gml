@@ -78,15 +78,18 @@ function vbuffer_create_cone(rad, tex1, tex2, thflip, tvflip, detail, smooth, cl
 			}
 		}
 		
-		var u1 = tex1[X] + texsize[X] * ip;
-		var u2 = tex1[X] + texsize[X] * i;
-		var vbase = tex1[Y] + texsize[Y];
-		var pos1 = point3D(x1, y1, -rad);
-		var pos2 = point3D(x2, y2, -rad);
-		var postip = point3D(0, 0, rad);
-		var uv1 = point2D(u1, vbase);
-		var uv2 = point2D(u2, vbase);
-		var uvtip = point2D(u2, tex1[Y]);
+		var u1, u2, vbase;
+		var pos1, pos2, postip;
+		var uv1, uv2, uvtip;
+		u1 = tex1[X] + texsize[X] * ip
+		u2 = tex1[X] + texsize[X] * i
+		vbase = tex1[Y] + texsize[Y]
+		pos1 = point3D(x1, y1, -rad)
+		pos2 = point3D(x2, y2, -rad)
+		postip = point3D(0, 0, rad)
+		uv1 = point2D(u1, vbase)
+		uv2 = point2D(u2, vbase)
+		uvtip = point2D(u2, tex1[Y])
 
 		if (!smooth)
 		{
@@ -95,10 +98,11 @@ function vbuffer_create_cone(rad, tex1, tex2, thflip, tvflip, detail, smooth, cl
 		}
 
 		// The side rises two radii for one radius of taper
-		var direction = invert ? -1 : 1;
-		var normal1 = vec3_normalize(vec3(n1x * direction, n1y * direction, direction / 2));
-		var normal2 = vec3_normalize(vec3(n2x * direction, n2y * direction, direction / 2));
-		var normaltip = vec3(0, 0, direction);
+		var dir, normal1, normal2, normaltip;
+		dir = invert ? -1 : 1
+		normal1 = vec3_normalize(vec3(n1x * dir, n1y * dir, dir / 2))
+		normal2 = vec3_normalize(vec3(n2x * dir, n2y * dir, dir / 2))
+		normaltip = vec3(0, 0, dir)
 
 		if (invert)
 		{
@@ -116,14 +120,17 @@ function vbuffer_create_cone(rad, tex1, tex2, thflip, tvflip, detail, smooth, cl
 		// Halve each ring down to 1/256 of the base radius before closing the tip
 		repeat (8)
 		{
-			var ringz = (pos1[Z] + rad) / 2;
-			var ring1 = point3D(pos1[X] / 2, pos1[Y] / 2, ringz);
-			var ring2 = point3D(pos2[X] / 2, pos2[Y] / 2, ringz);
-			var ringv = (uv1[Y] + uvtip[Y]) / 2;
-			var ringuv1 = point2D((uv1[X] + uvtip[X]) / 2, ringv);
-			var ringuv2 = point2D((uv2[X] + uvtip[X]) / 2, ringv);
+			var ringz, ring1, ring2, ringv, ringuv1, ringuv2;
+			ringz = (pos1[Z] + rad) / 2
+			ring1 = point3D(pos1[X] / 2, pos1[Y] / 2, ringz)
+			ring2 = point3D(pos2[X] / 2, pos2[Y] / 2, ringz)
+			ringv = (uv1[Y] + uvtip[Y]) / 2
+			ringuv1 = point2D((uv1[X] + uvtip[X]) / 2, ringv)
+			ringuv2 = point2D((uv2[X] + uvtip[X]) / 2, ringv)
+
 			vbuffer_add_triangle(ring1, ring2, pos1, ringuv1, ringuv2, uv1, normal1, normal2, normal1)
 			vbuffer_add_triangle(pos1, ring2, pos2, uv1, ringuv2, uv2, normal1, normal2, normal2)
+
 			pos1 = ring1
 			pos2 = ring2
 			uv1 = ringuv1

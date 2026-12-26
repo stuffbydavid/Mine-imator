@@ -4,8 +4,9 @@ function tab_show(tab, raise = false)
 	
 	if (!tab.show)
 	{
-		var pos = 0;
-		var restore = false;
+		var pos, restore;
+		pos = 0
+		restore = false
 
 		for (var i = 0; i < array_length(panel.tab_order); i++)
 		{

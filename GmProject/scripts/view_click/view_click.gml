@@ -19,9 +19,11 @@ function view_click(view, cam, ctrl = false)
 	cam_fov = view.surface_cam_fov
 	cam_near = view.surface_cam_near
 	cam_far_prev = view.surface_cam_far
-	var alphahash = render_alpha_hash;
-	var hashforce = render_alpha_hash_force;
-	var aamatrix = aa_matrix;
+
+	var alphahash, hashforce, aamatrix;
+	alphahash = render_alpha_hash
+	hashforce = render_alpha_hash_force
+	aamatrix = aa_matrix
 	render_alpha_hash = false
 	render_alpha_hash_force = true
 	aa_matrix = MAT_IDENTITY
@@ -34,9 +36,11 @@ function view_click(view, cam, ctrl = false)
 		render_world_done()
 	}
 	surface_reset_target()
+	
 	render_alpha_hash = alphahash
 	render_alpha_hash_force = hashforce
 	aa_matrix = aamatrix
+	
 	camera_apply(cam_window)
 	
 	var tl = surface_getpixel(surf, mouse_x - content_x, mouse_y - content_y);

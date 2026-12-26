@@ -8,8 +8,9 @@ function panel_tab_list_add(panel, pos, tab, restore = false)
 	if (!restore)
 	{
 		// Keep the order of hidden tabs when adding or moving a visible tab
-		var anchor = pos < panel.tab_list_amount ? panel.tab_list[pos] : null;
-		var oldpanel = tab.panel;
+		var anchor, oldpanel, order;
+		anchor = pos < panel.tab_list_amount ? panel.tab_list[pos] : null
+		oldpanel = tab.panel
 		
 		if (oldpanel != null && oldpanel != panel)
 		{
@@ -24,7 +25,7 @@ function panel_tab_list_add(panel, pos, tab, restore = false)
 			oldpanel.tab_order = oldorder
 		}
 
-		var order = [];
+		order = []
 		for (var i = 0; i < array_length(panel.tab_order); i++)
 		{
 			var entry = panel.tab_order[i];

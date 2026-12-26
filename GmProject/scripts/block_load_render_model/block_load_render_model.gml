@@ -153,8 +153,9 @@ function block_load_render_model(model, rot, uvlock, opaque, wei, res = null, pr
 						
 						for (var a = X; a <= Z; a++)
 						{
-							var mi = min(from[a], to[a]);
-							var ma = max(from[a], to[a]);
+							var mi, ma;
+							mi = min(from[a], to[a])
+							ma = max(from[a], to[a])
 							from[a] = snap(mi, 0.002)
 							to[a] = snap(ma, 0.002)
 						}
@@ -317,8 +318,9 @@ function block_load_render_model(model, rot, uvlock, opaque, wei, res = null, pr
 								
 								for (var a = X; a <= Y; a++)
 								{
-									var mi = min(uvfrom[a], uvto[a]);
-									var ma = max(uvfrom[a], uvto[a]);
+									var mi, ma;
+									mi = min(uvfrom[a], uvto[a])
+									ma = max(uvfrom[a], uvto[a])
 									uvfrom[a] = snap(mi, 0.01)
 									uvto[a] = snap(ma, 0.01)
 								}

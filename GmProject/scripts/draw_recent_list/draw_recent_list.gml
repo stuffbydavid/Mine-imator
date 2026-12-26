@@ -1,9 +1,9 @@
+/// @desc Draws a scrollable list of recent projects.
 /// @arg x
 /// @arg y
 /// @arg width
 /// @arg height
 /// @arg scrollbar
-/// @desc Draws a scrollable list of recent projects.
 
 function draw_recent_list(xx, yy, wid, hei, sb)
 {
