@@ -10,7 +10,6 @@ attribute vec3 in_Tangent;
 uniform float uNear; // static
 uniform float uFar; // static
 
-varying vec3 vPosition;
 varying vec2 vTexCoord;
 varying float vDepth;
 varying vec4 vColor;
@@ -28,12 +27,12 @@ uniform vec2 uTextureOffset;
 
 void main()
 {
-	vPosition = getWorldPosition(in_Position, in_Custom);
+	vec3 position = getWorldPosition(in_Position, in_Custom);
 	vTexCoord = in_TextureCoord + uTextureOffset;
 	
-	/// CppOnly gl_Position = gm_Matrices[MATRIX_VIEW_PROJECTION] * vec4(vPosition, 1.0);
+	/// CppOnly gl_Position = gm_Matrices[MATRIX_VIEW_PROJECTION] * vec4(position, 1.0);
 	#ifndef CPP_DEPTH_ONLY
-		gl_Position = getClipPosition(vPosition);
+		gl_Position = getClipPosition(position);
 	#endif
 	vDepth = gl_Position.z;
 	

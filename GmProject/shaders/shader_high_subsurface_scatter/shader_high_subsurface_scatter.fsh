@@ -41,8 +41,7 @@ void main()
 		float viewDepth = getDepth(vTexCoord);
 		
 		// Keep blur consistent with pixel depth
-		float sampleRadius = uProjMatrix[2][3] * viewDepth + uProjMatrix[3][3];
-		vec2 rad = vec2(uProjMatrix[0][0], uProjMatrix[1][1]) * sss / sampleRadius;
+		vec2 rad = vec2(uProjMatrix[0][0], uProjMatrix[1][1]) * sss / viewDepth;
 		rad *= 0.5;
 
 		if (dot(rad, rad) < 0.000001)

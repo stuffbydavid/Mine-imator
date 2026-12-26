@@ -202,13 +202,44 @@ float getFresnel(vec3 N, float f0, float roughness, vec3 camPos, vec3 pos)
 uniform float uSampleIndex;
 uniform int uAlphaHash;
 
-float hash(vec2 c)
+float getAlphaHash(vec2 c)
 {
-	return fract(10000.0 * sin(17.0 * c.x + 0.1 * c.y) *
-	(0.1 + abs(sin(13.0 * c.y + c.x))));
+	vec3 p = fract(vec3(c.xyx) * 0.1031);
+	p += dot(p, p.yzx + 33.33);
+	return fract((p.x + p.y) * p.z);
 }
 
-void handleAlphaDiscard(vec3 pos, inout vec4 col)
+// Evenly spread threshold, shuffled per pixel and layer
+float getAlphaThreshold()
+{
+	// Separate layers by depth
+	vec2 pixel = floor(gl_FragCoord.xy);
+	float depth = abs(log2(gl_FragCoord.w)) * 64.0;
+	if (depth < 0.001)
+		depth = gl_FragCoord.z * 4096.0;
+	
+	// Shift layers every 4 samples to avoid speckles
+	float index = floor(uSampleIndex + 0.5);
+	float offset = getAlphaHash(pixel + floor(index / 4.0) * vec2(11.0, 23.0));
+	float layer = mod(floor(depth + offset), 4096.0);
+	float seed = getAlphaHash(pixel + layer * vec2(37.0, 17.0)) * 4096.0;
+	
+	float threshold = getAlphaHash(vec2(seed, 511.0));
+	float weight = 0.5;
+	for (int i = 0; i < 8; i++)
+	{
+		float next = floor(index * 0.5);
+		float bit = index - next * 2.0;
+		float flip = step(0.5, getAlphaHash(vec2(seed + float(i) * 61.0, next)));
+		threshold += abs(bit - flip) * weight;
+		weight *= 0.5;
+		index = next;
+	}
+	
+	return fract(threshold);
+}
+
+void handleAlphaDiscard(inout vec4 col)
 {
 	#ifndef CPP_OPAQUE
 		if (col.a > .99)
@@ -217,9 +248,9 @@ void handleAlphaDiscard(vec3 pos, inout vec4 col)
 		if (col.a <= 0.0)
 			discard;
 		
-		if (uAlphaHash > 0)
+		if (uAlphaHash > 0 && col.a < 1.0)
 		{
-			if (col.a < hash(vec2(hash(pos.xy + (uSampleIndex / 255.0)), pos.z + (uSampleIndex / 255.0))))
+			if (col.a < getAlphaThreshold())
 				discard;
 			else
 				col.a = 1.0;

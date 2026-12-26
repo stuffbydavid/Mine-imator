@@ -17,7 +17,7 @@ void main()
 	if (col.a < 0.001)
 		discard;
 
-	handleAlphaDiscard(vPosition, col);
+	handleAlphaDiscard(col);
 	
 	gl_FragColor = vec4((distance(vPosition, uEye) - uNear) / (uFar - uNear));
 }

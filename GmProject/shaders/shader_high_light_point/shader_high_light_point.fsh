@@ -254,7 +254,7 @@ void main()
 	vec3 lightCol = uLightColor.rgb * uLightStrength;
 	vec3 receiverNormal = normalize(vNormal);
 	
-	handleAlphaDiscard(vPosition, baseColor);
+	handleAlphaDiscard(baseColor);
 	
 	if (uIsSky == 0)
 	{

@@ -8,7 +8,6 @@ attribute vec3 in_Tangent;
 
 uniform vec4 uBlendColor;
 
-varying vec3 vPosition;
 varying vec2 vTexCoord;
 varying vec4 vColor;
 
@@ -20,9 +19,9 @@ uniform vec2 uTextureOffset;
 
 void main()
 {
-	vPosition = getWorldPosition(in_Position, in_Custom);
+	vec3 position = getWorldPosition(in_Position, in_Custom);
 	vColor = getVertexColor(in_Custom) * uBlendColor;
 	vTexCoord = in_TextureCoord + uTextureOffset;
 	
-	gl_Position = getClipPosition(vPosition);
+	gl_Position = getClipPosition(position);
 }
