@@ -432,9 +432,10 @@ function app_startup_lists()
 	
 	// Organized list
 	transition_list_order = ds_list_create()
+	ds_list_add(transition_list_order, "auto")
 	
 	for (var i = 0; i < ds_list_size(transition_list); i++)
-		if (!string_contains(transition_list[|i], "ease"))
+		if (!string_contains(transition_list[|i], "ease") && transition_list[|i] != "auto")
 			ds_list_add(transition_list_order, transition_list[|i])
 	
 	for (var i = 0; i < ds_list_size(transition_list); i++)
