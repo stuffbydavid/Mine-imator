@@ -68,6 +68,20 @@ function new_transition_texture_map(w, h, padding, center)
 			}
 			
 			draw_stroke(points, thickness * aa)
+			
+			// Keyframe, with a gap around it
+			if (transition = "auto")
+			{
+				var midx, midy, size;
+				midx = w * aa / 2
+				midy = h * aa / 2
+				size = round(boxw * 0.2) * aa
+				
+				draw_set_alpha(0)
+				draw_circle_ext(midx, midy, size + 1.5 * aa, 0, 4, c_white, 1)
+				draw_set_alpha(1)
+				draw_circle_ext(midx, midy, size, 0, 4, c_white, 1)
+			}
 		}
 		surface_reset_target()
 		
