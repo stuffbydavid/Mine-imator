@@ -89,6 +89,12 @@ vec4 getColor(vec2 coord, float blur)
 	return baseColor;
 }
 
+// Get how much of a blurred tap reaches this pixel
+float getReach(float tapBlur, float radius, float blur)
+{
+	return smoothstep(0.5, 1.0, tapBlur / max(radius * blur, 0.0001));
+}
+
 void main()
 {
 	vec2 texelSize = 1.0 / uScreenSize;
@@ -130,6 +136,7 @@ void main()
 			}
 		}
 
+		float frontAmount = blurTex.r / (blurTex.r + blurTex.g);
 		vec4 color = vec4(0.0);
 		float totalWeight = 0.0;
 
@@ -162,8 +169,14 @@ void main()
 			float rim = smoothstep(0.0, 1.0, weightRadius);
 			float weight = (1.0 + max(uBias, 0.0) * rim) * aperture.z;
 			vec2 tex = vTexCoord + texelSize * (aperture.xy * blur * screenSampleSize);
-			float sampleBlur = getBlur(tex);
-			float tapWeight = weight * (1.0 - (1.0 - sampleBlur) * blur);
+			vec3 sampleCoc = texture2D(uBlurBuffer, tex).rgb;
+			float sampleBlur = clamp(sampleCoc.r + sampleCoc.g, 0.0, 1.0);
+
+			// Reject sharp taps from back blur, but let front blur spread over them
+			float tapBlur = clamp(sampleCoc.r + sampleCoc.b, 0.0, 1.0);
+			float backWeight = getReach(tapBlur, weightRadius, blur);
+			float frontWeight = 1.0 - (1.0 - tapBlur) * blur;
+			float tapWeight = weight * mix(backWeight, frontWeight, frontAmount);
 			color += getColor(tex, sampleBlur) * tapWeight;
 			totalWeight += tapWeight;
 		}
