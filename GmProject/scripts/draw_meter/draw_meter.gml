@@ -35,7 +35,7 @@ function draw_meter(name, xx, yy, wid, value, minval, maxval, def, snapval, tbx,
 	slidermouseon = !compact && app_mouse_box(xx, yy + 24, wid, thumbhei + 8) && content_mouseon
 	
 	// Textbox
-	microani_set(name, script, false, false, false)
+	microani_set(name, script, false, false, false, locked)
 	draw_dragger(name + "/input", xx + wid - dragger_width, yy, dragger_width, value, dragmul, minval, maxval, def, snapval, tbx, script, null, false)
 	
 	inputfocus = microani_arr[e_microani.ACTIVE]
@@ -45,7 +45,7 @@ function draw_meter(name, xx, yy, wid, value, minval, maxval, def, snapval, tbx,
 		tbx.text = string_decimals(value)
 	
 	// Label
-	microani_set(name, script, (window_busy = name) || slidermouseon, slidermouseon && mouse_left, false, false, 1, false)
+	microani_set(name, script, (window_busy = name) || slidermouseon, slidermouseon && mouse_left, false)
 	microani_update(slidermouseon, slidermouseon && mouse_left, window_busy = name, locked, mouseon || (window_busy = name + "/input/press" || window_focus = string(tbx)))
 	
 	var labelcolor, labelalpha;
@@ -147,12 +147,12 @@ function draw_meter(name, xx, yy, wid, value, minval, maxval, def, snapval, tbx,
 	draw_box(linex + (pos - linex), dragy - 1, linewid - (pos - linex), 2, false, color, alpha)
 	
 	color = merge_color(c_accent, c_text_tertiary, microani_arr[e_microani.DISABLED])
-	alpha = merge_color(a_accent, a_text_tertiary, microani_arr[e_microani.DISABLED])
+	alpha = lerp(a_accent, a_text_tertiary, microani_arr[e_microani.DISABLED])
 	draw_box(linex, dragy - 1, pos - linex, 2, false, color, alpha)
 	
 	// Dragger
 	color = merge_color(c_accent, c_accent_hover, microani_arr[e_microani.HOVER])
-	color = merge_color(color, c_accent_pressed, max(microani_arr[e_microani.ACTIVE], microani_arr[e_microani.PRESS]))
+	color = merge_color(color, c_accent_pressed, microani_arr[e_microani.FOCUS])
 	color = merge_color(color, c_text_tertiary, microani_arr[e_microani.DISABLED])
 	alpha = lerp(1, a_text_tertiary, microani_arr[e_microani.DISABLED])
 	

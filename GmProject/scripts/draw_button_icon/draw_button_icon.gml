@@ -21,7 +21,10 @@ function draw_button_icon(name, xx, yy, wid, hei, value, icon, script = null, di
 		tip_set(text_get(tip), xx, yy, wid, hei)
 	
 	if (xx + wid < content_x || xx > content_x + content_width || yy + hei < content_y || yy > content_y + content_height)
+	{
+		current_microani = microani_offscreen
 		return 0
+	}
 
 	if (background)
 	{
@@ -37,25 +40,26 @@ function draw_button_icon(name, xx, yy, wid, hei, value, icon, script = null, di
 	if (mouseon)
 		mouse_cursor = cr_handpoint
 	
-	microani_set(name, script, mouseon, mouseon && mouse_left, value)
+	microani_set(name, script, mouseon, mouseon && mouse_left, value, disabled)
 	
 	// Hover outline
 	draw_box_hover(xx, yy, wid, hei, microani_arr[e_microani.PRESS])
 	
 	// Background
-	var onbackcolor, onbackalpha, offbackcolor, offbackalpha;
+	var focus, onhover, onpress, onbackcolor, onbackalpha, offbackcolor, offbackalpha;
+	focus = (animated ? microani_arr[e_microani.PRESS] : microani_arr[e_microani.FOCUS])
+	onhover = (animated ? 0 : (microani_arr[e_microani.HOVER] * microani_arr[e_microani.ACTIVE]))
+	onpress = (animated ? 0 : microani_arr[e_microani.ACTIVE_PRESS])
 	offbackcolor = c_overlay
-	offbackcolor = merge_color(offbackcolor, c_accent_overlay, microani_arr[e_microani.PRESS])
 	offbackalpha = lerp(0, a_overlay, microani_arr[e_microani.HOVER])
-	offbackalpha = lerp(offbackalpha, a_accent_overlay, microani_arr[e_microani.PRESS])
 	
-	onbackcolor = merge_color(c_accent_overlay, c_overlay, microani_arr[e_microani.HOVER])
-	onbackcolor = merge_color(onbackcolor, c_accent_overlay, microani_arr[e_microani.PRESS])
-	onbackalpha = lerp(a_accent_overlay, a_overlay, microani_arr[e_microani.HOVER])
-	onbackalpha = lerp(onbackalpha, a_accent_overlay, microani_arr[e_microani.PRESS])
+	onbackcolor = merge_color(c_accent_overlay, c_overlay, onhover)
+	onbackcolor = merge_color(onbackcolor, c_accent_overlay, onpress)
+	onbackalpha = lerp(a_accent_overlay, a_overlay, onhover)
+	onbackalpha = lerp(onbackalpha, a_accent_overlay, onpress)
 	
-	onbackcolor = merge_color(offbackcolor, onbackcolor, microani_arr[e_microani.ACTIVE] * !animated)
-	onbackalpha = lerp(offbackalpha, onbackalpha, microani_arr[e_microani.ACTIVE] * !animated)
+	onbackcolor = merge_color(offbackcolor, onbackcolor, focus)
+	onbackalpha = lerp(offbackalpha, onbackalpha, focus)
 	onbackalpha = lerp(onbackalpha, 0, microani_arr[e_microani.DISABLED])
 	
 	var oniconcolor, oniconalpha;
@@ -72,17 +76,15 @@ function draw_button_icon(name, xx, yy, wid, hei, value, icon, script = null, di
 		var officoncolor, officonalpha, dropdown;
 		dropdown = (icon = icons.CHEVRON_DOWN_TINY)
 		officoncolor = merge_color(dropdown ? c_text_tertiary : c_text_secondary, c_text_main, microani_arr[e_microani.HOVER])
-		officoncolor = merge_color(officoncolor, c_accent, microani_arr[e_microani.PRESS])
 		officonalpha = lerp(dropdown ? a_text_tertiary : a_text_secondary, a_text_main, microani_arr[e_microani.HOVER])
-		officonalpha = lerp(officonalpha, 1, microani_arr[e_microani.PRESS])
 
-		oniconcolor = merge_color(c_accent, c_accent_hover, microani_arr[e_microani.HOVER])
-		oniconcolor = merge_color(oniconcolor, c_accent_pressed, microani_arr[e_microani.PRESS])
-		oniconalpha = merge_color(a_accent, a_accent_hover, microani_arr[e_microani.HOVER])
-		oniconalpha = merge_color(oniconalpha, a_accent_pressed, microani_arr[e_microani.PRESS])
+		oniconcolor = merge_color(c_accent, c_accent_hover, onhover)
+		oniconcolor = merge_color(oniconcolor, c_accent_pressed, onpress)
+		oniconalpha = lerp(a_accent, a_accent_hover, onhover)
+		oniconalpha = lerp(oniconalpha, a_accent_pressed, onpress)
 
-		oniconcolor = merge_color(officoncolor, oniconcolor, microani_arr[e_microani.ACTIVE] * !animated)
-		oniconalpha = lerp(officonalpha, oniconalpha, microani_arr[e_microani.ACTIVE] * !animated)
+		oniconcolor = merge_color(officoncolor, oniconcolor, focus)
+		oniconalpha = lerp(officonalpha, oniconalpha, focus)
 		oniconcolor = merge_color(oniconcolor, c_text_tertiary, microani_arr[e_microani.DISABLED])
 		oniconalpha = lerp(oniconalpha, a_text_tertiary * disabledbuttonalpha, microani_arr[e_microani.DISABLED])
 	}

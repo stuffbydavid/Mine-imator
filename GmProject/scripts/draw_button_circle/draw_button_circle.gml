@@ -29,10 +29,10 @@ function draw_button_circle(label, xx, yy, rad = 32, type = e_button.FILLED, col
 	
 	mouseon = app_mouse_box(xx - rad-2, yy - rad-2, w + 4, h + 4, "view/click") && content_mouseon && !disabled
 	mouseclick = mouseon && mouse_left
-	microani_set(label, script, mouseon, mouseclick, false)
+	microani_set(label, script, mouseon, mouseclick, false, disabled)
 	
 	var focus, backcolor, backalpha, linecolor, linealpha, contentcolor, contentalpha, contentx;
-	focus = (script = null ? 0 : max(microani_arr[e_microani.ACTIVE], microani_arr[e_microani.PRESS]))
+	focus = (script = null ? 0 : microani_arr[e_microani.FOCUS])
 	
 	if (type = e_button.FILLED || type = e_button.IMPORT_SELECTION)
 	{

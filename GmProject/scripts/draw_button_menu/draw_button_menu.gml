@@ -69,16 +69,15 @@ function draw_button_menu(name, type, xx, yy, wid, hei, value, text, script, dis
 	
 	flip = (yy + hei + hei * 8 > window_height)
 	
-	microani_set(nameid, null, false, false, false, false, 1.5, false, 0.5)
+	microani_set(nameid, null, false, false, (menuactive && !menuhide), disabled, ((menuactive && !menuhide) ? !flip : flip), 0.5)
 	
-	var textcolor, textalpha, bordercolor, borderalpha, chevroncolor, chevronalpha, fadealpha, animation;
+	var textcolor, textalpha, bordercolor, borderalpha, chevroncolor, chevronalpha, animation;
 	textcolor = merge_color(c_text_secondary, c_text_main, microani_arr[e_microani.HOVER])
 	textcolor = merge_color(textcolor, c_accent, microani_arr[e_microani.ACTIVE])
 	textcolor = merge_color(textcolor, c_text_tertiary, microani_arr[e_microani.DISABLED])
 	textalpha = lerp(a_text_secondary, a_text_main, microani_arr[e_microani.HOVER])
 	textalpha = lerp(textalpha, a_accent, microani_arr[e_microani.ACTIVE])
 	textalpha = lerp(textalpha, a_text_tertiary, microani_arr[e_microani.DISABLED])
-	fadealpha = microani_arr[e_microani.FADE]
 	animation = current_microani
 	
 	// Caption
@@ -108,12 +107,10 @@ function draw_button_menu(name, type, xx, yy, wid, hei, value, text, script, dis
 			wid -= capwid
 			xx += capwid
 		}
-		
-		animation.fade.value = 1
 	}
 
 	if (type != e_menu.LIST_SEAMLESS && tip != "")
-		microani_set(nameid, null, false, false, false, false, 1.5, false, 0.5)
+		microani_set(nameid, null, false, false, false, false, false, 0.5)
 	
 	if (menuactive)
 	{
@@ -143,7 +140,7 @@ function draw_button_menu(name, type, xx, yy, wid, hei, value, text, script, dis
 	borderalpha = lerp(borderalpha, a_accent, microani_arr[e_microani.ACTIVE])
 	
 	draw_box(xx, yy, wid, hei, false, c_input_background, draw_get_alpha())
-	draw_outline(xx, yy, wid, hei, 1, bordercolor, borderalpha * fadealpha, true)
+	draw_outline(xx, yy, wid, hei, 1, bordercolor, borderalpha, true)
 	
 	draw_box_hover(xx, yy, wid, hei, microani_arr[e_microani.PRESS])
 	
@@ -178,7 +175,7 @@ function draw_button_menu(name, type, xx, yy, wid, hei, value, text, script, dis
 	if (clipitem)
 		clip_begin(xx, yy, wid, hei)
 	
-	list_item_draw(item, xx, yy + floor(((animation.goal_ease * 2) - 1) * 12), wid, hei, false, null, null, false)
+	list_item_draw(item, xx, yy + round(((animation.goal_ease * 2) - 1) * 12), wid, hei, false, null, null, false)
 	instance_destroy(item)
 	
 	if (clipitem)
@@ -242,8 +239,8 @@ function draw_button_menu(name, type, xx, yy, wid, hei, value, text, script, dis
 	chevronalpha = lerp(chevronalpha, a_accent, microani_arr[e_microani.ACTIVE])
 	chevronalpha = lerp(chevronalpha, a_text_tertiary, microani_arr[e_microani.DISABLED])
 	
-	draw_image(spr_icons, icons.CHEVRON_DOWN_TINY, xx + wid - 12, yy + hei / 2, 1, 1, chevroncolor, chevronalpha * (1 - microani_arr[e_microani.CUSTOM_LINEAR]))
-	draw_image(spr_icons, icons.CHEVRON_UP_TINY, xx + wid - 12, yy + hei / 2, 1, 1, chevroncolor, chevronalpha * microani_arr[e_microani.CUSTOM_LINEAR])
+	draw_image(spr_icons, icons.CHEVRON_DOWN_TINY, xx + wid - 12, yy + hei / 2, 1, 1, chevroncolor, chevronalpha * (1 - microani_arr[e_microani.CUSTOM]))
+	draw_image(spr_icons, icons.CHEVRON_UP_TINY, xx + wid - 12, yy + hei / 2, 1, 1, chevroncolor, chevronalpha * microani_arr[e_microani.CUSTOM])
 	
 	// Disabled overlay
 	draw_box(xx, yy, wid, hei, false, c_overlay, a_overlay * microani_arr[e_microani.DISABLED])

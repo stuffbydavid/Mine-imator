@@ -43,7 +43,7 @@ function draw_button_color(name, xx, yy, w, color, def, hsvmode, script, samerow
 		mouse_cursor = cr_handpoint
 	
 	click = context_menu_area(xx, yy, w, h, "context_menu/value", color, e_context_type.COLOR, script, def)
-	microani_set(name, script, mouseon, mouseclick, active, false, 1, true)
+	microani_set(name, script, mouseon, mouseclick, active, false, true)
 	
 	// Draw button
 	var col, alpha, labelcolor, labelalpha;
