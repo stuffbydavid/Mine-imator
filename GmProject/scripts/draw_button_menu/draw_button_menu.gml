@@ -258,7 +258,6 @@ function draw_button_menu(name, type, xx, yy, wid, hei, value, text, script, dis
 		menu_armor_piece_data = popup_armor_editor.piece_data_id
 		
 		var m = new_obj(obj_menu);
-		m.menu_ani = 0
 		m.menu_value = value
 		m.menu_name = nameid
 		m.menu_include_tl_edit = (m.menu_name != "timeline_editor/parent" &&
@@ -336,7 +335,7 @@ function draw_button_menu(name, type, xx, yy, wid, hei, value, text, script, dis
 	}
 	
 	// Quick, re-open!
-	if (mouseon && mouse_left_released && menuhide)
+	if (mouseon && mouse_left_released && menuhide && menu_name_closed != nameid)
 	{
 		window_busy = "menu"
 		window_focus = string(menu_search_tbx)
@@ -346,7 +345,7 @@ function draw_button_menu(name, type, xx, yy, wid, hei, value, text, script, dis
 	}
 	
 	// Check click
-	if (!menuactive && mouseon && mouse_left_released && !menuhide)
+	if (!menuactive && mouseon && mouse_left_released && menu_name_closed != nameid)
 	{
 		var m = null;
 		for (var i = 0; i < ds_list_size(menu_list); i++)
@@ -361,8 +360,6 @@ function draw_button_menu(name, type, xx, yy, wid, hei, value, text, script, dis
 		if (m = null)
 			m = new_obj(obj_menu)
 		
-		m.menu_busy_prev = window_busy
-		
 		window_busy = "menu"
 		window_focus = ""//string(menu_scroll_vertical)
 		app_mouse_clear()
@@ -373,7 +370,6 @@ function draw_button_menu(name, type, xx, yy, wid, hei, value, text, script, dis
 		m.menu_temp_edit = temp_edit
 		m.menu_script = script
 		m.menu_value = value
-		m.menu_ani = 0
 		m.menu_ani_type = "show"
 		m.menu_flip = flip
 		m.menu_x = xx

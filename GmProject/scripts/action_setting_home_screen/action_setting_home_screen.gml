@@ -17,6 +17,7 @@ function action_setting_home_screen()
 	project_reset()
 	window_busy = ""
 	
+	settings_menu_name = ""
 	settings_menu_ani = 0
 	settings_menu_ani_type = ""
 	

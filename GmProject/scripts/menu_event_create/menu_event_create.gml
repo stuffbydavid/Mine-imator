@@ -10,7 +10,7 @@ function menu_event_create()
 	menu_value = null
 	menu_model_armor_variant = false
 	
-	menu_ani = 0
+	menu_ani = new value_animation()
 	menu_ani_ease = 0
 	menu_ani_type = ""
 	
@@ -47,7 +47,8 @@ function menu_event_create()
 	menu_steps = 0
 	menu_floating = false
 	
-	menu_busy_prev = ""
+	menu_box_y = 0
+	menu_box_h = 0
 	
 	menu_nav_use = false
 	menu_nav_index = 0

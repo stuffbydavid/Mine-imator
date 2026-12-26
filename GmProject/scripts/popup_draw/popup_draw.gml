@@ -17,13 +17,13 @@ function popup_draw()
 	
 	if (popup_ani_type = "show")
 	{
-		popup_ani = min(1, test_reduced_motion(1, (popup_ani + 0.075 * delta)))
+		popup_ani = min(1, popup_ani + animation_step(150))
 		if (popup_ani = 1)
 			popup_ani_type = ""
 	}
 	else if (popup_ani_type = "hide")
 	{
-		popup_ani = max(0, test_reduced_motion(0, (popup_ani - 0.075 * delta)))
+		popup_ani = max(0, popup_ani - animation_step(100))
 		
 		if (popup_switch_to && popup_ani = 0)
 		{
@@ -51,8 +51,7 @@ function popup_draw()
 	
 	if (!popup_current || (popup_ani_type = "hide" && popup_switch_to = null))
 	{
-		popup_block_ani = max(0, test_reduced_motion(0, (popup_block_ani - 0.075 * delta)))
-		popup_block_ani_ease = "easeincirc"
+		popup_block_ani = max(0, popup_block_ani - animation_step(100))
 		
 		popup_mouseon = false
 		
@@ -61,19 +60,17 @@ function popup_draw()
 	}
 	else if (popup_current.block || (popup_switch_to != null && popup_switch_to.block && popup_ani_type = "hide"))
 	{
-		popup_block_ani = min(1, test_reduced_motion(1, (popup_block_ani + 0.05 * delta)))
-		popup_block_ani_ease = "easeoutcirc"
+		popup_block_ani = min(1, popup_block_ani + animation_step(150))
 	}
 	else
 	{
-		popup_block_ani = max(0, test_reduced_motion(0, (popup_block_ani - 0.05 * delta)))
-		popup_block_ani_ease = "easeincirc"
+		popup_block_ani = max(0, popup_block_ani - animation_step(100))
 	}
 	
 	if (window_busy = "popup/move")
 		draw_set_alpha(0.5)
 	else
-		draw_set_alpha(popup_current.height_ready ? ease("easeoutcirc", popup_ani) : 0)
+		draw_set_alpha(popup_current.height_ready ? popup_ani : 0)
 	
 	if (window_busy = "popup/" + popup_current.name)
 		window_busy = ""
