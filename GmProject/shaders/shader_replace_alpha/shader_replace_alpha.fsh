@@ -16,7 +16,7 @@ void main()
 	vec2 tex = vTexCoord;
 	vec4 basecolor = texture2D(uTexture, tex) * vColor;
 	
-	handleAlphaDiscard(vPosition, basecolor);
+	handleAlphaDiscard(basecolor);
 	
 	if (uColorsExt > 0)
 		applyColorTransform(basecolor, true);

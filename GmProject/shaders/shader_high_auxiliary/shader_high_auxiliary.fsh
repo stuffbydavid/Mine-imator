@@ -24,7 +24,7 @@ void main()
 	vec2 tex = vTexCoord;
 	vec4 baseColor = vColor * texture2D(uTexture, tex);
 	
-	handleAlphaDiscard(vPosition, baseColor);
+	handleAlphaDiscard(baseColor);
 	
 	// Get material data
 	float roughness, metallic, emissive, F0, sss;

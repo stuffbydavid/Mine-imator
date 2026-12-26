@@ -14,6 +14,6 @@ void main()
 	vec2 tex = vTexCoord;
 	vec4 baseColor = vColor * texture2D(uTexture, tex);
 	
-	handleAlphaDiscard(vPosition, baseColor);
+	handleAlphaDiscard(baseColor);
 	gl_FragColor = vec4(vec3(getFog(vPosition, uCameraPosition)), 1.0);
 }

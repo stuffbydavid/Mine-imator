@@ -2,13 +2,12 @@ varying vec2 vTexCoord;
 
 uniform sampler2D uDepthBuffer;
 uniform sampler2D uNormalBuffer;
-uniform sampler2D uNoiseBuffer;
 uniform sampler2D uMaterialBuffer;
 
 uniform vec2 uScreenSize;
-uniform float uNoiseSize;
 
 #pragma shady: inline(common_util.NORMAL_BUFFER_LIB)
+#pragma shady: inline(common_util.BLUE_NOISE_SAMPLING_LIB)
 #pragma shady: inline(common_util.DEPTH_BUFFER_LIB)
 #pragma shady: inline(common_util.TBN_LIB)
 #pragma shady: inline(common_util.BLUE_NOISE_DIRECTION_LIB)
@@ -30,14 +29,14 @@ void main()
 		{
 			// Sample buffers
 			vec3 normal	= unpackNormal(texture2D(uNormalBuffer, vTexCoord));
-			vec4 noise	= texture2D(uNoiseBuffer, vTexCoord * (uScreenSize / uNoiseSize));
+			vec3 noise	= sampleBlueNoise(vTexCoord * uScreenSize);
 		
 			// Calculate ray direction
 			vec3 rayPos	 = posFromBuffer(vTexCoord, depth);
 			vec3 reference = (abs(normal.z) < 0.999 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0));
 			mat3 mat = getTBN(normal, cross(reference, normal));
 		
-			vec3 rayDir = normalize(mat * unpackBlueNoiseDirection(noise));
+			vec3 rayDir = normalize(mat * unpackBlueNoiseDirection(noise.rg));
 		
 			if (dot(normal, rayDir) > 0.0)
 			{

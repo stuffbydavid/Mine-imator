@@ -5,12 +5,10 @@ varying vec2 vTexCoord;
 uniform sampler2D uDepthBuffer;
 uniform sampler2D uNormalBuffer;
 uniform sampler2D uMaterialBuffer;
-uniform sampler2D uNoiseBuffer;
 
 uniform mat4 uProjMatrix;
 
 uniform vec2 uScreenSize;
-uniform float uNoiseSize;
 
 uniform vec3 uKernel[SAMPLES];
 uniform float uRadius;
@@ -18,6 +16,7 @@ uniform float uPower;
 uniform vec4 uColor;
 
 #pragma shady: inline(common_constants.MATH)
+#pragma shady: inline(common_util.BLUE_NOISE_SAMPLING_LIB)
 #pragma shady: inline(common_util.TBN_LIB)
 #pragma shady: inline(common_util.DEPTH_BUFFER_LIB)
 #pragma shady: inline(common_util.NORMAL_BUFFER_LIB)
@@ -54,8 +53,7 @@ void main()
 	vec3 normal = normalize(unpackNormal(originNormalData));
 	
 	// Random angle from noise
-	vec2 noiseScale = uScreenSize / uNoiseSize;
-	float theta = texture2D(uNoiseBuffer, vTexCoord * noiseScale).r * TWO_PI;
+	float theta = sampleBlueNoise(vTexCoord * uScreenSize).r * TWO_PI;
 	
 	// Construct kernel basis matrix
 	vec3 reference = (abs(normal.z) < 0.999 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0));

@@ -10,7 +10,6 @@ uniform float uNear; // static
 uniform float uFar; // static
 uniform int uCameraDepth; // static
 
-varying vec3 vPosition;
 varying vec2 vTexCoord;
 varying float vDepth;
 varying vec4 vColor;
@@ -24,13 +23,13 @@ uniform vec2 uTextureOffset;
 
 void main()
 {
-	vPosition = getWorldPosition(in_Position, in_Custom);
+	vec3 position = getWorldPosition(in_Position, in_Custom);
 	vTexCoord = in_TextureCoord + uTextureOffset;
 	
-	gl_Position = getClipPosition(vPosition);
+	gl_Position = getClipPosition(position);
 	if (uCameraDepth == 1)
 	{
-		vec4 depthPos = gm_Matrices[MATRIX_VIEW] * vec4(vPosition, 1.0);
+		vec4 depthPos = gm_Matrices[MATRIX_VIEW] * vec4(position, 1.0);
 		vDepth = (depthPos.z - uNear) / (uFar - uNear);
 	}
 	else
