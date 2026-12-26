@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"popup_about_confirm",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"popup_about_confirm",
+  "parent":{
+    "name":"About",
+    "path":"folders/Scripts/App/Interface/Popups/About.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

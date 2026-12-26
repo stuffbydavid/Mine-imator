@@ -149,13 +149,13 @@ T* makeObject(Args&&... args)
 
 class String;
 
-// String to file path conversion
+// String to file path conversion.
 inline fs::path fsPath(const std::string& value)
 {
 	return fs::u8path(value);
 }
 
-// File path to string conversion
+// File path to string conversion.
 inline String fsString(const fs::path& value);
 
 bool cultureStringLess(const String& left, const String& right);

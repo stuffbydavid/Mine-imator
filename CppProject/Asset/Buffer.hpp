@@ -8,10 +8,10 @@ namespace CppProject
 	// Buffer asset
 	struct Buffer : Asset
 	{
-		// Creates a buffer for reading
+		// Creates a buffer for reading.
 		Buffer(StringType filename);
 
-		// Creates a buffer for writing
+		// Creates a buffer for writing.
 		Buffer(IntType size, BoolType grow, IntType align);
 
 		// Writes a value to the buffer at the given position and increments it.

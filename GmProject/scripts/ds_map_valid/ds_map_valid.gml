@@ -1,7 +1,6 @@
-/// ds_map_valid(id)
-/// @arg id
+/// CppSeparate BoolType ds_map_valid(VarType)
 
 function ds_map_valid(map)
 {
-	return (is_real(map) && ds_exists(map, ds_type_map))
+	return (is_handle(map) && ds_exists(map, ds_type_map))
 }

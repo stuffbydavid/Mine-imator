@@ -1,5 +1,5 @@
-/// state_vars_set_value(vars, name, value)
-/// @arg vars
+/// @desc Sets a single value in the array of name-value pairs.
+/// @arg variables
 /// @arg name
 /// @arg value
 

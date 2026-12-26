@@ -1,6 +1,3 @@
-/// debug_ds_map(map)
-/// @arg map
-
 function debug_ds_map(map)
 {
 	var keylist, key;

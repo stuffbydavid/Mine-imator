@@ -1,5 +1,7 @@
-# Usage: ./Setup.ps1 [Qt|OpenSSL|FFmpeg|Libzip|OpenAL|VisualStudio|CppGen|Release] [x64|x86]
-#   Qt|OpenSSL|FFmpeg|Libzip|OpenAL:
+# Usage: .\Setup.ps1 [Qt|External|OpenSSL|FFmpeg|Libzip|OpenAL|Zstd|Assimp|VisualStudio|CppGen|Release] [x64|x86]
+#   External:
+#       Builds all libraries except Qt
+#   Qt|OpenSSL|FFmpeg|Libzip|OpenAL|Zstd|Assimp:
 #       Unzips or downloads external libraries into DEV_DIR, then builds them
 #   VisualStudio:
 #       Generates and opens a Visual Studio 2022/2026 solution
@@ -29,9 +31,10 @@ if (-not $env:DEV_DIR) {
 }
 
 $actionKey = $Action.ToLowerInvariant()
-$validActions = @("qt", "openssl", "ffmpeg", "libzip", "openal", "visualstudio", "cppgen", "release")
+$externalLibraries = @("openssl", "ffmpeg", "libzip", "openal", "zstd", "assimp")
+$validActions = @("qt", "external", "visualstudio", "cppgen", "release") + $externalLibraries
 if ($actionKey -notin $validActions) {
-    throw "Unknown action '$Action'. Use Qt, OpenSSL, FFmpeg, Libzip, OpenAL, VisualStudio, CppGen or Release."
+    throw "Unknown action '$Action'. Use Qt, External, OpenSSL, FFmpeg, Libzip, OpenAL, Zstd, Assimp, VisualStudio, CppGen or Release."
 }
 
 $architectureKey = $Architecture.ToLowerInvariant()
@@ -63,12 +66,14 @@ $buildReleaseDirectory = Join-Path $PSScriptRoot "build-release${architectureSuf
 $qtVersion = "5.15.19"
 $qtRef = "v${qtVersion}-lts-lgpl"
 $qtFolderName = "${qtVersion}${architectureSuffix}"
+$jomVersion = "1.1.7"
+$openSslVersion = "3.5.10"
 $ffmpegVersion = "5.1.10"
 $x264Revision = "0480cb05"
 $libzipVersion = "1.11.4"
 $openAlVersion = "1.24.3"
-$openSslVersion = "3.0.21"
-$jomVersion = "1.1.7"
+$zstdVersion = "1.5.7"
+$assimpVersion = "6.0.6"
 
 $devDirectory = [System.IO.Path]::GetFullPath($env:DEV_DIR)
 if (-not (Test-Path -LiteralPath $devDirectory -PathType Container)) {
@@ -95,7 +100,9 @@ function Get-SafeSourceTarget {
         "x264\x264-master",
         "Libzip\libzip-$libzipVersion",
         "OpenAL\openal-soft-$openAlVersion",
-        "OpenSSL\openssl-$openSslVersion"
+        "OpenSSL\openssl-$openSslVersion",
+        "Zstd\zstd-$zstdVersion",
+        "Assimp\assimp-$assimpVersion"
     )
     if ($allowedRelativePaths -notcontains $RelativePath) {
         throw "Unexpected source directory request: $RelativePath"
@@ -160,6 +167,22 @@ function Ensure-SourceArchive {
                     Marker = "CMakeLists.txt"
                 }
             }
+            "zstd" {
+                @{
+                    Archive = "zstd-$zstdVersion.tar.gz"
+                    Destination = Join-Path $devDirectory "Zstd"
+                    RelativePath = "Zstd\zstd-$zstdVersion"
+                    Marker = "build\cmake\CMakeLists.txt"
+                }
+            }
+            "assimp" {
+                @{
+                    Archive = "assimp-$assimpVersion-src.tar.gz"
+                    Destination = Join-Path $devDirectory "Assimp"
+                    RelativePath = "Assimp\assimp-$assimpVersion"
+                    Marker = "CMakeLists.txt"
+                }
+            }
             default { throw "Unknown source library: $library" }
         }
 
@@ -209,15 +232,23 @@ function Remove-BuildDirectory {
     param([Parameter(Mandatory = $true)][string] $Path)
 
     $resolvedPath = [System.IO.Path]::GetFullPath($Path)
-    $isUnderKnownLibrary = @("Qt", "OpenSSL", "FFmpeg", "x264", "Libzip", "OpenAL") |
-        ForEach-Object { [System.IO.Path]::GetFullPath((Join-Path $devDirectory $_)) } |
-        Where-Object {
-            $resolvedPath.StartsWith(
-                $_ + [System.IO.Path]::DirectorySeparatorChar,
-                [System.StringComparison]::OrdinalIgnoreCase
-            )
-        }
-    if (-not $isUnderKnownLibrary) {
+    $allowedPaths = @(
+        $qtDirectory
+        $qtBuildDirectory
+        $qtInstallDirectory
+        Join-Path $devDirectory "OpenSSL\openssl-$openSslVersion\build$architectureSuffix"
+        Join-Path $devDirectory "OpenSSL\openssl-$openSslVersion\install$architectureSuffix"
+        Join-Path $devDirectory "FFmpeg\ffmpeg-$ffmpegVersion\build$architectureSuffix"
+        Join-Path $devDirectory "FFmpeg\ffmpeg-$ffmpegVersion\install$architectureSuffix"
+        Join-Path $devDirectory "x264\x264-master\build$architectureSuffix"
+        Join-Path $devDirectory "x264\x264-master\install$architectureSuffix"
+        Join-Path $devDirectory "Libzip\libzip-$libzipVersion\build$architectureSuffix"
+        Join-Path $devDirectory "OpenAL\openal-soft-$openAlVersion\build$architectureSuffix"
+        Join-Path $devDirectory "Zstd\zstd-$zstdVersion\build-msvc$architectureSuffix"
+        Join-Path $devDirectory "Zstd\zstd-$zstdVersion\install$architectureSuffix"
+        Join-Path $devDirectory "Assimp\assimp-$assimpVersion\build$architectureSuffix"
+    )
+    if ($allowedPaths -notcontains $resolvedPath) {
         throw "Refusing to remove unexpected build directory: $resolvedPath"
     }
     if (Test-Path -LiteralPath $resolvedPath) {
@@ -438,6 +469,7 @@ function Build-Libzip {
         -DENABLE_BZIP2=OFF -DENABLE_LZMA=OFF -DENABLE_ZSTD=OFF `
         -DBUILD_DOC=OFF -DBUILD_EXAMPLES=OFF -DBUILD_OSSFUZZ=OFF -DBUILD_REGRESS=OFF `
         -DBUILD_SHARED_LIBS=OFF -DBUILD_TOOLS=OFF
+    
     if ($LASTEXITCODE -ne 0) {
         throw "Libzip configuration failed for $($cmakeArchitecture)."
     }
@@ -466,6 +498,7 @@ function Build-OpenAL {
         -DCMAKE_CXX_FLAGS=/D_USE_STD_VECTOR_ALGORITHMS=0 `
         -DLIBTYPE=STATIC -DALSOFT_EXAMPLES=OFF -DALSOFT_UTILS=OFF -DALSOFT_EAX=OFF `
         -DALSOFT_EMBED_HRTF_DATA=OFF
+    
     if ($LASTEXITCODE -ne 0) {
         throw "OpenAL Soft configuration failed for $($cmakeArchitecture)."
     }
@@ -476,6 +509,80 @@ function Build-OpenAL {
     }
 
     Copy-BuiltFile -Source (Join-Path $buildDirectory "Release\OpenAL32.lib")
+}
+
+function Build-Zstd {
+    $zstdDirectory = Get-SafeSourceTarget -RelativePath "Zstd\zstd-$zstdVersion"
+    $buildDirectory = Join-Path $zstdDirectory "build-msvc${architectureSuffix}"
+    $installDirectory = Join-Path $zstdDirectory "install${architectureSuffix}"
+
+    Remove-BuildDirectory -Path $buildDirectory
+    Remove-BuildDirectory -Path $installDirectory
+
+    Import-VisualStudioEnvironment -TargetArchitecture $architectureKey
+
+    & $cmake `
+        -S (Join-Path $zstdDirectory "build\cmake") -B $buildDirectory `
+        -G $cmakeGenerator -A $cmakeArchitecture `
+        "-DCMAKE_INSTALL_PREFIX=$installDirectory" -DCMAKE_INSTALL_LIBDIR=lib `
+        -DCMAKE_POLICY_DEFAULT_CMP0091=NEW -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded `
+        -DZSTD_USE_STATIC_RUNTIME=ON -DZSTD_BUILD_STATIC=ON -DZSTD_BUILD_SHARED=OFF `
+        -DZSTD_BUILD_PROGRAMS=OFF -DZSTD_BUILD_TESTS=OFF -DZSTD_BUILD_CONTRIB=OFF `
+        -DZSTD_MULTITHREAD_SUPPORT=OFF -DZSTD_LEGACY_SUPPORT=OFF
+    
+    if ($LASTEXITCODE -ne 0) {
+        throw "Zstd configuration failed for $($cmakeArchitecture)."
+    }
+
+    & $cmake --build $buildDirectory --parallel $jobs --config Release
+    if ($LASTEXITCODE -ne 0) {
+        throw "Zstd build failed for $($cmakeArchitecture)."
+    }
+
+    & $cmake --install $buildDirectory --config Release
+    if ($LASTEXITCODE -ne 0) {
+        throw "Zstd installation failed for $($cmakeArchitecture)."
+    }
+
+    Copy-BuiltFile -Source (Join-Path $installDirectory "lib\zstd_static.lib")
+}
+
+function Build-Assimp {
+    $qtCoreLibrary = Join-Path $qtInstallDirectory "lib\Qt5Core.lib"
+    Require-File -Path $qtCoreLibrary -Description "Qt Core static library"
+
+    $assimpDirectory = Get-SafeSourceTarget -RelativePath "Assimp\assimp-$assimpVersion"
+    $buildDirectory = Join-Path $assimpDirectory "build${architectureSuffix}"
+
+    Remove-BuildDirectory -Path $buildDirectory
+
+    Import-VisualStudioEnvironment -TargetArchitecture $architectureKey
+
+    # Include Qt before MiniZip pulls in Qt's zlib inside extern "C"
+    & $cmake `
+        -S $assimpDirectory -B $buildDirectory `
+        -G $cmakeGenerator -A $cmakeArchitecture `
+        -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DASSIMP_INSTALL_PDB=OFF "-DLIBRARY_SUFFIX:STRING=" `
+        "-DCMAKE_CXX_FLAGS_RELEASE=/O2 /Ob2 /DNDEBUG /D_USE_STD_VECTOR_ALGORITHMS=0 /FIqglobal.h" `
+        "-DZLIB_INCLUDE_DIR=$qtInstallDirectory\include\QtZlib" `
+        "-DCMAKE_C_STANDARD_INCLUDE_DIRECTORIES=$qtInstallDirectory\include;$qtInstallDirectory\include\QtCore" `
+        "-DCMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES=$qtInstallDirectory\include;$qtInstallDirectory\include\QtCore" `
+        "-DZLIB_LIBRARY=$qtCoreLibrary" `
+        -DASSIMP_BUILD_ZLIB=OFF -DASSIMP_BUILD_MINIZIP=ON -DBUILD_SHARED_LIBS=OFF `
+        -DASSIMP_NO_EXPORT=ON -DASSIMP_BUILD_ALL_IMPORTERS_BY_DEFAULT=OFF `
+        -DASSIMP_BUILD_GLTF_IMPORTER=ON -DASSIMP_BUILD_FBX_IMPORTER=ON -DASSIMP_BUILD_OBJ_IMPORTER=ON `
+        -DASSIMP_BUILD_TESTS=OFF -DASSIMP_INSTALL=OFF -DASSIMP_WARNINGS_AS_ERRORS=OFF
+    
+    if ($LASTEXITCODE -ne 0) {
+        throw "Assimp configuration failed for $($cmakeArchitecture)."
+    }
+
+    & $cmake --build $buildDirectory --target assimp --parallel $jobs --config Release
+    if ($LASTEXITCODE -ne 0) {
+        throw "Assimp build failed for $($cmakeArchitecture)."
+    }
+
+    Copy-BuiltFile -Source (Join-Path $buildDirectory "lib\Release\assimp.lib")
 }
 
 function Invoke-OpenSSLTarget {
@@ -544,7 +651,7 @@ function Build-OpenSSL {
     }
     
     # install_dev builds and installs only the static libraries and headers.
-    Invoke-OpenSSLTarget -BuildTarget "install_dev" `
+    Invoke-OpenSSLTarget -BuildTarget "install_dev"
 
     foreach ($name in @("libssl.lib", "libcrypto.lib")) {
         Copy-BuiltFile -Source (Join-Path $installDirectory "lib\$name")
@@ -659,10 +766,14 @@ function Build-Qt {
     Write-Host "Qt $qtRef for $Architecture was installed to $qtInstallDirectory"
 }
 
+if ($actionKey -eq "external") {
+    $actionKey = $externalLibraries
+}
+
 switch ($actionKey) {
     "qt" {
         Ensure-GeneratedSources
-        Ensure-SourceArchive "OpenSSL" "FFmpeg" "OpenAL" "Libzip"
+        Ensure-SourceArchive -Libraries $externalLibraries
         Build-Qt
     }
     "openssl" {
@@ -680,6 +791,14 @@ switch ($actionKey) {
     "openal" {
         Ensure-SourceArchive "OpenAL"
         Build-OpenAL
+    }
+    "zstd" {
+        Ensure-SourceArchive "Zstd"
+        Build-Zstd
+    }
+    "assimp" {
+        Ensure-SourceArchive "Assimp"
+        Build-Assimp
     }
     "visualstudio" {
         Ensure-GeneratedSources

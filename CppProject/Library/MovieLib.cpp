@@ -7,12 +7,10 @@
 extern "C"
 {
 	#include <libavutil/channel_layout.h>
-	#include <libavutil/opt.h>
 	#include <libavutil/mathematics.h>
 	#include <libavcodec/avcodec.h>
 	#include <libavformat/avformat.h>
 	#include <libswscale/swscale.h>
-	#include <libswresample/swresample.h>
 }
 
 #define INPUT_PIXEL_FORMAT					AV_PIX_FMT_RGBA
@@ -21,9 +19,7 @@ extern "C"
 #define STREAM_AUDIO_BIT_RATE				320000
 #define STREAM_AUDIO_SAMPLE_RATE			44100
 #define STREAM_AUDIO_FRAME_SIZE				1152
-#define STREAM_AUDIO_SAMPLE_FORMAT			AV_SAMPLE_FMT_S16
 #define STREAM_AUDIO_SAMPLE_FORMAT_MOVIE	AV_SAMPLE_FMT_FLTP
-#define STREAM_AUDIO_CHANNEL_LAYOUT			AV_CH_LAYOUT_STEREO
 #define STREAM_AUDIO_CHANNELS				2
 
 namespace CppProject
@@ -68,167 +64,6 @@ namespace CppProject
 		return 0;
 	}
 
-	Sound::Sound(StringType filename) : Asset(ID_Sound)
-	{
-		AVFormatContext* formatContext = nullptr;
-		const AVCodec* codec = nullptr;
-		AVCodecContext* codecContext = nullptr;
-		SwrContext* swrContext = nullptr;
-		AVFrame* decodedFrame = nullptr;
-		uint8_t* convertedData = nullptr;
-		AVPacket* inPacket = nullptr;
-
-		// Decode file into buffer
-		buffer.open(QIODevice::WriteOnly);
-		QDataStream outStream(&buffer);
-
-		try
-		{
-			Timer tmr;
-			std::string filenameStd = filename.ToStdString();
-
-			// Get format from audio file
-			formatContext = avformat_alloc_context();
-			if (avformat_open_input(&formatContext, filenameStd.c_str(), nullptr, nullptr) != 0)
-				throw "avformat_open_input failed";
-
-			if (avformat_find_stream_info(formatContext, nullptr) < 0)
-				throw "avformat_find_stream_info failed";
-
-			codecContext = avcodec_alloc_context3(nullptr);
-			for (IntType i = 0; i < formatContext->nb_streams; i++)
-			{
-				AVCodecParameters* par = formatContext->streams[i]->codecpar;
-				if (par->codec_type == AVMEDIA_TYPE_AUDIO)
-				{
-					codec = avcodec_find_decoder(par->codec_id);
-					if (!codec)
-						throw "avcodec_find_decoder failed";
-					if (avcodec_parameters_to_context(codecContext, par) < 0)
-						throw "avcodec_parameters_to_context failed";
-					break;
-				}
-			}
-
-			if (!codec)
-				throw "No codec found";
-
-			// Open codec of the audio file
-			if (avcodec_open2(codecContext, codec, nullptr) < 0)
-				throw "avcodec_open2 failed";
-
-			// Prepare resampling
-			swrContext = swr_alloc();
-			if (!swrContext)
-				throw "swr_alloc failed";
-
-			av_opt_set_chlayout(swrContext, "in_chlayout", &codecContext->ch_layout, 0);
-			av_opt_set_int(swrContext, "in_sample_rate", codecContext->sample_rate, 0);
-			av_opt_set_sample_fmt(swrContext, "in_sample_fmt", codecContext->sample_fmt, 0);
-
-			av_opt_set_int(swrContext, "out_channel_count", STREAM_AUDIO_CHANNELS, 0);
-			av_opt_set_int(swrContext, "out_channel_layout", STREAM_AUDIO_CHANNEL_LAYOUT, 0);
-			av_opt_set_int(swrContext, "out_sample_rate", STREAM_AUDIO_SAMPLE_RATE, 0);
-			av_opt_set_sample_fmt(swrContext, "out_sample_fmt", STREAM_AUDIO_SAMPLE_FORMAT, 0);
-
-			if (swr_init(swrContext))
-				throw "swr_init failed";
-
-			// Create packet
-			inPacket = av_packet_alloc();
-			if (!inPacket)
-				throw "av_packet_alloc failed";
-
-			// Prepare to read data
-			decodedFrame = av_frame_alloc();
-			if (!decodedFrame)
-				throw "av_packet_alloc failed";
-
-			// Read frames and store the decoded buffer in the resample context
-			IntType inSamples = 0;
-			while (av_read_frame(formatContext, inPacket) >= 0)
-			{
-				if (avcodec_send_packet(codecContext, inPacket) < 0 ||
-					avcodec_receive_frame(codecContext, decodedFrame) < 0)
-				{
-					av_frame_unref(decodedFrame);
-					av_packet_unref(inPacket);
-					continue;
-				}
-
-				swr_convert(swrContext, nullptr, 0, (const uint8_t**)decodedFrame->data, decodedFrame->nb_samples);
-				inSamples += decodedFrame->nb_samples;
-			}
-
-			// Allocate data
-			if (av_samples_alloc(&convertedData, nullptr, STREAM_AUDIO_CHANNELS, STREAM_AUDIO_FRAME_SIZE, STREAM_AUDIO_SAMPLE_FORMAT, 0) < 0)
-				throw "av_samples_alloc failed";
-
-			// Read from the resample context buffer and convert
-			RealType rateDiv = codecContext->sample_rate / (RealType)STREAM_AUDIO_SAMPLE_RATE;
-			IntType totalSamples = (IntType)(inSamples / rateDiv);
-			while (samples < totalSamples)
-			{
-				// Convert
-				IntType outSamples = swr_convert(swrContext, &convertedData, STREAM_AUDIO_FRAME_SIZE, nullptr, 0);
-				if (outSamples == 0)
-					break;
-				else if (outSamples < 0)
-					throw "swr_convert failed";
-				samples += outSamples;
-
-				// Calculate buffer size
-				IntType bufferSize = av_samples_get_buffer_size(nullptr, STREAM_AUDIO_CHANNELS, outSamples, STREAM_AUDIO_SAMPLE_FORMAT, 0);
-				if (bufferSize < 0)
-					throw "av_samples_get_buffer_size failed";
-
-				outStream.writeRawData((const char*)convertedData, bufferSize);
-			}
-
-			tmr.Print("Decoded " + (QString)filename + " into " + NumStr(samples) + " samples");
-
-			// Create OpenAL buffer
-			if (App->audioSupported)
-			{
-				alGenBuffers(1, &alBuffer);
-				alBufferData(alBuffer, AL_FORMAT_STEREO16, buffer.data().constData(), buffer.size(), sample_rate_);
-			}
-
-			buffer.close();
-		}
-		catch (const char* err)
-		{
-			log({ err });
-			WARNING(err);
-			samples = 0;
-			buffer.close();
-			buffer.buffer().clear();
-		}
-
-		// Cleanup
-		if (decodedFrame)
-			av_frame_free(&decodedFrame);
-		if (swrContext)
-			swr_free(&swrContext);
-		if (codecContext)
-			avcodec_close(codecContext);
-		if (formatContext)
-		{
-			avformat_close_input(&formatContext);
-			avformat_free_context(formatContext);
-		}
-		if (convertedData)
-			av_freep(&convertedData);
-		if (inPacket)
-			av_packet_free(&inPacket);
-	}
-
-	Sound::~Sound()
-	{
-		if (alBuffer)
-			alDeleteBuffers(1, &alBuffer);
-	}
-
 	RealType lib_movie_set(RealType width, RealType height, RealType bitRate, RealType frameRate, RealType audio)
 	{
 		videoWidth = width;
@@ -236,6 +71,7 @@ namespace CppProject
 		videoBitRate = bitRate;
 		videoFrameRate = frameRate;
 		audioEnabled = audio > 0.0;
+
 		return 0;
 	}
 
@@ -317,6 +153,7 @@ namespace CppProject
 				audioStream = avformat_new_stream(outContext, audioCodec);
 				if (!audioStream)
 					throw "avformat_new_stream failed";
+				
 				audioStream->id = 1;
 				audioStream->codecpar->sample_rate = STREAM_AUDIO_SAMPLE_RATE;
 				audioStream->codecpar->frame_size = STREAM_AUDIO_FRAME_SIZE;
@@ -328,7 +165,9 @@ namespace CppProject
 				audioCodecContext->sample_fmt = STREAM_AUDIO_SAMPLE_FORMAT_MOVIE;
 				audioCodecContext->sample_rate = STREAM_AUDIO_SAMPLE_RATE;
 				audioCodecContext->bit_rate = STREAM_AUDIO_BIT_RATE;
+				
 				av_channel_layout_default(&audioCodecContext->ch_layout, STREAM_AUDIO_CHANNELS);
+				
 				if (outContext->oformat->flags & AVFMT_GLOBALHEADER)
 					audioCodecContext->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
 
@@ -338,6 +177,7 @@ namespace CppProject
 
 				audioFrameNum = 0;
 				audioTimeBase = { audioCodecContext->frame_size, STREAM_AUDIO_SAMPLE_RATE };
+				
 				avcodec_parameters_from_context(audioStream->codecpar, audioCodecContext);
 			}
 
@@ -355,6 +195,7 @@ namespace CppProject
 		{
 			log({ err });
 			WARNING(err);
+
 			return -1;
 		}
 	}
@@ -382,6 +223,7 @@ namespace CppProject
 				pitch
 			})
 		);
+
 		return 0.0;
 	}
 
@@ -407,8 +249,10 @@ namespace CppProject
 
 					if (av_interleaved_write_frame(outContext, packet) < 0)
 						throw "av_interleaved_write_frame failed";
+					
 					break;
 				}
+
 				case AVERROR(EAGAIN):
 				case AVERROR_EOF:
 					av_packet_free(&packet);
@@ -487,7 +331,7 @@ namespace CppProject
 
 						for (MovieSound* sound : frameSounds)
 						{
-							const int16_t* srcData = (int16_t*)sound->sound->buffer.data().constData();
+							const int16_t* srcData = (const int16_t*)sound->sound->pcm.constData();
 							IntType srcSample = ((((audioFrameNum - sound->frame + sound->start) * audioCodecContext->frame_size) % (uint64_t)(sound->sound->samples / sound->pitch)) + s) * sound->pitch;
 
 							// Add and clamp audio if in buffer range
@@ -517,6 +361,7 @@ namespace CppProject
 		{
 			log({ err });
 			WARNING(err);
+
 			return -1;
 		}
 	}
@@ -527,6 +372,7 @@ namespace CppProject
 		{
 			// Flush video & audio
 			Encode(videoCodecContext, nullptr, videoStream);
+
 			if (audioEnabled)
 				Encode(audioCodecContext, nullptr, audioStream);
 
@@ -545,6 +391,7 @@ namespace CppProject
 
 				for (MovieSound* snd : movieSounds)
 					delete snd;
+				
 				movieSounds.clear();
 			}
 
@@ -563,6 +410,7 @@ namespace CppProject
 		{
 			log({ err });
 			WARNING(err);
+
 			return -1;
 		}
 	}

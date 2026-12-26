@@ -9,40 +9,13 @@ namespace CppProject
 		IntType dsId = id;
 		switch (type)
 		{
-			case ds_type_map: return (FindMap(dsId) != nullptr);
-			case ds_type_list: return (FindList(dsId) != nullptr);
-			case ds_type_stack: return (FindStack(dsId) != nullptr);
-			case ds_type_priority: return (FindPriority(dsId) != nullptr);
+			case ds_type_map:		return (FindMap(dsId) != nullptr);
+			case ds_type_list:		return (FindList(dsId) != nullptr);
+			case ds_type_stack:		return (FindStack(dsId) != nullptr);
+			case ds_type_priority:	return (FindPriority(dsId) != nullptr);
 		}
 
 		return false;
-	}
-
-	void ds_grid_clear(IntType id, VarType value)
-	{
-		// Unused
-	}
-
-	IntType ds_grid_create(IntType, IntType)
-	{
-		// Unused
-		return 0;
-	}
-
-	void ds_grid_destroy(IntType id)
-	{
-		// Unused
-	}
-
-	VarType ds_grid_get(IntType id, IntType x, IntType y)
-	{
-		// Unused
-		return VarType();
-	}
-
-	void ds_grid_set(IntType id, IntType x, IntType y, VarType value)
-	{
-		// Unused
 	}
 
 	void ds_list_add(VarArgs args)
@@ -120,6 +93,12 @@ namespace CppProject
 			list->vec.insert(std::min((IntType)list->vec.size(), index), { value, 0 });
 	}
 
+	BoolType ds_list_is_map(IntType id, IntType index)
+	{
+		const List* list = FindList(id);
+		return list && index >= 0 && index < list->vec.size() && list->vec[index].dsType == ds_type_map;
+	}
+
 	IntType ds_list_mark_as_list(IntType id, IntType index)
 	{
 		if (List* list = FindList(id))
@@ -130,6 +109,7 @@ namespace CppProject
 				return -1;
 
 			list->vec[index].dsType = ds_type_list;
+
 			return val;
 		}
 
@@ -146,6 +126,7 @@ namespace CppProject
 				return -1;
 
 			list->vec[index].dsType = ds_type_map;
+
 			return val;
 		}
 
@@ -163,6 +144,7 @@ namespace CppProject
 	void ds_list_sort(IntType id, BoolType ascending)
 	{
 		if (List* list = FindList(id))
+		{
 			std::sort(list->vec.begin(), list->vec.end(), [ascending](const List::ListValue& v1, const List::ListValue& v2)
 			{
 				if (v1.value.IsString()) // Sort alphabetically
@@ -174,6 +156,7 @@ namespace CppProject
 						v1.value < v2.value :
 						v1.value > v2.value;
 			});
+		}
 	}
 
 	void ds_map_add_list(IntType id, VarType key, IntType listId)
@@ -230,6 +213,14 @@ namespace CppProject
 			delete map;
 	}
 
+	BoolType ds_map_empty(IntType id)
+	{
+		if (Map* map = FindMap(id))
+			return (map->GetSize() == 0);
+
+		return false;
+	}
+
 	BoolType ds_map_exists(IntType id, VarType key)
 	{
 		if (Map* map = FindMap(id))
@@ -250,6 +241,7 @@ namespace CppProject
 	{
 		if (Map* map = FindMap(id))
 			return map->GetNextKey(key);
+		
 		return VarType();
 	}
 
@@ -257,6 +249,7 @@ namespace CppProject
 	{
 		if (Map* map = FindMap(id))
 			return map->Value(key);
+		
 		return VarType();
 	}
 
@@ -289,10 +282,26 @@ namespace CppProject
 
 			VarType val = priority->vec[maxId].value;
 			priority->vec.removeAt(maxId);
+
 			return val;
 		}
 
 		return VarType();
+	}
+
+	void ds_priority_delete_value(IntType id, VarType value)
+	{
+		if (Priority* priority = FindPriority(id))
+		{
+			for (IntType i = 0; i < priority->vec.size(); i++)
+			{
+				if (priority->vec[i].value == value)
+				{
+					priority->vec.removeAt(i);
+					break;
+				}
+			}
+		}
 	}
 
 	VarType ds_priority_find_max(IntType id)
@@ -366,13 +375,4 @@ namespace CppProject
 		return VarType();
 	}
 
-	IntType ds_string_map_create()
-	{
-		return (new StringHashMap())->id;
-	}
-
-	IntType ds_int_map_create()
-	{
-		return (new IntHashMap())->id;
-	}
 }

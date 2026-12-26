@@ -1,7 +1,6 @@
-/// action_tl_frame_set_light(color, strength, specstrength, size, range, fadesize, spotradius, spotsharpness)
 /// @arg color
 /// @arg strength
-/// @arg specstrength
+/// @arg specularstrength
 /// @arg size
 /// @arg range
 /// @arg fadesize

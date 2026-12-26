@@ -1,11 +1,10 @@
-/// action_tl_frame_set_colors(alpha, rgbadd, rgbsub, rgbmul, hsbadd, hsbsub, hsbmul, mixcolor, glowcolor, mixpercent)
 /// @arg alpha
 /// @arg rgbadd
-/// @arg rgbsub
-/// @arg rgbmul
+/// @arg rgbsubtract
+/// @arg rgbmultiply
 /// @arg hsbadd
-/// @arg hsbsub
-/// @arg hsbmul
+/// @arg hsbsubtract
+/// @arg hsbmultiply
 /// @arg glowcolor
 /// @arg mixcolor
 /// @arg mixpercent

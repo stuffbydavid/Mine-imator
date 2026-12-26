@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"asset_picker_load_build_lists",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"asset_picker_load_build_lists",
+  "parent":{
+    "name":"Picker",
+    "path":"folders/Scripts/App/Interface/Components/Picker.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

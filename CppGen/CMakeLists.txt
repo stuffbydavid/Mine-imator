@@ -36,6 +36,19 @@ if(CPPGEN_IPO_SUPPORTED)
 endif()
 
 if(WIN32)
+    if(CMAKE_SIZEOF_VOID_P EQUAL 4)
+        set(CPPGEN_PLATFORM_DIR Win32)
+    else()
+        set(CPPGEN_PLATFORM_DIR Win64)
+    endif()
+
+    # Publish only the executable and keep other outputs in the build directory
+    set_target_properties(CppGen PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_CURRENT_SOURCE_DIR}/${CPPGEN_PLATFORM_DIR}"
+        ARCHIVE_OUTPUT_DIRECTORY_RELEASE "${CMAKE_CURRENT_BINARY_DIR}/Release"
+        PDB_OUTPUT_DIRECTORY_RELEASE "${CMAKE_CURRENT_BINARY_DIR}/Release"
+        COMPILE_PDB_OUTPUT_DIRECTORY_RELEASE "${CMAKE_CURRENT_BINARY_DIR}/Release"
+    )
     set_property(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" PROPERTY VS_STARTUP_PROJECT ${PROJECT_NAME})
 endif()
 

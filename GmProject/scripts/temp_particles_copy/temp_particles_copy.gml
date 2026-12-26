@@ -1,6 +1,3 @@
-/// temp_particles_copy(to)
-/// @arg to
-
 function temp_particles_copy(to)
 {
 	to.pc_spawn_constant = pc_spawn_constant
