@@ -3447,8 +3447,6 @@
     {"id":{"name":"spr_note","path":"sprites/spr_note/spr_note.yy",},},
     {"id":{"name":"spr_pattern_left","path":"sprites/spr_pattern_left/spr_pattern_left.yy",},},
     {"id":{"name":"spr_pattern_right","path":"sprites/spr_pattern_right/spr_pattern_right.yy",},},
-    {"id":{"name":"spr_radiobutton_hover","path":"sprites/spr_radiobutton_hover/spr_radiobutton_hover.yy",},},
-    {"id":{"name":"spr_radiobutton","path":"sprites/spr_radiobutton/spr_radiobutton.yy",},},
     {"id":{"name":"spr_rounded_2","path":"sprites/spr_rounded_2/spr_rounded_2.yy",},},
     {"id":{"name":"spr_selection_outline","path":"sprites/spr_selection_outline/spr_selection_outline.yy",},},
     {"id":{"name":"spr_shape","path":"sprites/spr_shape/spr_shape.yy",},},

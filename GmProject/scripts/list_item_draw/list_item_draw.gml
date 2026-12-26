@@ -27,11 +27,11 @@ function list_item_draw(item, xx, yy, width, height, toggled = false, margin = 0
 	if (xoffset = null)
 		xoffset = 0
 	
-	if (xx + width < content_x || xx > content_x + content_width || yy + height < content_y || yy > content_y + content_height)
+	if (xx + width < content_x || xx > content_x + content_width || yy + height < content_y || yy > content_y + content_height || (item.list != null && item.list.update))
+	{
+		current_microani = microani_offscreen
 		return 0
-	
-	if (item.list != null && item.list.update)
-		return 0
+	}
 	
 	item.draw_x = xx
 	item.draw_y = yy
@@ -47,7 +47,7 @@ function list_item_draw(item, xx, yy, width, height, toggled = false, margin = 0
 		microani_set(string(item), "", item.hover, item.hover && mouse_left && item.interact, toggled && item.interact, item.disabled)
 		microani_update(item.hover, item.hover && mouse_left && item.interact, toggled && item.interact, item.disabled)
 		
-		focus = max(microani_arr[e_microani.ACTIVE], microani_arr[e_microani.PRESS])
+		focus = microani_arr[e_microani.FOCUS]
 		
 		textcolor = merge_color(c_text_main, c_accent, focus)
 		textcolor = merge_color(textcolor, c_text_tertiary, microani_arr[e_microani.DISABLED])

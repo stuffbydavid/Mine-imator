@@ -463,7 +463,6 @@ function view_draw(view)
 
 			draw_set_font(font_value)
 			draw_button_menu("view/transform_space", e_menu.LIST_SEAMLESS, transformx - 8, dy, transformwid, 24, transform_space, text_get("view/transform_space/" + transform_space_name_list[|transform_space]), action_view_transform_space)
-			current_microani.fade.value = 1
 
 			tip_set_keybind(e_keybind.TRANSFORM_SPACE)
 			tip_set(text_get("view/set_transform_space"), transformx - dw - padding - 8, dy, transformwid + dw + padding, dh)
@@ -476,7 +475,6 @@ function view_draw(view)
 		if (draw_button_menu(listname, e_menu.LIST_SEAMLESS, captionx - 8, dy, camwid, 24, view.camera, camname, action_view_camera))
 			settings_menu_view = view
 
-		current_microani.fade.value = 1
 		tip_set(text_get("view/set_camera"), captionx - dw - padding - 8, dy, camwid + dw + padding, dh)
 		captionx += camwid + 8
 	}

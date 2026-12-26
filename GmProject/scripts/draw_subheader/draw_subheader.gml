@@ -15,13 +15,13 @@ function draw_subheader(cat, xx, yy, w, h)
 	
 	microani_set(cat.name + "close", null, false, false, cat.show, false)
 	
-	var color, alpha, focus, frame;
-	focus = max(microani_arr[e_microani.ACTIVE], microani_arr[e_microani.PRESS])
+	var focus, offcolor, oncolor, color, alpha, frame;
+	focus = microani_arr[e_microani.FOCUS]
 	
-	color = merge_color(c_text_tertiary, c_text_secondary, microani_arr[e_microani.HOVER])
-	color = merge_color(color, c_accent, focus)
-	color = merge_color(color, c_accent_hover, microani_arr[e_microani.HOVER] * microani_arr[e_microani.ACTIVE])
-	color = merge_color(color, c_accent_pressed, microani_arr[e_microani.PRESS] * microani_arr[e_microani.ACTIVE])
+	offcolor = merge_color(c_text_tertiary, c_text_secondary, microani_arr[e_microani.HOVER])
+	oncolor = merge_color(c_accent, c_accent_hover, microani_arr[e_microani.HOVER] * microani_arr[e_microani.ACTIVE])
+	oncolor = merge_color(oncolor, c_accent_pressed, microani_arr[e_microani.ACTIVE_PRESS])
+	color = merge_color(offcolor, oncolor, focus)
 	
 	alpha = lerp(a_text_tertiary, a_text_secondary, microani_arr[e_microani.HOVER])
 	alpha = lerp(alpha, a_accent, focus)

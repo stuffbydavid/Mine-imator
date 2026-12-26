@@ -39,7 +39,7 @@ function draw_meter_range(name, xx, yy, wid, minrange, maxrange, snapval, minval
 	textfocus = microani_arr[e_microani.CUSTOM]
 	
 	// Caption
-	microani_set(name, null, window_busy = name + "/min" || window_busy = name + "/max" || slidermouseon, slidermouseon && mouse_left, false, false, 1, false)
+	microani_set(name, null, window_busy = name + "/min" || window_busy = name + "/max" || slidermouseon, slidermouseon && mouse_left, false)
 	microani_update(window_busy = name + "/min" || window_busy = name + "/max" || slidermouseon, slidermouseon && mouse_left, window_busy = name + "/min" || window_busy = name + "/max", false, mouseon || textfocus)
 	
 	var labelcolor, labelalpha;
@@ -149,7 +149,7 @@ function draw_meter_range(name, xx, yy, wid, minrange, maxrange, snapval, minval
 	
 	// Selected region
 	color = merge_color(c_accent, c_text_tertiary, microani_arr[e_microani.DISABLED])
-	alpha = merge_color(a_accent, a_text_tertiary, microani_arr[e_microani.DISABLED])
+	alpha = lerp(a_accent, a_text_tertiary, microani_arr[e_microani.DISABLED])
 	draw_box(minthumbpos, thumby - 1, maxthumbpos - minthumbpos, 2, false, color, alpha)
 	
 	// Minimum dragger
@@ -157,7 +157,7 @@ function draw_meter_range(name, xx, yy, wid, minrange, maxrange, snapval, minval
 	microani_update((window_busy = name + "/min") || minmouseon, minmouseon && mouse_left, false)
 	
 	color = merge_color(c_accent, c_accent_hover, microani_arr[e_microani.HOVER])
-	color = merge_color(color, c_accent_pressed, max(microani_arr[e_microani.ACTIVE], microani_arr[e_microani.PRESS]))
+	color = merge_color(color, c_accent_pressed, microani_arr[e_microani.FOCUS])
 	color = merge_color(color, c_text_tertiary, microani_arr[e_microani.DISABLED])
 	alpha = lerp(1, a_text_tertiary, microani_arr[e_microani.DISABLED])
 	
@@ -171,7 +171,7 @@ function draw_meter_range(name, xx, yy, wid, minrange, maxrange, snapval, minval
 	microani_update((window_busy = name + "/max") || maxmouseon, maxmouseon && mouse_left, false)
 	
 	color = merge_color(c_accent, c_accent_hover, microani_arr[e_microani.HOVER])
-	color = merge_color(color, c_accent_pressed, max(microani_arr[e_microani.ACTIVE], microani_arr[e_microani.PRESS]))
+	color = merge_color(color, c_accent_pressed, microani_arr[e_microani.FOCUS])
 	color = merge_color(color, c_text_tertiary, microani_arr[e_microani.DISABLED])
 	alpha = lerp(1, a_text_tertiary, microani_arr[e_microani.DISABLED])
 	
