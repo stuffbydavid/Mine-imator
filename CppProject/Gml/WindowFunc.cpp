@@ -164,10 +164,18 @@ namespace CppProject
 
 	void window_set_fullscreen(BoolType enable)
 	{
-		if (enable)
-			AppWin->showFullScreen();
-		else
-			AppWin->showNormal();
+		auto setFullscreen = [win = AppWin, enable]()
+		{
+			// Preserve the maximized state when toggling fullscreen
+			win->setWindowState(win->windowState().setFlag(Qt::WindowFullScreen, enable));
+		};
+
+	#if OS_MAC
+		// Let the current OpenGL frame finish before Cocoa resizes the window
+		QMetaObject::invokeMethod(AppWin, setFullscreen, Qt::QueuedConnection);
+	#else
+		setFullscreen();
+	#endif
 	}
 
 	void window_set_min_height(IntType height)

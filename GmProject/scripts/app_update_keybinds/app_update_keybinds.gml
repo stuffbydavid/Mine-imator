@@ -1,5 +1,13 @@
 function app_update_keybinds()
 {
+	// Consume Alt+Enter before other shortcuts and textboxes handle Enter
+	if (keyboard_check_pressed(vk_enter) && keyboard_check(vk_alt) && !keyboard_check(vk_control) &&
+		!keyboard_check(vk_shift) && platform_get() = e_platform.WINDOWS && window_has_focus())
+	{
+		keyboard_clear(vk_enter)
+		window_toggle_fullscreen()
+	}
+
 	var navclear = false;
 	
 	for (var i = 0; i < e_keybind.amount; i++)

@@ -570,6 +570,7 @@
 			"secondary_view": "Show secondary view",
 			"shortcuts_bar": "Show shortcuts bar",
 			"fullscreen": "Full screen",
+			"exit_fullscreen": "Exit full screen",
 			"home": "Home screen",
 			"timeline/": {
 				"compact": "Compact timeline view",

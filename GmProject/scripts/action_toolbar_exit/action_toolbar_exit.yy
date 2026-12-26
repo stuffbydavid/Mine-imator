@@ -1,12 +1,12 @@
 {
   "$GMScript":"v1",
-  "%Name":"app_end",
+  "%Name":"action_toolbar_exit",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"app_end",
+  "name":"action_toolbar_exit",
   "parent":{
-    "name":"App",
-    "path":"folders/Scripts/App.yy",
+    "name":"Toolbar",
+    "path":"folders/Scripts/App/Actions/Toolbar.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

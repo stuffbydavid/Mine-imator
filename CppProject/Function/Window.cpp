@@ -6,6 +6,7 @@
 #include "Render/GraphicsApiHandler.hpp"
 
 #include <QScreen>
+#include <QWindow>
 
 #if OS_WINDOWS
 #include <windows.h>
@@ -121,10 +122,13 @@ namespace CppProject
 			return;
 
 		int x, y, w, h;
-		saveWin->geometry().getRect(&x, &y, &w, &h);
+		saveWin->normalGeometry().getRect(&x, &y, &w, &h);
 
 		json_save_var("rect", ArrType::From({ x, y, w, h }));
 		json_save_var_bool("maximized", saveWin->isMaximized());
+
+		if (window == e_window_MAIN)
+			json_save_var_bool("fullscreen", saveWin->isFullScreen());
 	}
 
 	void window_state_restore(IntType window, IntType mapId)
@@ -144,22 +148,31 @@ namespace CppProject
 
 	void window_main_restore(VarType rect, BoolType maximize)
 	{
-		if (!App->mainWindow)
+		AppWindow* win = App->mainWindow;
+		if (!win)
 			return;
 
-		if (rect == null_)
+		QRect geometry;
+		if (rect != null_)
+			geometry = QRect(rect[0], rect[1], rect[2], rect[3]);
+
+		// Leave room for the title bar when restoring from maximized or fullscreen
+		QScreen* screen = geometry.isValid() ? QGuiApplication::screenAt(geometry.center()) : nullptr;
+		if (!screen)
+			screen = win->screen();
+
+		const QRect available = screen->availableGeometry().marginsRemoved(win->windowHandle()->frameMargins());
+		if (!geometry.isValid())
+			geometry = available;
+		else if (geometry.top() < available.top())
 		{
-			// Set valid geometry before restoring the main window's minimum height
-			App->mainWindow->setGeometry(App->mainWindow->screen()->availableGeometry());
-			App->mainWindow->Maximize();
+			geometry.moveTop(available.top());
+			geometry.setHeight(qMin(geometry.height(), available.height()));
 		}
-		else
-		{
-			App->mainWindow->setGeometry(QRect(rect[0], rect[1], rect[2], rect[3]));
-			
-			if (maximize)
-				App->mainWindow->Maximize();
-		}
+
+		win->setGeometry(geometry);
+		if (rect == null_ || maximize)
+			win->Maximize();
 	}
 
 #if OS_WINDOWS

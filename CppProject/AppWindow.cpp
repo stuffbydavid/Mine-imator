@@ -59,6 +59,9 @@ namespace CppProject
 			}
 			D3DCheckError(hr);
 
+			// Let Qt handle fullscreen changes instead of DXGI
+			D3DCheckError(DXGIFactory->MakeWindowAssociation(swapchainDesc.OutputWindow, DXGI_MWA_NO_ALT_ENTER));
+
 			surface = new Surface;
 		}
 	#endif
@@ -184,6 +187,15 @@ namespace CppProject
 
 	bool AppWindow::event(QEvent* event)
 	{
+		// Keep detached windows above the fullscreen main window without taking focus
+		if ((event->type() == QEvent::WindowStateChange || event->type() == QEvent::WindowActivate) &&
+			this == App->mainWindow && isFullScreen() && !isMinimized())
+		{
+			for (AppWindow* win : App->windows)
+				if (win != this && !win->isMinimized())
+					win->raise();
+		}
+
 		if (event->type() == QEvent::WindowDeactivate && !closing)
 		{
 			// Clear keys

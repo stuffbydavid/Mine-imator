@@ -101,4 +101,7 @@ function app_startup_interface()
 	}
 	
 	window_main_restore(setting_main_window_rect, setting_main_window_maximized)
+	
+	if (setting_main_window_fullscreen)
+		window_set_fullscreen(true)
 }

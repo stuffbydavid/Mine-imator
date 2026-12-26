@@ -534,7 +534,7 @@
   "isEcma":false,
   "LibraryEmitters":[],
   "MetaData":{
-    "IDEVersion":"2026.1.0.27",
+    "IDEVersion":"2026.1.1.34",
   },
   "name":"Mine-imator",
   "resources":[
@@ -1481,6 +1481,7 @@
     {"id":{"name":"action_tl_wind_terrain","path":"scripts/action_tl_wind_terrain/action_tl_wind_terrain.yy",},},
     {"id":{"name":"action_tl_wind","path":"scripts/action_tl_wind/action_tl_wind.yy",},},
     {"id":{"name":"action_toolbar_build_mode","path":"scripts/action_toolbar_build_mode/action_toolbar_build_mode.yy",},},
+    {"id":{"name":"action_toolbar_exit","path":"scripts/action_toolbar_exit/action_toolbar_exit.yy",},},
     {"id":{"name":"action_toolbar_export_image","path":"scripts/action_toolbar_export_image/action_toolbar_export_image.yy",},},
     {"id":{"name":"action_toolbar_export_include_hidden","path":"scripts/action_toolbar_export_include_hidden/action_toolbar_export_include_hidden.yy",},},
     {"id":{"name":"action_toolbar_export_movie","path":"scripts/action_toolbar_export_movie/action_toolbar_export_movie.yy",},},
@@ -1522,7 +1523,6 @@
     {"id":{"name":"action_view_transform_space","path":"scripts/action_view_transform_space/action_view_transform_space.yy",},},
     {"id":{"name":"alpha_ease","path":"scripts/alpha_ease/alpha_ease.yy",},},
     {"id":{"name":"angle_difference_fix","path":"scripts/angle_difference_fix/angle_difference_fix.yy",},},
-    {"id":{"name":"app_end","path":"scripts/app_end/app_end.yy",},},
     {"id":{"name":"app_event_create","path":"scripts/app_event_create/app_event_create.yy",},},
     {"id":{"name":"app_event_draw","path":"scripts/app_event_draw/app_event_draw.yy",},},
     {"id":{"name":"app_event_game_end","path":"scripts/app_event_game_end/app_event_game_end.yy",},},
