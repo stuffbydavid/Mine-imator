@@ -366,32 +366,35 @@ function render_world_tl()
 			{
 				if (path_vbuffer != null)
 				{
-					var tex, texmat, texnorm;
+					var texobj, matobj, normobj, tex, texmat, texnorm;
+					texobj = tl_path_get_texobj(value_inherit[e_value.TEXTURE_OBJ])
+					matobj = tl_path_get_texobj(value_inherit[e_value.TEXTURE_MATERIAL_OBJ])
+					normobj = tl_path_get_texobj(value_inherit[e_value.TEXTURE_NORMAL_OBJ])
 					
-					if (value_inherit[e_value.TEXTURE_OBJ] = null)
+					if (texobj = null)
 						tex = spr_shape
 					else
-						tex = value_inherit[e_value.TEXTURE_OBJ].texture
+						tex = texobj.texture
 					
-					if (value_inherit[e_value.TEXTURE_MATERIAL_OBJ] = null)
+					if (matobj = null)
 					{
 						texmat = 0
 						render_set_uniform_int(e_uniform.MATERIAL_FORMAT, e_material.FORMAT_NONE)
 					}
 					else
 					{
-						texmat = value_inherit[e_value.TEXTURE_MATERIAL_OBJ].texture
-						render_set_uniform_int(e_uniform.MATERIAL_FORMAT, value_inherit[e_value.TEXTURE_MATERIAL_OBJ].material_format)
+						texmat = matobj.texture
+						render_set_uniform_int(e_uniform.MATERIAL_FORMAT, matobj.material_format)
 					}
 					
-					if (value_inherit[e_value.TEXTURE_NORMAL_OBJ] = null)
+					if (normobj = null)
 						texnorm = 0
 					else
-						texnorm = value_inherit[e_value.TEXTURE_NORMAL_OBJ].texture
+						texnorm = normobj.texture
 					
-					render_set_texture(value_inherit[e_value.TEXTURE_OBJ], tex)
-					render_set_texture(value_inherit[e_value.TEXTURE_MATERIAL_OBJ], texmat, e_texture_channel.MATERIAL)
-					render_set_texture(value_inherit[e_value.TEXTURE_NORMAL_OBJ], texnorm, e_texture_channel.NORMAL)
+					render_set_texture(texobj, tex)
+					render_set_texture(matobj, texmat, e_texture_channel.MATERIAL)
+					render_set_texture(normobj, texnorm, e_texture_channel.NORMAL)
 					
 					vbuffer_render(path_vbuffer)
 				}

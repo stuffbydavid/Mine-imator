@@ -63,10 +63,7 @@ function popup_startup_draw()
 	if (draw_button_label("startup/browse", buttonx, dy, buttonwidth, icons.FOLDER, e_button.NORMAL))
 	{
 		if (project_load())
-		{
 			window_state = ""
-			popup_close()
-		}
 	}
 	dy += 32 + 12
 	

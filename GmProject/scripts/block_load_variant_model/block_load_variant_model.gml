@@ -46,7 +46,12 @@ function block_load_variant_model(map, block, packres = null)
 	
 	var fallbackcolor = undefined;
 	if (packres != null)
-		fallbackcolor = mc_assets.block_texture_color_map[?"block/" + filename_new_ext(other.name, "")]
+	{
+		var texname = "block/" + filename_new_ext(other.name, "");
+		fallbackcolor = mc_assets.block_texture_color_map[?texname]
+		if (is_undefined(fallbackcolor))
+			fallbackcolor = mc_assets.block_texture_color_map[?texname + "_top"]
+	}
 
 	var leaves = (block.type = "leaves");
 	if (packres != null && packres.block_model_load_list != null) // Queue model for loading

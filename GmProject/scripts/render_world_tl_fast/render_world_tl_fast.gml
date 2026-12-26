@@ -114,8 +114,9 @@ function render_world_tl_fast()
 			{
 				if (path_vbuffer != null)
 				{
-					tex = (value_inherit[e_value.TEXTURE_OBJ] = null) ? spr_shape : value_inherit[e_value.TEXTURE_OBJ].texture
-					render_set_texture(value_inherit[e_value.TEXTURE_OBJ], tex)
+					var texobj = tl_path_get_texobj(value_inherit[e_value.TEXTURE_OBJ]);
+					tex = (texobj = null) ? spr_shape : texobj.texture
+					render_set_texture(texobj, tex)
 					vbuffer_render(path_vbuffer)
 				}
 				else if (render_mode = e_render_mode.CLICK)

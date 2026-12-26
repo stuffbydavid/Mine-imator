@@ -3,8 +3,5 @@
 function popup_recent_browse()
 {
 	if (action_toolbar_open())
-	{
 		window_state = ""
-		popup_close()
-	}
 }

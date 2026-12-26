@@ -13,6 +13,20 @@ function view_click(view, cam, ctrl = false)
 	
 	render_camera = cam
 	render_ratio = content_width / content_height
+	cam_from = point3D_copy(view.surface_cam_from)
+	cam_to = point3D_copy(view.surface_cam_to)
+	cam_up = point3D_copy(view.surface_cam_up)
+	cam_fov = view.surface_cam_fov
+	cam_near = view.surface_cam_near
+	cam_far_prev = view.surface_cam_far
+
+	var alphahash, hashforce, aamatrix;
+	alphahash = render_alpha_hash
+	hashforce = render_alpha_hash_force
+	aamatrix = aa_matrix
+	render_alpha_hash = false
+	render_alpha_hash_force = true
+	aa_matrix = MAT_IDENTITY
 	
 	surface_set_target(surf)
 	{
@@ -23,9 +37,15 @@ function view_click(view, cam, ctrl = false)
 	}
 	surface_reset_target()
 	
+	render_alpha_hash = alphahash
+	render_alpha_hash_force = hashforce
+	aa_matrix = aamatrix
+	
+	camera_apply(cam_window)
+	
 	var tl = surface_getpixel(surf, mouse_x - content_x, mouse_y - content_y);
 	
-	if (tl > 0)
+	if (tl > 0 && instance_exists(tl))
 	{
 		// Prefer a model root until it or one of its parts is selected
 		if (!ctrl && !keyboard_check(vk_control))
@@ -90,7 +110,7 @@ function view_click(view, cam, ctrl = false)
 			tl_jump(tl)
 	}
 	else
-		if (!keyboard_check(vk_shift))
+		if (tl_edit_amount > 0 && !keyboard_check(vk_shift))
 			action_tl_deselect_all()
 	
 	surface_free(surf)

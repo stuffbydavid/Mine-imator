@@ -37,13 +37,22 @@ function render_time_sample_begin(owner, offset)
 		return null
 
 	// Check cuts in playback order, including both sides of a wrapped interval
-	var first, last;
-	first = (offset < 0 ? marker : center)
-	last = (offset < 0 ? center : marker)
-	if (wrapped && abs(offset) >= loopend - loopstart)
-		first = last
+	var startframe, endframe;
+	if (offset < 0)
+	{
+		startframe = marker
+		endframe = center
+	}
+	else
+	{
+		startframe = center
+		endframe = marker
+	}
 
-	if (render_camera_crosses_cut(cam, first, last, loopstart, loopend, wrapped))
+	if (wrapped && abs(offset) >= loopend - loopstart)
+		startframe = endframe
+
+	if (render_camera_crosses_cut(cam, startframe, endframe, loopstart, loopend, wrapped))
 		return null
 
 	var fogshow, savedenv;

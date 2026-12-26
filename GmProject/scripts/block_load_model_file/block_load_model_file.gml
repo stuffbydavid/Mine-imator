@@ -226,17 +226,11 @@ function block_load_model_file(fn, res = null, packres = null)
 							face_has_uv[f] = false
 							if (ds_list_valid(curmap[?"uv"]))
 							{
-								var uvlist = curmap[?"uv"];
-								face_uv_from[f] = point2D(uvlist[|0], uvlist[|1])
-								face_uv_to[f] = point2D(uvlist[|2], uvlist[|3])
-								face_has_uv[f] = true
-								
 								// Limit to between 0 and 16
-								var uvfrom, uvto;
-								uvfrom = face_uv_from[f]
-								uvto = face_uv_to[f]
-								face_uv_from[f] = vec2(mod_fix(uvfrom[X], block_size + 0.1), mod_fix(uvfrom[Y], block_size + 0.1))
-								face_uv_to[f] = vec2(mod_fix(uvto[X], block_size + 0.1), mod_fix(uvto[Y], block_size + 0.1))
+								var uvlist = curmap[?"uv"];
+								face_uv_from[f] = point2D(clamp(uvlist[|0], 0, block_size), clamp(uvlist[|1], 0, block_size))
+								face_uv_to[f] = point2D(clamp(uvlist[|2], 0, block_size), clamp(uvlist[|3], 0, block_size))
+								face_has_uv[f] = true
 							}
 							
 							// Texture
@@ -245,6 +239,7 @@ function block_load_model_file(fn, res = null, packres = null)
 								face_texture[f] = block_load_model_file_texture(face_texture[f], null)
 							
 							face_tint_index[f] = value_get_real(curmap[?"tintindex"], -1)
+							face_cull[f] = is_string(curmap[?"cullface"])
 							
 							// Rotation
 							face_rotation[f] = 0

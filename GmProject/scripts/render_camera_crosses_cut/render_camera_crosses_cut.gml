@@ -1,11 +1,11 @@
 /// @arg camera
-/// @arg firstmarker
-/// @arg lastmarker
+/// @arg startframe
+/// @arg endframe
 /// @arg loopstart
 /// @arg loopend
 /// @arg wrapped
 
-function render_camera_crosses_cut(cam, first, last, loopstart, loopend, wrapped)
+function render_camera_crosses_cut(cam, startframe, endframe, loopstart, loopend, wrapped)
 {
 	// Check parent hierarchy
 	for (var tl = cam; tl != null && tl != app; tl = tl.parent)
@@ -15,7 +15,7 @@ function render_camera_crosses_cut(cam, first, last, loopstart, loopend, wrapped
 			var kflist, count, start, nextindex;
 			kflist = tl.keyframe_list
 			count = ds_list_size(kflist)
-			nextindex = tl_keyframe_index_after(kflist, first)
+			nextindex = tl_keyframe_index_after(kflist, startframe)
 
 			// Include a keyframe exactly at the loop start when crossing the seam
 			if (wrapped)
@@ -28,14 +28,14 @@ function render_camera_crosses_cut(cam, first, last, loopstart, loopend, wrapped
 				var kf, prev;
 				kf = kflist[|i]
 
-				if (kf.position > (wrapped ? loopend : last))
+				if (kf.position > (wrapped ? loopend : endframe))
 					break
 				
 				if (wrapped && kf.position < loopstart)
 					continue
 
 				// Skip the part of the loop outside the sampled interval
-				if (wrapped && kf.position > last && i < nextindex)
+				if (wrapped && kf.position > endframe && i < nextindex)
 				{
 					i = nextindex - 1
 					continue

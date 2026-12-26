@@ -11,6 +11,7 @@ function panel_event_create()
 	tab_list_selected = 0
 	tab_list_amount = 0
 	tab_list[0] = null
+	tab_order = []
 	
 	list_glow = 0
 	

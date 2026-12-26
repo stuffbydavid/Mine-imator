@@ -3,6 +3,11 @@
 #include "Generated/Scripts.hpp"
 
 #include <QDirIterator>
+#include <QSet>
+
+#if OS_WINDOWS
+#include <windows.h>
+#endif
 
 namespace CppProject
 {
@@ -11,10 +16,31 @@ namespace CppProject
 		World::Init();
 	}
 
+	// Windows junctions can give the same save different canonical paths
+	static QString WorldDirectoryKey(const QString& path)
+	{
+#if OS_WINDOWS
+		const QString nativePath = QDir::toNativeSeparators(path);
+		const HANDLE directory = CreateFileW(reinterpret_cast<LPCWSTR>(nativePath.utf16()), 0,
+			FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
+			FILE_FLAG_BACKUP_SEMANTICS, nullptr);
+		if (directory == INVALID_HANDLE_VALUE)
+			return path;
+
+		BY_HANDLE_FILE_INFORMATION info{};
+		const bool hasId = GetFileInformationByHandle(directory, &info) && (info.nFileIndexHigh || info.nFileIndexLow);
+		CloseHandle(directory);
+		if (hasId)
+			return QStringLiteral("%1:%2:%3").arg(info.dwVolumeSerialNumber).arg(info.nFileIndexHigh).arg(info.nFileIndexLow);
+#endif
+		return path;
+	}
+
 	void world_import_world_menu_init()
 	{
 		// Get Minecraft saves
 		World::saves.clear();
+		QSet<QString> seenWorlds;
 
 		// List all worlds
 		ArrType dirs = minecraft_java_world_directory_get();
@@ -23,11 +49,16 @@ namespace CppProject
 			QDirIterator it(dirs.Value(i).ToStr(), QDir::Dirs | QDir::NoDotAndDotDot);
 			while (it.hasNext())
 			{
-				StringType saveRoot = QFileInfo(it.next()).canonicalFilePath();
+				const QString saveRoot = QFileInfo(it.next()).canonicalFilePath();
+				if (saveRoot.isEmpty())
+					continue;
 
-				// Add save to menu if valid and not already reached through another directory
-				if (!World::saves.contains(saveRoot) && World::AddSave(saveRoot))
-					menu_add_item(saveRoot, StringType(World::saves[saveRoot].name));
+				const QString key = WorldDirectoryKey(saveRoot);
+				if (!seenWorlds.contains(key) && World::AddSave(saveRoot))
+				{
+					seenWorlds.insert(key);
+					menu_add_item(StringType(saveRoot), StringType(World::saves[saveRoot].name));
+				}
 			}
 		}
 	}

@@ -3041,6 +3041,7 @@
     {"id":{"name":"tl_new_structure","path":"scripts/tl_new_structure/tl_new_structure.yy",},},
     {"id":{"name":"tl_new_text","path":"scripts/tl_new_text/tl_new_text.yy",},},
     {"id":{"name":"tl_part_find","path":"scripts/tl_part_find/tl_part_find.yy",},},
+    {"id":{"name":"tl_path_get_texobj","path":"scripts/tl_path_get_texobj/tl_path_get_texobj.yy",},},
     {"id":{"name":"tl_path_offset_get_position","path":"scripts/tl_path_offset_get_position/tl_path_offset_get_position.yy",},},
     {"id":{"name":"tl_remove_clean","path":"scripts/tl_remove_clean/tl_remove_clean.yy",},},
     {"id":{"name":"tl_save","path":"scripts/tl_save/tl_save.yy",},},

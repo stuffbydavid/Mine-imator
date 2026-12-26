@@ -153,8 +153,9 @@ function block_load_render_model(model, rot, uvlock, opaque, wei, res = null, pr
 						
 						for (var a = X; a <= Z; a++)
 						{
-							var mi = min(from[a], to[a]);
-							var ma = max(from[a], to[a]);
+							var mi, ma;
+							mi = min(from[a], to[a])
+							ma = max(from[a], to[a])
 							from[a] = snap(mi, 0.002)
 							to[a] = snap(ma, 0.002)
 						}
@@ -317,8 +318,9 @@ function block_load_render_model(model, rot, uvlock, opaque, wei, res = null, pr
 								
 								for (var a = X; a <= Y; a++)
 								{
-									var mi = min(uvfrom[a], uvto[a]);
-									var ma = max(uvfrom[a], uvto[a]);
+									var mi, ma;
+									mi = min(uvfrom[a], uvto[a])
+									ma = max(uvfrom[a], uvto[a])
 									uvfrom[a] = snap(mi, 0.01)
 									uvto[a] = snap(ma, 0.01)
 								}
@@ -541,7 +543,7 @@ function block_load_render_model(model, rot, uvlock, opaque, wei, res = null, pr
 								
 								// Check color
 								var col = mc_assets.block_texture_color_map[?texname];
-								if (is_undefined(col) && depthres = packres && elem.face_tint_index[texface] = 0) 
+								if (is_undefined(col) && elem.face_tint_index[texface] = 0)
 									col = fallbackcolor
 
 								if (!is_undefined(col))
@@ -663,9 +665,9 @@ function block_load_render_model(model, rot, uvlock, opaque, wei, res = null, pr
 							face_uv[nd, t] = vec2_div(point2D_add(uv, texpos), texsize)
 						}
 						
-						// For culling
+						// For culling, packs must opt in using "cullface"
 						face_edge[nd] = false
-						if (!rotated)
+						if (!rotated && (packres = null || elem.face_cull[f]))
 						{
 							switch (nd)
 							{
