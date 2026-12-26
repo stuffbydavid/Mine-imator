@@ -98,6 +98,16 @@ function project_load_find_save_ids(isproject = false)
 		
 		if (type = e_temp_type.SCENERY && instance_exists(scenery) && scenery.object_index != obj_resource)
 			scenery = null
+
+		// Legacy shape textures use the project pack ID for the default texture
+		if (shape_tex = project_pack_res)
+			shape_tex = null
+			
+		if (shape_tex_material = project_pack_res)
+			shape_tex_material = null
+			
+		if (shape_tex_normal = project_pack_res)
+			shape_tex_normal = null
 		
 		// Legacy "use a sheet" option conversion
 		if (load_format < e_project.FORMAT_110_PRE_1 && type = e_temp_type.ITEM && item_tex != project_pack_res && !legacy_item_sheet)
