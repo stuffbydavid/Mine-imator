@@ -369,10 +369,15 @@ function settings_load()
 		
 		if (ds_map_valid(map[?"main_window"]))
 		{
-			var mainwindowmap = map[?"main_window"];
-			var rectlist = mainwindowmap[?"rect"];
-			setting_main_window_rect = [ rectlist[|0], rectlist[|1], rectlist[|2], rectlist[|3] ]
-			setting_main_window_maximized = mainwindowmap[?"maximized"]
+			var mainwindowmap, rectlist;
+			mainwindowmap = map[?"main_window"]
+			rectlist = mainwindowmap[?"rect"]
+			
+			if (ds_list_valid(rectlist) && ds_list_size(rectlist) = 4)
+				setting_main_window_rect = [ rectlist[|0], rectlist[|1], rectlist[|2], rectlist[|3] ]
+			
+			setting_main_window_maximized = value_get_real(mainwindowmap[?"maximized"], setting_main_window_maximized)
+			setting_main_window_fullscreen = value_get_real(mainwindowmap[?"fullscreen"], setting_main_window_fullscreen)
 		}
 		
 		// World settings

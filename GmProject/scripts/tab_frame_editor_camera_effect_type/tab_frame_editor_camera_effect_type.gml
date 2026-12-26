@@ -42,7 +42,7 @@ function tab_frame_editor_camera_effect_type(fxtype)
 			{
 				tab_collapse_start()
 				tab_control_meter()
-				draw_meter(nameprefix + "motion_blur/strength", dx, dy, dw, tl_edit.value[e_value.CAM_FX_MOTION_BLUR_STRENGTH] * 100, 0, 500, 100, 1, tab.camera_effects.tbx_motion_blur_strength, action_tl_frame_cam_fx_motion_blur_strength)
+				draw_meter(nameprefix + "motion_blur/strength", dx, dy, dw, round(tl_edit.value[e_value.CAM_FX_MOTION_BLUR_STRENGTH] * 100), 0, 500, 100, 1, tab.camera_effects.tbx_motion_blur_strength, action_tl_frame_cam_fx_motion_blur_strength)
 				tab_next()
 
 				dy += 8

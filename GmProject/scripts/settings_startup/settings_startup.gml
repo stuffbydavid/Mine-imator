@@ -184,6 +184,7 @@ function settings_startup()
 	
 	setting_main_window_rect = null
 	setting_main_window_maximized = true
+	setting_main_window_fullscreen = false
 	
 	// New UI settings
 	setting_reduced_motion = false

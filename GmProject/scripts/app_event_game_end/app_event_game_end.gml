@@ -1,6 +1,7 @@
 function app_event_game_end()
 {
-	if (startup_error)
+	// Exit already confirmed the close and saved settings
+	if (startup_error || window_state = "exit")
 		return true
 	
 	// Interface ready

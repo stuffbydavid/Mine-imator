@@ -53,10 +53,24 @@ function toolbar_draw()
 	dx += 8
 	draw_label(text_get("toolbar/backup"), dx, dy + toolbar_size / 2, fa_left, fa_middle, c_text_secondary, a_text_secondary * clamp(backup_text_ani, 0, 1), font_value)
 	
+	dx = content_x + content_width - 10
+
+	// Fullscreen project name and exit button
+	if (window_get_fullscreen())
+	{
+		var cap = "";
+		if (project_name != "")
+			cap = project_name + string_repeat(" * ", project_changed)
+		draw_label(cap, content_x + (content_width / 2), dy + (toolbar_size / 2), fa_center, fa_middle, c_text_main, a_text_main, font_value)
+
+		dx -= toolbar_size
+		draw_button_icon("exitfullscreen", dx, dy, toolbar_size, toolbar_size, false, icons.MINIMIZE, window_toggle_fullscreen, false, "toolbar/view/exit_fullscreen")
+	}
+	
 	// "Simple mode" button label
 	if (!setting_advanced_mode)
 	{
-		if (draw_button_label("toolbar/simple_mode", content_x + content_width - 10, dy, null, null, e_button.TOOLBAR, null, fa_right))
+		if (draw_button_label("toolbar/simple_mode", dx, dy, null, null, e_button.TOOLBAR, null, e_anchor.RIGHT))
 		{
 			if (trial_version)
 			{
