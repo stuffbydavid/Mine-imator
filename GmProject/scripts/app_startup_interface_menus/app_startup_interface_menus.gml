@@ -5,6 +5,7 @@ function app_startup_interface_menus()
 	menu_current = 0
 	menu_button_mouseon = false
 	menu_popup = null
+	menu_name_closed = ""
 	menu_expose = false
 	
 	menu_filter = ""

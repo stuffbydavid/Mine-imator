@@ -24,8 +24,8 @@ function draw_button_accent(xx, yy, wid, hei, index)
 	if (mouseon)
 		mouse_cursor = cr_handpoint
 	
-	microani_set("accent/list_item" + string(index), null, mouseon, mouseclick, setting_accent = index, 0.5)
-	microani_update(mouseon, mouseclick, setting_accent = index, 0.5)
+	microani_set("accent/list_item" + string(index), null, mouseon, mouseclick, setting_accent = index)
+	microani_update(mouseon, mouseclick, setting_accent = index)
 	
 	if (accent != null)
 	{

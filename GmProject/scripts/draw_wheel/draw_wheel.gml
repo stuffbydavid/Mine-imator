@@ -42,7 +42,10 @@ function draw_wheel(name, xx, yy, color, value, minval, maxval, def, snapval, tb
 	draw_image(spr, 0, xx, yy, 1, 1, c_border, a_border)
 	
 	// Bar
-	draw_image(spr_dial_dash, 0, xx, yy, .5, .5, color, 1, value + 45)
+	draw_line_smooth([
+		[ xx + lengthdir_x(rad / 6, value), yy + lengthdir_y(rad / 6, value) ],
+		[ xx + lengthdir_x(rad - 3.5, value), yy + lengthdir_y(rad - 3.5, value) ]
+	], 2, color, 1)
 	
 	// Dragging
 	if (window_busy = name)

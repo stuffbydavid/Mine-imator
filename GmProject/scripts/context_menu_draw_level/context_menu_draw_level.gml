@@ -5,30 +5,14 @@ function context_menu_draw_level(levelindex)
 	
 	// Animation
 	if (context_menu_ani = "" || context_menu_ani = "open")
-	{
-		level.ani += test_reduced_motion(1, (0.07 * delta))
-		
-		if (level.ani >= 1)
-			level.ani = 1
-	}
+		level.ani = min(1, level.ani + animation_step(100))
 	else
-	{
-		level.ani -= test_reduced_motion(1, (0.125 * delta))
-		
-		if (level.ani <= 0)
-			level.ani = 0
-	}
-	
-	var aniease, alphaease;
-	aniease = ease("easeoutexpo", level.ani)
-	alphaease = aniease
-	aniease = 1
+		level.ani = max(0, level.ani - animation_step(100))
 	
 	dw = level.level_width
-	dh = level.level_height * aniease
+	dh = level.level_height
 	dx = level.level_x
-	dy = level.flip ? (level.level_y + (level.level_height - dh)) : level.level_y
-	dy = max(0, dy)
+	dy = max(0, level.level_y)
 	
 	content_x = dx
 	content_y = dy
@@ -51,19 +35,11 @@ function context_menu_draw_level(levelindex)
 	if (!content_mouseon && (levelindex >= context_menu_mouseon_level))
 		context_menu_mouseon_reset = true
 	
-	draw_set_alpha(alphaease)
+	draw_set_alpha(level.ani)
 	
 	draw_dropshadow(dx, dy, dw, dh, c_black, 1)
 	draw_box(dx, dy, dw, dh, false, c_input_background, 1)
 	draw_outline(dx, dy, dw, dh, 1, c_border, a_border, true)
-	
-	var clipped = level.ani < 1;
-	if (clipped)
-		clip_begin(dx, dy, dw, dh)
-	
-	// Adjust 
-	dy = (level.flip ? dy : (level.level_y - ((1 - aniease) * level.level_height)))
-	dy = max(0, dy)
 	
 	if (level.level_list != null)
 	{
@@ -96,9 +72,6 @@ function context_menu_draw_level(levelindex)
 		{
 			draw_set_alpha(1)
 			
-			if (clipped)
-				clip_end()
-			
 			return 0
 		}
 		
@@ -108,9 +81,6 @@ function context_menu_draw_level(levelindex)
 			level.flip = true
 		}
 	}
-	
-	if (clipped)
-		clip_end()
 	
 	draw_set_alpha(1)
 }

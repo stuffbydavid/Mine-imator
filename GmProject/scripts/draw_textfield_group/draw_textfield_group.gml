@@ -32,17 +32,7 @@ function draw_textfield_group(name, xx, yy, wid, mul, minval, maxval, snapval, s
 		return 0
 	}
 	
-	var dragw, mouseon;
-	
-	mouseon = app_mouse_box(xx, yy, wid, hei) && content_mouseon
-	
-	// Last textfield has 'active' animation, will need that for label color and border
-	field = textfield_group[amount - 1]
-	microani_set(string(field[e_textfield_group.TEXTBOX]) + field[e_textfield_group.NAME], field[e_textfield_group.SCRIPT], false, false, false, false, 1, false)
-	
-	var active = current_microani.custom;
-	microani_set(name, null, mouseon || active, false, false)
-	microani_update(mouseon || active, false, false)
+	var dragw, mouseon, active;
 	
 	if (showcaption)
 	{
@@ -126,7 +116,7 @@ function draw_textfield_group(name, xx, yy, wid, mul, minval, maxval, snapval, s
 		
 		// Draw base button
 		var focus, linecolor, linealpha;
-		focus = max(microani_arr[e_microani.PRESS], microani_arr[e_microani.ACTIVE])
+		focus = microani_arr[e_microani.FOCUS]
 		linecolor = merge_color(c_border, c_text_tertiary, microani_arr[e_microani.HOVER])
 		linecolor = merge_color(linecolor, c_accent, focus)
 		linealpha = lerp(0, a_text_tertiary, microani_arr[e_microani.HOVER])

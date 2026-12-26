@@ -15,7 +15,7 @@ function view_control_scale(view)
 		mat = view_control_matrix
 	
 	// All axes
-	view_control_scale_all(view, mat, len * .65)
+	view_control_scale_all(view, mat, len * .53)
 	
 	if (!frame_editor.transform.scale_all)
 	{

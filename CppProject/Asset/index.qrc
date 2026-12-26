@@ -879,10 +879,6 @@
 		<file>Sprites/spr_pattern_left_frame_1.png</file>
 		<file>Sprites/spr_pattern_right_frame_0.png</file>
 		<file>Sprites/spr_pattern_right_frame_1.png</file>
-		<file>Sprites/spr_radiobutton_frame_0.png</file>
-		<file>Sprites/spr_radiobutton_frame_1.png</file>
-		<file>Sprites/spr_radiobutton_frame_2.png</file>
-		<file>Sprites/spr_radiobutton_hover_frame_0.png</file>
 		<file>Sprites/spr_rounded_2_frame_0.png</file>
 		<file>Sprites/spr_selection_outline_frame_0.png</file>
 		<file>Sprites/spr_shape_frame_0.png</file>

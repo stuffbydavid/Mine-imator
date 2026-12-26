@@ -93,7 +93,7 @@ function draw_togglebutton(name, xx, yy, labels = true, showcaption = true, tip 
 		
 		// Draw base button
 		var focus, backcolor, backalpha, linecolor, linealpha, contentcolor, contentalpha;
-		focus = max(microani_arr[e_microani.PRESS], microani_arr[e_microani.ACTIVE])
+		focus = microani_arr[e_microani.FOCUS]
 		
 		backcolor = merge_color(c_overlay, c_accent_overlay, focus)
 		backalpha = lerp(0, a_overlay, microani_arr[e_microani.HOVER])

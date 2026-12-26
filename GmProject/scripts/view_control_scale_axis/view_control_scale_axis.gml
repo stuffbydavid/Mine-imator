@@ -97,11 +97,12 @@ function view_control_scale_axis(view, control, vid, color, start, length, mat, 
 	else
 		draw_set_color(color)
 	
-	// Line
-	view_shape_line_draw(start2d, end2d)
-	
+	// Cube
 	var size = (point3D_distance(cam_from, tl_edit.world_pos) * view_3d_control_size) * .035 * view_control_ratio;
-	view_shape_cube_draw(mat, vec3_mul(axisarr, length), size)
+	var hull = view_shape_cube_draw(mat, vec3_mul(axisarr, length), size);
+	
+	// Line
+	view_shape_line_hull_draw(start2d, end2d, hull)
 	
 	// Check mouse
 	if (place_tl = null && content_mouseon && (point_line_distance(start2d[X], start2d[Y], end2d[X], end2d[Y], mouse_x - content_x, mouse_y - content_y) < view_3d_control_width))

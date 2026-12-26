@@ -21,7 +21,10 @@ function draw_inputbox(name, xx, yy, w, h, placeholder, tbx, script, disabled = 
 		ds_list_add(textbox_list, [ tbx, content_tab, yy, content_y, content_height ])
 	
 	if (xx + w < content_x || xx > content_x + content_width || yy + h < content_y || yy > content_y + content_height)
+	{
+		current_microani = microani_offscreen
 		return 0
+	}
 	
 	var capwid, padding, focused, update, mouseon;
 	capwid = string_width(text_get(name))
@@ -29,15 +32,15 @@ function draw_inputbox(name, xx, yy, w, h, placeholder, tbx, script, disabled = 
 	focused = (window_focus = string(tbx))
 	mouseon = app_mouse_box(xx, yy, w, h) && content_mouseon && (window_busy = "" || window_busy = "textbox/" + string(tbx) + "/click") && !disabled
 	
-	microani_set(string(tbx) + name, script, mouseon || window_focus = string(tbx), false, (mouseon && mouse_left) || (window_focus = string(tbx)))
+	microani_set(string(tbx) + name, script, mouseon || window_focus = string(tbx), false, (mouseon && mouse_left) || (window_focus = string(tbx)), disabled)
 	
 	// Field background
 	var bordercolor, borderalpha;
 	bordercolor = merge_color(c_border, c_text_secondary, microani_arr[e_microani.HOVER])
-	bordercolor = merge_color(bordercolor, c_accent, max(microani_arr[e_microani.PRESS], microani_arr[e_microani.ACTIVE]))
+	bordercolor = merge_color(bordercolor, c_accent, microani_arr[e_microani.FOCUS])
 	bordercolor = merge_color(bordercolor, c_border, microani_arr[e_microani.DISABLED])
 	borderalpha = lerp(a_border, a_text_secondary, microani_arr[e_microani.HOVER])
-	borderalpha = lerp(borderalpha, a_accent, max(microani_arr[e_microani.PRESS], microani_arr[e_microani.ACTIVE]))
+	borderalpha = lerp(borderalpha, a_accent, microani_arr[e_microani.FOCUS])
 	borderalpha = lerp(borderalpha, a_border, microani_arr[e_microani.DISABLED]) * alpha
 	
 	if (err)

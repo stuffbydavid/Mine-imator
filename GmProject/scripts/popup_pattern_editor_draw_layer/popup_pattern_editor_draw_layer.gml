@@ -71,7 +71,6 @@ function popup_pattern_editor_draw_layer(xx, yy, width, height, index, base)
 		{
 			menu_settings_set(actionx - 24, yy + height/2 - 14, editname, 24)
 			settings_menu_script = popup_pattern_editor_edit_layer
-			settings_menu_busy_prev = "popup/" + popup_current.name
 			popup_pattern_editor.layer_edit = index
 		}
 		
