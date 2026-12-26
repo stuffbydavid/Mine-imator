@@ -31,8 +31,6 @@ function app_startup_interface_context_menu()
 	context_menu_mouseon_item = null
 	context_menu_mouseon_reset = false
 	
-	context_menu_busy_prev = ""
-	
 	context_menu_min_x = no_limit
 	context_menu_min_y = no_limit
 	context_menu_max_x = -no_limit

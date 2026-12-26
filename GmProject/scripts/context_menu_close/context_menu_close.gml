@@ -1,4 +1,6 @@
-function context_menu_close()
+/// @arg [clearmouse]
+
+function context_menu_close(clearmouse = true)
 {
 	if (context_menu_name = "")
 		return 0
@@ -53,10 +55,13 @@ function context_menu_close()
 		instance_destroy()
 	}
 	
-	mouse_left = false
-	mouse_left_pressed = false
-	mouse_left_double_pressed = false
-	mouse_click_count = 0
+	if (clearmouse)
+	{
+		mouse_left = false
+		mouse_left_pressed = false
+		mouse_left_double_pressed = false
+		mouse_click_count = 0
+	}
 	
 	context_menu_min_x = 0
 	context_menu_min_y = 0

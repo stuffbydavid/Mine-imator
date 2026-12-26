@@ -5,7 +5,16 @@
 
 function menu_settings_set(xx, yy, name, buttonheight)
 {
-	settings_menu_busy_prev = window_busy
+	// Closed by pressing the same button
+	if (buttonheight > 0 && menu_name_closed = name)
+	{
+		app_mouse_clear()
+		return 0
+	}
+	
+	// Previous menu is still closing
+	if (settings_menu_ani_type = "hide")
+		list_destroy(settings_menu_list)
 	
 	window_busy = "settings/menu"
 	window_focus = ""
@@ -13,6 +22,7 @@ function menu_settings_set(xx, yy, name, buttonheight)
 	app_mouse_clear()
 	
 	settings_menu_window = window_get_current()
+	settings_menu_popup = popup_current
 	settings_menu_name = name
 	settings_menu_ani = 0
 	settings_menu_ani_type = "show"

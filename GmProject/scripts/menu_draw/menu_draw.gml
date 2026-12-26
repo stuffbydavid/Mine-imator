@@ -8,7 +8,7 @@ function menu_draw()
 	
 	for (var i = 0; i < ds_list_size(menu_list); i++)
 	{
-		var m, menuactive, listh, menuh, contentmenu, yy, aniease, updatewidth, menuxdraw, menuwiddraw;
+		var m, menuactive, listh, menuh, contentmenu, yy, aniease, listshowh, updatewidth, menuxdraw, menuwiddraw;
 		m = menu_list[|i]
 		menu_current = m
 		
@@ -16,29 +16,39 @@ function menu_draw()
 		contentmenu = (m.menu_type = e_menu.TRANSITION_LIST || m.menu_type = e_menu.CONTENT)
 		updatewidth = false
 		
+		if (menuactive && m.menu_ani_type != "hide")
+		{
+			// Popup has changed
+			if (popup_current != menu_popup)
+				m.menu_ani_type = "hide"
+			
+			// Block shortcuts while open
+			if (window_busy = "menu" || window_busy = "settings/menu" || window_busy = window_busy_base())
+				window_busy = (m.menu_ani_type = "hide" ? window_busy_base() : "menu")
+		}
+		
 		if (m.menu_window != window_get_current())
 			continue
 		
-		// Animation
-		if (m.menu_ani_type = "hide") //Hide
+		// Animation, starts once the menu is visible
+		if (m.menu_steps > 0)
 		{
-			m.menu_ani -= test_reduced_motion(1, (0.1 * delta))
-			if (m.menu_ani <= 0)
+			m.menu_ani.value = (m.menu_ani_type != "hide")
+			m.menu_ani.update(animation_step(m.menu_ani.value ? 200 : 130), "easeoutcubic")
+		}
+		
+		m.menu_ani_ease = m.menu_ani.value_ani_ease
+		
+		if (m.menu_steps > 0 && m.menu_ani.progress = 1)
+		{
+			if (m.menu_ani_type = "hide")
 			{
-				m.menu_ani = 0
 				menuremove = menu_current
 				
 				continue
 			}
-		}
-		else if (m.menu_ani_type = "show") //Show
-		{
-			m.menu_ani += test_reduced_motion(1, (0.1 * delta))
-			if (m.menu_ani >= 1)
-			{
-				m.menu_ani = 1
-				m.menu_ani_type = ""
-			}
+			
+			m.menu_ani_type = ""
 		}
 		
 		// Draw invisible to initialize dynamic variables on first frame
@@ -46,10 +56,10 @@ function menu_draw()
 			draw_set_alpha(0)
 		
 		// Get draw height/Y
-		m.menu_ani_ease = ease(((m.menu_ani_type = "show") ? "easeoutexpo" : "easeinexpo"), m.menu_ani)
 		aniease = m.menu_ani_ease
 		listh = (contentmenu ? m.menu_height : min(m.menu_amount, m.menu_show_amount) * m.menu_item_h) + (m.menu_padding * 2)
-		menuh = (aniease * listh) + (12 * m.menu_scroll_horizontal.needed)
+		listshowh = round(aniease * listh)
+		menuh = listshowh + (12 * m.menu_scroll_horizontal.needed)
 		
 		yy = (m.menu_flip ? (m.menu_y - menuh) : (m.menu_y + m.menu_button_h)) 
 		
@@ -58,6 +68,9 @@ function menu_draw()
 		content_y = yy
 		content_width = m.menu_w
 		content_height = menuh
+		
+		m.menu_box_y = yy
+		m.menu_box_h = menuh
 		
 		menuxdraw = lerp(m.menu_x_start, content_x, aniease)
 		menuwiddraw = lerp(m.menu_w_start, content_width, aniease)
@@ -110,7 +123,7 @@ function menu_draw()
 			m.menu_scroll_horizontal.wheel_delta = ((window_scroll_focus_prev != string(m.menu_scroll_horizontal)) ? mouse_wheel_dx : 0)
 			
 			if (m.menu_amount * m.menu_item_h > listh)
-				scrollbar_draw(m.menu_scroll_vertical, e_scroll.VERTICAL, m.menu_x + m.menu_w - 12, yy, aniease * listh, (m.menu_amount * m.menu_item_h) + (m.menu_padding * 2))
+				scrollbar_draw(m.menu_scroll_vertical, e_scroll.VERTICAL, m.menu_x + m.menu_w - 12, yy, listshowh, (m.menu_amount * m.menu_item_h) + (m.menu_padding * 2))
 			else
 				m.menu_scroll_vertical.needed = false
 			
@@ -128,8 +141,7 @@ function menu_draw()
 		
 		content_mouseon = app_mouse_box(content_x, content_y, content_width, content_height)
 		
-		var menumouseon, mouseitem, toggledindex;
-		menumouseon = app_mouse_box(m.menu_x, m.menu_y, m.menu_w, m.menu_button_h) && (m.menu_type != e_menu.CONTENT && m.menu_type != e_menu.TRANSITION_LIST)
+		var mouseitem, toggledindex;
 		mouseitem = null
 		toggledindex = -1
 		
@@ -144,7 +156,7 @@ function menu_draw()
 				clip_begin(content_x, yy, content_width, content_height)
 				
 				if (!m.menu_flip)
-					yy += (-listh + (listh * aniease))
+					yy += listshowh - listh
 				
 				if (m.menu_scroll_vertical.needed)
 					yy -= m.menu_scroll_vertical.value
@@ -329,59 +341,34 @@ function menu_draw()
 		}
 		
 		// Check click
-		if ((!(m.menu_scroll_vertical.needed && m.menu_scroll_vertical.mouseon) &&
-		     !(m.menu_scroll_horizontal.needed && m.menu_scroll_horizontal.mouseon) &&
-			 mouse_left_released && menuactive &&
-			 m.menu_ani_type != "hide" && menu_search_busy = "") || navclose)
+		if (mouseitem && (navclose || (mouse_left_released && menuactive && m.menu_ani_type != "hide" && menu_search_busy = "" &&
+			!(m.menu_scroll_vertical.needed && m.menu_scroll_vertical.mouseon) &&
+			!(m.menu_scroll_horizontal.needed && m.menu_scroll_horizontal.mouseon))))
 		{
-			var close = false;
+			m.menu_value = mouseitem.value
 			
-			if (contentmenu)
+			menu_model_armor_variant = m.menu_model_armor_variant
+			
+			list_item_script = (mouseitem.script = null ? m.menu_script : mouseitem.script)
+			list_item_script_value = m.menu_value
+			list_item_temp_edit = m.menu_temp_edit
+			
+			list_item_camera_effect_edit_type = m.menu_camera_effect_edit_type
+			
+			for (var j = 0; j < m.menu_amount; j++)
 			{
-				if (!content_mouseon && !menumouseon && window_focus = "")
-					close = true
-			}
-			else
-			{
-				if (mouseitem)
-				{
-					m.menu_ani = 2
-					m.menu_value = mouseitem.value
-					
-					menu_model_armor_variant = m.menu_model_armor_variant
-					
-					list_item_script = (mouseitem.script = null ? m.menu_script : mouseitem.script)
-					list_item_script_value = m.menu_value
-					list_item_temp_edit = m.menu_temp_edit
-					
-					list_item_camera_effect_edit_type = m.menu_camera_effect_edit_type
-					
-					for (var j = 0; j < m.menu_amount; j++)
-					{
-						var item = m.menu_list.item[|j];
-						
-						if (item != mouseitem)
-							item.toggled = false
-					}
-					
-					app_mouse_clear()
-					
-					if (!keyboard_check(vk_shift))
-						close = true
-				}
+				var item = m.menu_list.item[|j];
 				
-				if (!content_mouseon && !menumouseon && !navclose)
-					close = true
+				if (item != mouseitem)
+					item.toggled = false
 			}
 			
-			if (close)
+			app_mouse_clear()
+			
+			if (!keyboard_check(vk_shift))
 			{
-				m.menu_ani = 1
 				m.menu_ani_type = "hide"
-				if (ds_list_size(menu_list) > 1)
-					window_busy = "menu"
-				else
-					window_busy = m.menu_busy_prev
+				window_busy = window_busy_base()
 			}
 		}
 		

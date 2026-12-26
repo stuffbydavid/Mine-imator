@@ -1,5 +1,7 @@
 function window_draw()
 {
+	window_menus_update()
+	
 	// Check which window is current
 	switch (window_get_current())
 	{

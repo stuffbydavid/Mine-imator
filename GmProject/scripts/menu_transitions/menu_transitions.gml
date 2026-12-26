@@ -169,7 +169,7 @@ function menu_transitions(xx, yy, wid, hei, menu = "all")
 		action_tl_frame_transition(transition)
 		settings_menu_ani_type = "hide"
 		settings_menu_ani = (settings_menu_quick ? 0.01 : 1)
-		window_busy = ""
+		window_busy = window_busy_base()
 		
 		return true
 	}
@@ -187,7 +187,6 @@ function menu_transitions(xx, yy, wid, hei, menu = "all")
 	{
 		action_tl_frame_transition(transition)
 		
-		menu_current.menu_ani = 1
 		menu_current.menu_ani_type = "hide"
 		window_busy = ""
 		
