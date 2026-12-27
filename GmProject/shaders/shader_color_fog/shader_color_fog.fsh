@@ -25,7 +25,7 @@ void main()
 	vec2 tex = vTexCoord;
 	gl_FragData[0] = vColor * texture2D(uTexture, tex); // Get base
 	
-	handleAlphaDiscard(vPosition, gl_FragData[0]);
+	handleAlphaDiscard(gl_FragData[0]);
 	
 	if (uColorsExt > 0)
 		applyColorTransform(gl_FragData[0], true);

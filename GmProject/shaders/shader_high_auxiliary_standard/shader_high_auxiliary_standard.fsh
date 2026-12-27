@@ -20,7 +20,7 @@ varying vec4 vCustom;
 void main()
 {
 	vec4 baseColor = vColor * texture2D(uTexture, vTexCoord);
-	handleAlphaDiscard(vPosition, baseColor);
+	handleAlphaDiscard(baseColor);
 	
 	float fog = getFog(vPosition, uCameraPosition);
 	

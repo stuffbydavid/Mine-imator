@@ -1,8 +1,6 @@
 uniform sampler2D uBlurBuffer;
-uniform sampler2D uNoiseBuffer;
 uniform vec2 uScreenSize;
 uniform float uBlurSize;
-uniform float uNoiseSize;
 
 uniform float uBias;
 uniform float uThreshold;
@@ -25,6 +23,8 @@ uniform float uBladeStretch;
 uniform int uPixelRotation;
 
 varying vec2 vTexCoord;
+
+#pragma shady: inline(common_util.BLUE_NOISE_SAMPLING_LIB)
 
 vec3 apertureSample(vec2 polar, float pixelAngle, vec2 cameraRotation, vec2 bladeGeometry)
 {
@@ -106,7 +106,7 @@ void main()
 		mat2 circleTransform = mat2(1.0);
 		if (uPixelRotation > 0)
 		{
-			vec2 noise = texture2D(uNoiseBuffer, vTexCoord * (uScreenSize / uNoiseSize)).rg;
+			vec2 noise = sampleBlueNoise(vTexCoord * uScreenSize).rg;
 			pixelAngle = noise.r * 6.28318530718;
 			radialJitter = noise.g;
 			cameraRotation = vec2(cos(uBladeRotation), sin(uBladeRotation));

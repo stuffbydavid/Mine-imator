@@ -9,11 +9,8 @@ function shader_high_indirect_blur_set()
 	texture_set_stage(sampler_handle[e_sampler.NORMAL_BUFFER], surface_get_texture(render_surface_normal))
 	gpu_set_texrepeat_ext(sampler_handle[e_sampler.NORMAL_BUFFER], false)
 	
-	texture_set_stage(sampler_handle[e_sampler.NOISE_BUFFER], surface_get_texture(render_sample_noise_texture))
-	gpu_set_texrepeat_ext(sampler_handle[e_sampler.NOISE_BUFFER], true)
-	gpu_set_texfilter_ext(sampler_handle[e_sampler.NOISE_BUFFER], false)
+	shader_bind_sample_noise()
 	
-	render_set_uniform(e_uniform.NOISE_SIZE, render_sample_noise_size)
 	render_set_uniform(e_uniform.NEAR, depth_near)
 	render_set_uniform(e_uniform.FAR, depth_far)
 	render_set_uniform(e_uniform.PROJ_MATRIX_INV, matrix_inverse_ext(proj_matrix))

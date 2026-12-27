@@ -83,7 +83,7 @@ void main()
 	col.rgb = mix(col.rgb, uFogColor.rgb, fog); // Mix fog
 	col.a = baseColor.a;
 	
-	handleAlphaDiscard(vPosition, col);
+	handleAlphaDiscard(col);
 	
 	gl_FragData[0] = col;
 }

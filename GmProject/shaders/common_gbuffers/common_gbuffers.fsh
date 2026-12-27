@@ -38,7 +38,7 @@ void getGbuffers(
 	vec2 tex = vTexCoord;
 	baseColor = vColor * texture2D(uTexture, tex);
 
-	handleAlphaDiscard(vPosition, baseColor);
+	handleAlphaDiscard(baseColor);
 
 	// Material
 	float emissive;

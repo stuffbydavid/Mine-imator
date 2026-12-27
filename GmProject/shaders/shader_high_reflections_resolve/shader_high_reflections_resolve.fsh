@@ -39,8 +39,13 @@ vec4 sampleNeighbor(vec2 sampleCoord, vec3 originPos, vec3 originNormal, vec3 or
 	if (surfaceWeight < 0.001)
 		return vec4(0.0);
 	
-	vec3 sky = pow(uSkyColor.rgb, vec3(uGamma)) * uBackgroundBrightness;
 	vec4 rayData = texture2D(gm_BaseTexture, sampleCoord);
+	
+	// Rejected samples add no light but still count toward the average
+	if (rayData.a < 0.0)
+		return vec4(vec3(0.0), surfaceWeight);
+	
+	vec3 sky = pow(uSkyColor.rgb, vec3(uGamma)) * uBackgroundBrightness;
 	vec3 fog = pow(uFogColor.rgb, vec3(uGamma)) * uBackgroundBrightness;
 	vec3 fallback = mix(sky, fog, rayData.a);
 	vec3 col = fallback;

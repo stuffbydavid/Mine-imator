@@ -5,16 +5,15 @@ varying vec2 vTexCoord;
 
 uniform sampler2D uDepthBuffer;
 uniform sampler2D uNormalBuffer;
-uniform sampler2D uNoiseBuffer;
 uniform sampler2D uMask;
 uniform vec2 uScreenSize;
 uniform vec2 uPixelCheck;
 
-uniform float uNoiseSize;
 uniform float uSamples;
 uniform float uBlurSize;
 
 #pragma shady: inline(common_util.DEPTH_BUFFER_LIB)
+#pragma shady: inline(common_util.BLUE_NOISE_SAMPLING_LIB)
 #pragma shady: inline(common_util.DEPTH_RECONSTRUCT_LIB)
 #pragma shady: inline(common_util.NORMAL_BUFFER_LIB)
 #pragma shady: inline(common_util.NEIGHBOR_FILTER_LIB)
@@ -34,7 +33,7 @@ void main()
 	
 	// Generate random direction
 	float theta, cosTheta, sinTheta;
-	theta = texture2D(uNoiseBuffer, vTexCoord * (uScreenSize / uNoiseSize)).r * TWO_PI;
+	theta = sampleBlueNoise(vTexCoord * uScreenSize).r * TWO_PI;
 	cosTheta = cos(theta);
 	sinTheta = sin(theta);
 	

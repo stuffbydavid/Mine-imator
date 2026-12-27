@@ -1,30 +1,20 @@
-function render_get_noise_texture(index)
+function render_get_noise_texture()
 {
-	if (array_length(render_sample_noise_texture_array) < (index + 1) || !surface_exists(render_sample_noise_texture_array[index]))
+	var sprite = render_get_pack_texture(spr_blue_noise);
+	var surf = render_sample_noise_texture;
+	
+	if (!surface_exists(surf) || sprite != render_sample_noise_sprite)
 	{
-		var surf, xoff, yoff, sprite;
-		surf = surface_create(render_sample_noise_size, render_sample_noise_size)
-		sprite = render_get_pack_texture(spr_blue_noise)
-		
-		random_set_seed(index)
-		xoff = irandom_range(0, render_sample_noise_size)
-		random_set_seed(index + 1000)
-		yoff = irandom_range(0, render_sample_noise_size)
-		
+		surf = surface_require(surf, render_sample_noise_size, render_sample_noise_size, false)
 		surface_set_target(surf)
 		{
-			draw_sprite(sprite, 0, xoff - render_sample_noise_size, yoff - render_sample_noise_size)
-			draw_sprite(sprite, 0, xoff - render_sample_noise_size, yoff)
-			draw_sprite(sprite, 0, xoff, yoff - render_sample_noise_size)
-			draw_sprite(sprite, 0, xoff, yoff)
+			gpu_set_blendmode_ext(bm_one, bm_zero)
+			draw_sprite(sprite, 0, 0, 0)
+			gpu_set_blendmode(bm_normal)
 		}
 		surface_reset_target()
-		
-		render_sample_noise_texture_array[index] = surf
-		
-		//render_sample_noise_texture_array[index] = render_generate_noise(render_sample_noise_size, render_sample_noise_size, null)
+		render_sample_noise_sprite = sprite
 	}
-		
 	
-	return render_sample_noise_texture_array[index]
+	return surf
 }

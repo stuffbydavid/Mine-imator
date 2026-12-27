@@ -21,7 +21,7 @@ void main()
 {
 	vec4 baseColor = texture2D(uTexture, vTexCoord) * vColor;
 	
-	handleAlphaDiscard(vPosition, baseColor);
+	handleAlphaDiscard(baseColor);
 	
 	float roughness, metallic, emissive, F0, sss;
 	vec3 normal = vec3(0.0);

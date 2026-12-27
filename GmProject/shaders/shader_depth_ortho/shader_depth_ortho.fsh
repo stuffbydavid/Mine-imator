@@ -6,8 +6,6 @@ varying vec2 vTexCoord;
 varying float vDepth;
 varying vec4 vColor;
 
-varying vec3 vPosition;
-
 #pragma shady: inline(common_material.ALPHA_DISCARD_LIB)
 
 void main()
@@ -17,7 +15,7 @@ void main()
 	if (col.a < 0.001)
 		discard;
 
-	handleAlphaDiscard(vPosition, col);
+	handleAlphaDiscard(col);
 
 	#ifndef CPP_DEPTH_ONLY
 		gl_FragColor = vec4(vDepth);

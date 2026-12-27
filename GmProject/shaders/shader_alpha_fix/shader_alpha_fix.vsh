@@ -6,7 +6,6 @@ attribute vec2 in_TextureCoord;
 attribute vec4 in_Custom;
 attribute vec3 in_Tangent;
 
-varying vec3 vPosition;
 varying vec2 vTexCoord;
 
 // Texture
@@ -17,8 +16,8 @@ uniform vec2 uTextureOffset;
 
 void main()
 {
-	vPosition = getWorldPosition(in_Position, in_Custom);
+	vec3 position = getWorldPosition(in_Position, in_Custom);
 	vTexCoord = in_TextureCoord + uTextureOffset;
 	
-	gl_Position = getClipPosition(vPosition);
+	gl_Position = getClipPosition(position);
 }

@@ -2,8 +2,10 @@
 
 function render_high_update_jitter()
 {
-	// Randomize blue noise
-	render_sample_noise_texture = render_get_noise_texture(render_sample_current)
+	// Shift blue noise
+	render_sample_noise_texture = render_get_noise_texture()
+	var sampleidx = render_sample_current;
+	render_sample_noise_phase = vec3(halton(sampleidx, 7), halton(sampleidx, 11), halton(sampleidx, 13))
 	
 	// Progressive AA
 	render_high_update_aa_jitter()
