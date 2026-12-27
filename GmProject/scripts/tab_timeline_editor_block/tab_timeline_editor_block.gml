@@ -1,5 +1,8 @@
 function tab_timeline_editor_block()
 {
+	if (!tl_edit.value_type[e_value_type.BLOCK])
+		return 0
+	
 	var oldtemp = temp_edit;
 	temp_edit = tl_edit.has_temp ? tl_edit.temp : tl_edit
 	
