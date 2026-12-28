@@ -43,6 +43,7 @@ function tl_update_values(temppose = false)
 	keyframe_progress_ease = 0
 	keyframe_auto = false
 	tl_update_values_batch(true)
+	tl_update_values_transition()
 	
 	keyframe_transition = value[e_value.TRANSITION]
 	
