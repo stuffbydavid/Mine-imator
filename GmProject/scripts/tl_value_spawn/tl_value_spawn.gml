@@ -55,6 +55,9 @@ function tl_value_spawn()
 	for (var v = 0; v < e_value.amount; v++)
 		value_default[v] = value[v]
 	
+	if (animated)
+		tl_update_values_transition()
+	
 	// Align scenery to the block grid
 	if (type = e_tl_type.SCENERY && temp.scenery != null && (temp.scenery.ready || temp.scenery.type = e_res_type.FROM_WORLD))
 	{

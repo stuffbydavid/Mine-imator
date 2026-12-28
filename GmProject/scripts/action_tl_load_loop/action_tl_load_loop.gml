@@ -73,7 +73,7 @@ function action_tl_load_loop(fn)
 			with (tladd.part_list[|p])
 			{
 				var transition, startkf, endkf;
-				transition = value[e_value.TRANSITION]
+				transition = (ds_list_size(keyframe_list) > 0 ? value[e_value.TRANSITION] : value_default[e_value.TRANSITION])
 				startkf = tl_keyframe_add(insertpos)
 				endkf = tl_keyframe_add(goalpos)
 				
