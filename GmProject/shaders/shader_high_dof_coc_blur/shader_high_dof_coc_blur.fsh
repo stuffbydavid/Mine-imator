@@ -6,7 +6,7 @@ varying vec2 vTexCoord;
 void main()
 {
 	vec2 texelCheck = uPixelCheck / uScreenSize;
-	vec2 coc = texture2D(gm_BaseTexture, vTexCoord).rg;
+	vec3 coc = texture2D(gm_BaseTexture, vTexCoord).rgb;
 	float frontBlur = coc.r * 0.07038609;
 	float maxFront = coc.r;
 	vec2 pair;
@@ -45,5 +45,11 @@ void main()
 	maxFront = max(maxFront, max(pair.x, pair.y));
 
 	frontBlur += max(frontBlur - coc.r, 0.0) * 0.8;
-	gl_FragColor = vec4(min(max(frontBlur, coc.r), maxFront), coc.g, 0.0, 1.0);
+
+	// Shrink back blur by one pixel to keep sharp edges out of the background
+	pair = vec2(texture2D(gm_BaseTexture, vTexCoord + texelCheck).b,
+	            texture2D(gm_BaseTexture, vTexCoord - texelCheck).b);
+	float minBack = min(coc.b, min(pair.x, pair.y));
+
+	gl_FragColor = vec4(min(max(frontBlur, coc.r), maxFront), coc.g, minBack, 1.0);
 }

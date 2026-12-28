@@ -34,5 +34,6 @@ void main()
 	float frontBlur = getFrontBlur(depth);
 	float backBlur = getBackBlur(depth);
 	
-	gl_FragColor = vec4(frontBlur, backBlur, 0.0, 1.0);
+	// Blue is shrunk in the blur pass to reject sharp taps
+	gl_FragColor = vec4(frontBlur, backBlur, backBlur, 1.0);
 }
