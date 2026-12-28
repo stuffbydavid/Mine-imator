@@ -1,14 +1,5 @@
 function popup_armor_editor_draw_piece(piece, pieceid)
 {
-	if (settings_menu_name != "")
-		settings_menu_busy_prev = "popup/" + popup_current.name
-	
-	if (context_menu_name != "")
-		context_menu_busy_prev = "popup/" + popup_current.name
-	
-	if (ds_list_size(menu_list) > 0)
-		menu_list[|0].menu_busy_prev = "popup/" + popup_current.name
-	
 	var piecetype = "";
 	
 	popup_armor_editor.piece_current = pieceid

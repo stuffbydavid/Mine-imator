@@ -27,7 +27,7 @@ function menu_swatches_draw()
 				
 				context_menu_close()
 				app_mouse_clear()
-				window_busy = context_menu_busy_prev
+				window_busy = window_busy_base()
 				
 				return true
 			}

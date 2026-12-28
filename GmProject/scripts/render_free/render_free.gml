@@ -22,9 +22,7 @@ function render_free()
 	with (obj_view)
 	{
 		surface_free(surface_gizmos)
-		surface_free(surface_gizmos_temp)
 		surface_gizmos = null
-		surface_gizmos_temp = null
 	}
 	
 	view_changed()

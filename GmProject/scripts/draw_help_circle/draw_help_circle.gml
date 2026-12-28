@@ -15,7 +15,7 @@ function draw_help_circle(text, xx, yy, disabled, aniname = "")
 	var mouseon, color, alpha; 
 	mouseon = app_mouse_box(xx, yy, 20, 20) && content_mouseon && !disabled
 	
-	microani_set(aniname, null, mouseon, false, false)
+	microani_set(aniname, null, mouseon, false, false, disabled)
 	color = merge_color(c_text_tertiary, c_text_secondary, microani_arr[e_microani.HOVER])
 	alpha = lerp(a_text_tertiary, a_text_secondary, microani_arr[e_microani.HOVER]) * lerp(1, .5, microani_arr[e_microani.DISABLED])
 	

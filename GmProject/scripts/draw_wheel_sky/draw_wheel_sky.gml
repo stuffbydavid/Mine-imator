@@ -50,7 +50,7 @@ function draw_wheel_sky(name, xx, yy, value, def, script, tbx, time)
 	sunx = floor(xx + lengthdir_x(rad, value + 90 + woffset))
 	suny = floor(yy + lengthdir_y(rad, value + 90 + woffset))
 	sunmouseon = (app_mouse_box(sunx - 10, suny - 10, 20, 20) && content_mouseon)
-	draw_circle_ext(sunx, suny, 14, false, 16, c_level_middle, 1)
+	draw_circle_ext(sunx, suny, 14, 0, 32, c_level_middle, 1)
 	draw_image(spr_icons, icons.SUN, sunx, suny, 1, 1, color, alpha)
 	
 	// Moon
@@ -61,7 +61,7 @@ function draw_wheel_sky(name, xx, yy, value, def, script, tbx, time)
 	moonx = floor(xx + lengthdir_x(rad, value - 90 + woffset))
 	moony = floor(yy + lengthdir_y(rad, value - 90 + woffset))
 	moonmouseon = (app_mouse_box(moonx - 10, moony - 10, 20, 20) && content_mouseon)
-	draw_circle_ext(moonx, moony, 14, false, 16, c_level_middle, 1)
+	draw_circle_ext(moonx, moony, 14, 0, 32, c_level_middle, 1)
 	draw_image(spr_icons, icons.MOON, moonx, moony, 1, 1, color, alpha)
 	
 	microani_update(mouseon || sunmouseon || moonmouseon, (window_busy = name && !wheel_drag_moon), (window_focus = string(tbx)), (window_busy = name && wheel_drag_moon))

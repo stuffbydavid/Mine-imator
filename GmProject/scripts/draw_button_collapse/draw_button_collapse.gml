@@ -33,7 +33,7 @@ function draw_button_collapse(name, open, script, active, caption, tip = "", exp
 	dx += 16
 	dw -= 16
 	tab_collapse = true
-	collapse_ani = test_reduced_motion(open, microani_arr[e_microani.ACTIVE])
+	collapse_ani = test_reduced_motion(open, (current_microani = microani_offscreen) ? (open && active) : microani_arr[e_microani.ACTIVE])
 	
 	// Switch/label
 	if (script)

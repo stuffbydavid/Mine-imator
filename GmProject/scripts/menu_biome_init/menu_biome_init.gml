@@ -5,7 +5,7 @@ function menu_biome_init(menu)
 	var selbiome = find_biome(menu.menu_value);
 	
 	// Extend variant list if needed
-	if (!menu_expose && selbiome.biome_base != null && menu.menu_ani = 0)
+	if (!menu_expose && selbiome.biome_base != null && menu.menu_steps = 0)
 		selbiome.biome_base.variants_extend = true
 	
 	// Add biomes with variants

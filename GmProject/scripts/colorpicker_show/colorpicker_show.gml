@@ -9,18 +9,19 @@
 
 function colorpicker_show(name, color, def, script, xx, yy, wid, hei)
 {
-	if (settings_menu_name = "colorpicker" && colorpicker.value_script = script && colorpicker.value_name = name && colorpicker.camera_effect_edit_type = camera_effect_type_edit)
+	// Closed by pressing the same button
+	if (menu_name_closed = "colorpicker" && colorpicker.value_script = script && colorpicker.value_name = name && colorpicker.camera_effect_edit_type = camera_effect_type_edit)
 	{
-		popup_close()
+		app_mouse_clear()
 		return 0
 	}
 	
-	settings_menu_busy_prev = window_busy
 	window_busy = "settings/menu"
 	window_focus = ""
 	app_mouse_clear()
 		
 	settings_menu_window = window_get_current()
+	settings_menu_popup = popup_current
 	settings_menu_name = "colorpicker"
 	settings_menu_ani = 0
 	settings_menu_ani_type = "show"

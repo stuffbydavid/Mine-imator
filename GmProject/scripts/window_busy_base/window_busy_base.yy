@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"window_busy_base",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"window_busy_base",
+  "parent":{
+    "name":"Window",
+    "path":"folders/Scripts/App/Interface/Window.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

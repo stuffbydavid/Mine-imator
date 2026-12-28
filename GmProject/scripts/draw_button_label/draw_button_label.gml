@@ -48,19 +48,22 @@ function draw_button_label(name, xx, yy, wid = null, icon = null, type = e_butto
 		xx -= wid
 	
 	if (yy > content_y + content_height || yy + hei < content_y || xx > content_x + content_width || xx + wid < content_x)
+	{
+		current_microani = microani_offscreen
 		return 0
+	}
 	
 	var mouseon, mouseclick;
 	
 	mouseon = app_mouse_box(xx, yy, wid, hei) && content_mouseon && !disabled
 	mouseclick = mouseon && mouse_left
-	microani_set(name, script, mouseon, mouseclick, false)
+	microani_set(name, script, mouseon, mouseclick, false, disabled)
 	
 	if (mouseon)
 		mouse_cursor = cr_handpoint
 	
 	var focus, backcolor, backalpha, linecolor, linealpha, contentcolor, contentalpha, contentx;
-	focus = max(microani_arr[e_microani.ACTIVE], microani_arr[e_microani.PRESS])
+	focus = microani_arr[e_microani.FOCUS]
 	
 	if (type = e_button.FILLED || type = e_button.FILLED_BIG || type = e_button.IMPORT_SELECTION)
 	{

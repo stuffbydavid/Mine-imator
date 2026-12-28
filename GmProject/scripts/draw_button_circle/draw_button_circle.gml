@@ -29,10 +29,10 @@ function draw_button_circle(label, xx, yy, rad = 32, type = e_button.FILLED, col
 	
 	mouseon = app_mouse_box(xx - rad-2, yy - rad-2, w + 4, h + 4, "view/click") && content_mouseon && !disabled
 	mouseclick = mouseon && mouse_left
-	microani_set(label, script, mouseon, mouseclick, false)
+	microani_set(label, script, mouseon, mouseclick, false, disabled)
 	
 	var focus, backcolor, backalpha, linecolor, linealpha, contentcolor, contentalpha, contentx;
-	focus = (script = null ? 0 : max(microani_arr[e_microani.ACTIVE], microani_arr[e_microani.PRESS]))
+	focus = (script = null ? 0 : microani_arr[e_microani.FOCUS])
 	
 	if (type = e_button.FILLED || type = e_button.IMPORT_SELECTION)
 	{
@@ -67,14 +67,14 @@ function draw_button_circle(label, xx, yy, rad = 32, type = e_button.FILLED, col
 	
 	if (type = e_button.FILLED)
 	{
-		draw_image(spr_control_dial, 0, xx, yy, (rad+3)/24, (rad+3)/24, linecolor, linealpha)
-		draw_image(spr_circle_32, 0, xx, yy, rad/16, rad/16, backcolor, backalpha)
+		draw_circle_ext(xx, yy, rad + 2.5, 1.25, 32, linecolor, linealpha)
+		draw_circle_ext(xx, yy, rad, 0, 32, backcolor, backalpha)
 	}
 	
 	if (type = e_button.NORMAL)
 	{
-		draw_image(spr_circle_32, 0, xx, yy, rad/16, rad/16, linecolor, linealpha)
-		draw_image(spr_circle_32, 0, xx, yy, rad/16, rad/16, c_level_top, backalpha)
+		draw_circle_ext(xx, yy, rad, 0, 32, linecolor, linealpha)
+		draw_circle_ext(xx, yy, rad, 0, 32, c_level_top, backalpha)
 	}
 	
 	contentx = floor(xx + rad - ((capwid + (icon = null ? 0 : 32)) / 2))
