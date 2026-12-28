@@ -114,7 +114,7 @@ function action_tl_animated(enabled)
 					{
 						hobj.old_default[t, v] = tl_value_get_save_id(v, value_default[v])
 						hobj.tl_animated_old_value[t, v] = tl_value_get_save_id(v, value[v])
-						if (value[v] != value_default[v])
+						if (value[v] != value_default[v] && !(v = e_value.TRANSITION && value[v] = "auto"))
 							valuechanged = true
 					}
 

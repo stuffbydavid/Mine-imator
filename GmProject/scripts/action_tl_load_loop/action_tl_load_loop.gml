@@ -72,8 +72,16 @@ function action_tl_load_loop(fn)
 		{
 			with (tladd.part_list[|p])
 			{
-				tl_keyframe_select(tl_keyframe_add(insertpos))
-				tl_keyframe_select(tl_keyframe_add(goalpos))
+				var transition, startkf, endkf;
+				transition = value[e_value.TRANSITION]
+				startkf = tl_keyframe_add(insertpos)
+				endkf = tl_keyframe_add(goalpos)
+				
+				// Keep the loop's transition instead of the default for new keyframes
+				startkf.value[e_value.TRANSITION] = transition
+				endkf.value[e_value.TRANSITION] = transition
+				tl_keyframe_select(startkf)
+				tl_keyframe_select(endkf)
 				animated = true
 			}
 		}
