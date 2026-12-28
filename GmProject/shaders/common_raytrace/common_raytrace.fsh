@@ -25,6 +25,12 @@ void rayTrace(out vec3 rayData, vec3 rayStart, vec3 rayDir, vec3 n, float jitter
 	float cameraFacing	= 1.0 - smoothstep(-0.2, 0.2, rayDir.z);
 	rayThickness		*= mix(1.0, 5.0, cameraFacing);
 	
+	#ifdef INDIRECT_RAY
+	// Limit thickness to one block or two pixels to avoid false hits behind thin objects
+	float pixelSize = 2.0 * abs(rayStart.z * uProjMatrixInv[1][1]) / uScreenSize.y;
+	rayThickness = min(rayThickness, max(16.0, 2.0 * pixelSize));
+	#endif
+	
 	// Stop the ray at the camera's near clipping plane so it doesn't travel behind the camera
 	if (rayEnd.z < uNear)
 	{
@@ -120,7 +126,16 @@ void rayTrace(out vec3 rayData, vec3 rayStart, vec3 rayDir, vec3 n, float jitter
 	float invRayPixelLength = 1.0 / rayPixelLength;
 	float rayDepthProduct = rayStart.z * rayEnd.z;
 	float nearStepCount = min(8.0, steps);
+	
+	#ifdef INDIRECT_RAY
+	// Ramp up to the far stride, each ramp step covers half of it on average
+	float rampSteps = 4.0;
+	steps = ceil(steps);
+	float extraStride = max(rayPixelLength - steps, 0.0) / (steps - nearStepCount - 0.5 * rampSteps);
+	#else
 	float farStride = max(1.0, (rayPixelLength - nearStepCount) / max(steps - nearStepCount, 1.0));
+	#endif
+	
 	float progressEnd = 0.0;
 	float previousRayDepth = rayStart.z;
 	bool previousRayDepthValid = true;
@@ -129,12 +144,19 @@ void rayTrace(out vec3 rayData, vec3 rayStart, vec3 rayDir, vec3 n, float jitter
 	{
 		// Take small steps near the start so the ray doesn't skip close objects
 		// Take larger steps farther away to stay within the step limit
+		#ifdef INDIRECT_RAY
+		float stride = 1.0 + extraStride * clamp((i - nearStepCount + 0.5) / rampSteps, 0.0, 1.0);
+		float stepOffset = jitter; // Cover the full step so thin surfaces aren't missed
+		#else
 		float stride = (i < nearStepCount ? 1.0 : farStride);
-		float progressStart = progressEnd;
-		progressEnd = min(progressStart + stride, rayPixelLength);
 		
 		// Randomize coarse samples so large strides don't form coherent depth bands
 		float stepOffset = (i < nearStepCount ? 0.5 : mix(0.2, 0.8, jitter));
+		#endif
+		
+		float progressStart = progressEnd;
+		progressEnd = min(progressStart + stride, rayPixelLength);
+		
 		float progress = mix(progressStart, progressEnd, stepOffset);
 		rayUv = rayUvStart + (uvStep * progress);
 		

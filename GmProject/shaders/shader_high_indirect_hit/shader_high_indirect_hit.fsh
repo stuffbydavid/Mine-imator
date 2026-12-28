@@ -1,3 +1,6 @@
+#define CPP_SAMPLE_BASE_MIP
+#define INDIRECT_RAY
+
 varying vec2 vTexCoord;
 
 uniform sampler2D uDepthBuffer;
@@ -11,6 +14,7 @@ uniform vec2 uScreenSize;
 #pragma shady: inline(common_util.DEPTH_BUFFER_LIB)
 #pragma shady: inline(common_util.TBN_LIB)
 #pragma shady: inline(common_util.BLUE_NOISE_DIRECTION_LIB)
+#pragma shady: inline(common_util.INDIRECT_FILTER_LIB)
 #pragma shady: inline(common_raytrace.RAYTRACE_LIB)
 
 void main()
@@ -25,11 +29,14 @@ void main()
 		vec3 materialData = texture2D(uMaterialBuffer, vTexCoord).rgb;
 		
 		// Skip for fully reflective/metallic
-		if (((1.0 - materialData.g) * (1.0 - materialData.b)) > 0.001)
+		if (getDiffuseResponse(materialData) > 0.001)
 		{
 			// Sample buffers
 			vec3 normal	= unpackNormal(texture2D(uNormalBuffer, vTexCoord));
 			vec3 noise	= sampleBlueNoise(vTexCoord * uScreenSize);
+			
+			// Spread the angles of the first samples more evenly
+			noise.r = fract(noise.r + uNoisePhase.x);
 		
 			// Calculate ray direction
 			vec3 rayPos	 = posFromBuffer(vTexCoord, depth);
@@ -45,7 +52,9 @@ void main()
 				if (rayData.z > 0.0)
 				{
 					vec3 hitNormal = unpackNormal(texture2D(uNormalBuffer, rayData.xy));
-					rayData.z *= max(0.0, dot(-hitNormal, rayDir));
+					
+					// Fade nearly tangent hits, where the depth test is unreliable
+					rayData.z *= smoothstep(0.0, 0.1, dot(-hitNormal, rayDir));
 				}
 			}
 		}

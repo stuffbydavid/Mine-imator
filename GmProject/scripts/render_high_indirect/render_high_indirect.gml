@@ -66,7 +66,7 @@ function render_high_indirect()
 			with (render_shader_obj)
 			{
 				shader_set(shader)
-				shader_high_indirect_resolve_set()
+				shader_high_indirect_resolve_set(bounce = app.project_render_indirect_bounces - 1)
 			}
 			
 			gpu_set_texfilter(false)
