@@ -20,7 +20,7 @@ function tl_deselect()
 		if (selected)
 		{
 			tl_edit = id
-			obj_edit = has_temp ? temp : id
+			obj_edit = (has_temp || type = e_tl_type.MODEL_PART) ? temp : id
 		}
 	}
 	

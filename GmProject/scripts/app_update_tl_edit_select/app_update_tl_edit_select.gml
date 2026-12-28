@@ -157,7 +157,7 @@ function app_update_tl_edit_select()
 			}
 		}
 
-		if (value_type[e_value_type.BLOCK])
+		if (id = tl_edit && value_type[e_value_type.BLOCK])
 			app.timeline_editor.block.enabled = true
 
 		if (value_type[e_value_type.CAMERA])
