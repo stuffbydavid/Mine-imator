@@ -16,5 +16,6 @@ function shader_high_indirect_blur_set()
 	render_set_uniform(e_uniform.PROJ_MATRIX_INV, matrix_inverse_ext(proj_matrix))
 	render_set_uniform_vec2(e_uniform.SCREEN_SIZE, render_width, render_height)
 	render_set_uniform(e_uniform.SAMPLES, render_samples)
+	render_set_uniform(e_uniform.STRENGTH, app.project_render_indirect_strength)
 	render_set_uniform(e_uniform.BLUR_SIZE, app.project_render_indirect_blur_radius)
 }

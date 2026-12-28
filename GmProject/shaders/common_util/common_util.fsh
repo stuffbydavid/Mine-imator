@@ -78,6 +78,27 @@ float getNeighborSurfaceWeight(vec2 sampleCoord, vec3 centerPos, vec3 centerNorm
 #pragma shady: macro_end
 #endregion
 
+#region INDIRECT_FILTER_LIB
+#pragma shady: macro_begin INDIRECT_FILTER_LIB
+
+// Amount of light a surface reflects diffusely
+float getDiffuseResponse(vec3 material)
+{
+	return (1.0 - material.g) * (1.0 - material.b);
+}
+
+float getIndirectMaterialWeight(float response, float neighbor)
+{
+	// Fully reflective surfaces have no indirect light to share
+	if (neighbor <= 0.001)
+		return 0.0;
+	
+	return 1.0 - smoothstep(0.05, 0.25, abs(response - neighbor));
+}
+
+#pragma shady: macro_end
+#endregion
+
 #region BLUE_NOISE_SAMPLING_LIB
 #pragma shady: macro_begin BLUE_NOISE_SAMPLING_LIB
 
