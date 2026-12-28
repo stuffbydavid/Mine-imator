@@ -453,6 +453,7 @@ function shader_startup()
 	with (shader_map[?shader_high_motion_blur])
 	{
 		new_shader_sampler(e_sampler.DEPTH_BUFFER)
+		new_shader_sampler(e_sampler.NOISE_BUFFER)
 		new_shader_uniform(e_uniform.SAMPLES)
 		new_shader_uniform(e_uniform.NEAR)
 		new_shader_uniform(e_uniform.FAR)
@@ -460,6 +461,8 @@ function shader_startup()
 		new_shader_uniform(e_uniform.PROJ_MATRIX)
 		new_shader_uniform(e_uniform.STRENGTH)
 		new_shader_uniform(e_uniform.SCREEN_SIZE)
+		new_shader_uniform(e_uniform.NOISE_SIZE)
+		new_shader_uniform(e_uniform.NOISE_PHASE)
 	}
 
 	with (shader_map[?shader_high_aa])
