@@ -23,12 +23,17 @@ function builder_combine_threads()
 				ds_map_destroy(block_tl_map)
 			}
 			
-			// Add multiparts to builder/sections
+			// Commit multipart and deferred single models after all workers finish
 			var key = ds_map_find_first(block_render_model_multipart_map);
 			while (!is_undefined(key))
 			{
+				var model = block_render_model_multipart_map[?key];
 				builder_thread_set_pos(key)
-				builder_add_render_model_multi_part(build_pos[X], build_pos[Y], build_pos[Z], block_render_model_multipart_map[?key])
+				if (is_array(model))
+					builder_add_render_model_multi_part(build_pos[X], build_pos[Y], build_pos[Z], model)
+				else
+					builder_set_render_model(build_pos[X], build_pos[Y], build_pos[Z], model)
+
 				key = ds_map_find_next(block_render_model_multipart_map, key)
 			}
 			

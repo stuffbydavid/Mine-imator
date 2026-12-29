@@ -1,4 +1,4 @@
-/// CppSeparate IntType builder_get_render_model(Scope<obj_builder_thread>, IntType, IntType, IntType)
+/// CppSeparate IntType builder_get_render_model(Scope<obj_builder_thread> const&, IntType, IntType, IntType)
 /// @desc Returns a single (non-multipart) render model instance.
 /// @arg x
 /// @arg y

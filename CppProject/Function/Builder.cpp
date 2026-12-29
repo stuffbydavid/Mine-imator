@@ -504,13 +504,13 @@ namespace CppProject
 		return Builder::GetSection(worldPos)->GetBuilderState(worldPos).waterlogged;
 	}
 
-	IntType builder_get_render_model_index(Scope<obj_builder_thread> self, IntType x, IntType y, IntType z)
+	IntType builder_get_render_model_index(const Scope<obj_builder_thread>& self, IntType x, IntType y, IntType z)
 	{
 		WorldVec worldPos = { x, y, z };
 		return Builder::GetSection(worldPos)->GetRenderModel(worldPos);
 	}
 
-	IntType builder_get_render_model(Scope<obj_builder_thread> self, IntType x, IntType y, IntType z)
+	IntType builder_get_render_model(const Scope<obj_builder_thread>& self, IntType x, IntType y, IntType z)
 	{
 		IntType index = builder_get_render_model_index(self, x, y, z);
 		if (index <= 0 || index >= global::block_rendermodels.Size())
@@ -594,8 +594,10 @@ namespace CppProject
 		return 0;
 	}
 
-	void builder_set_neighbor_face(Scope<obj_builder_thread> self, IntType modelId, IntType face)
+	void builder_set_neighbor_face(const Scope<obj_builder_thread>& self, IntType modelId, IntType face)
 	{
+		obj_builder_thread* thread = self.object;
+
 		// Flip face with XOR
 		IntType opposite = face ^ 1;
 
@@ -603,14 +605,14 @@ namespace CppProject
 		obj_block_render_model* model = ObjType(obj_block_render_model, modelId);
 		BoolType full = model->face_full.BoolValue(opposite);
 		IntType depth = model->face_min_depth.IntValue(opposite);
-		self->block_face_full[face] = full;
-		self->block_face_min_depth[face] = depth;
+		thread->block_face_full[face] = full;
+		thread->block_face_min_depth[face] = depth;
 
 		// Bounds are only read when a partial face can cull geometry
 		if (!full && depth != null_)
 		{
-			self->block_face_min[face] = model->face_min.vec.Value(opposite);
-			self->block_face_max[face] = model->face_max.vec.Value(opposite);
+			thread->block_face_min[face] = model->face_min.vec.Value(opposite);
+			thread->block_face_max[face] = model->face_max.vec.Value(opposite);
 		}
 	}
 
@@ -761,7 +763,7 @@ namespace CppProject
 		self->block_model_double = false;
 	}
 
-	static uint32_t BuilderPackNormal(Scope<obj_builder_thread> self, RealType nx, RealType ny, RealType nz)
+	static uint32_t BuilderPackNormal(const obj_builder_thread* self, RealType nx, RealType ny, RealType nz)
 	{
 		// Apply the timeline axes before normalizing
 		if (self->build_transform)
@@ -770,7 +772,7 @@ namespace CppProject
 		return Vertex::PackNormal(nx, ny, nz);
 	}
 
-	static BlockPos BuilderGetBlockPos(Scope<obj_builder_thread> self)
+	static BlockPos BuilderGetBlockPos(const obj_builder_thread* self)
 	{
 		// Retrieves the current block position to store in vertex buffer triangles
 		BlockPos pos(
@@ -787,7 +789,7 @@ namespace CppProject
 		return pos;
 	}
 
-	static Vertex BuilderCreateVertex(Scope<obj_builder_thread> self, RealType x, RealType y, RealType z, RealType tx, RealType ty, uint32_t normal)
+	static Vertex BuilderCreateVertex(const obj_builder_thread* self, RealType x, RealType y, RealType z, RealType tx, RealType ty, uint32_t normal)
 	{
 		BoolType wavexy, wavez;
 		wavexy = false;
@@ -873,16 +875,16 @@ namespace CppProject
 		RealType nx = (z1 - z2) * (y3 - y2) - (y1 - y2) * (z3 - z2);
 		RealType ny = (x1 - x2) * (z3 - z2) - (z1 - z2) * (x3 - x2);
 		RealType nz = (y1 - y2) * (x3 - x2) - (x1 - x2) * (y3 - y2);
-		uint32_t normal = BuilderPackNormal(self, nx, ny, nz);
+		uint32_t normal = BuilderPackNormal(self.object, nx, ny, nz);
 
 		Vertex vertices[] = {
-			BuilderCreateVertex(self, x1, y1, z1, tx1, ty1, normal),
-			BuilderCreateVertex(self, x2, y2, z2, tx2, ty2, normal),
-			BuilderCreateVertex(self, x3, y3, z3, tx3, ty3, normal),
-			BuilderCreateVertex(self, x4, y4, z4, tx4, ty4, normal)
+			BuilderCreateVertex(self.object, x1, y1, z1, tx1, ty1, normal),
+			BuilderCreateVertex(self.object, x2, y2, z2, tx2, ty2, normal),
+			BuilderCreateVertex(self.object, x3, y3, z3, tx3, ty3, normal),
+			BuilderCreateVertex(self.object, x4, y4, z4, tx4, ty4, normal)
 		};
 		VertexBuffer* buffer = FindVertexBuffer(self->block_vbuffer_current);
-		BlockPos blockPos = BuilderGetBlockPos(self);
+		BlockPos blockPos = BuilderGetBlockPos(self.object);
 
 		// Add mode
 		if (self->builder_mode == e_builder_mode_GENERATE)
@@ -921,15 +923,15 @@ namespace CppProject
 		RealType nx = (z1 - z2) * (y3 - y2) - (y1 - y2) * (z3 - z2);
 		RealType ny = (x1 - x2) * (z3 - z2) - (z1 - z2) * (x3 - x2);
 		RealType nz = (y1 - y2) * (x3 - x2) - (x1 - x2) * (y3 - y2);
-		uint32_t normal = BuilderPackNormal(self, nx, ny, nz);
+		uint32_t normal = BuilderPackNormal(self.object, nx, ny, nz);
 
 		Vertex vertices[] = {
-			BuilderCreateVertex(self, x1, y1, z1, tx1, ty1, normal),
-			BuilderCreateVertex(self, x2, y2, z2, tx2, ty2, normal),
-			BuilderCreateVertex(self, x3, y3, z3, tx3, ty3, normal)
+			BuilderCreateVertex(self.object, x1, y1, z1, tx1, ty1, normal),
+			BuilderCreateVertex(self.object, x2, y2, z2, tx2, ty2, normal),
+			BuilderCreateVertex(self.object, x3, y3, z3, tx3, ty3, normal)
 		};
 		VertexBuffer* buffer = FindVertexBuffer(self->block_vbuffer_current);
-		BlockPos blockPos = BuilderGetBlockPos(self);
+		BlockPos blockPos = BuilderGetBlockPos(self.object);
 
 		// Add mode
 		if (self->builder_mode == e_builder_mode_GENERATE)

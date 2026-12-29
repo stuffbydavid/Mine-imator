@@ -1,4 +1,4 @@
-/// CppSeparate void builder_set_neighbor_face(Scope<obj_builder_thread>, IntType, IntType)
+/// CppSeparate void builder_set_neighbor_face(Scope<obj_builder_thread> const&, IntType, IntType)
 /// @desc Check the opposing face of a given model for culling.
 
 function builder_set_neighbor_face(model, face)

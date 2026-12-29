@@ -146,15 +146,16 @@ function builder_set_model(ongeneration = false)
 			}
 		}
 
-		if (is_array(model))
+		if (model != null)
 		{
-			if (build_edit)
+			// Keep neighbor indices stable while scenery workers generate faces
+			if (!build_edit && (is_array(model) || (ongeneration && builder_scenery)))
+				block_render_model_multipart_map[?build_pos_index] = model
+			else if (is_array(model))
 				builder_add_render_model_multi_part(blockx, blocky, blockz, model)
 			else
-				block_render_model_multipart_map[?build_pos_index] = model
+				builder_set_render_model(blockx, blocky, blockz, model)
 		}
-		else if (model != null)
-			builder_set_render_model(blockx, blocky, blockz, model)
 	}
 	
 	// Retain resolved connection states in the local edit palette
