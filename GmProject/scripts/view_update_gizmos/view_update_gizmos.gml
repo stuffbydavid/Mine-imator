@@ -39,6 +39,7 @@ function view_update_gizmos(view, cam)
 	render_set_projection_ortho(0, 0, content_width, content_height, 0)
 	matrix_set(matrix_world, MAT_IDENTITY)
 	gpu_set_ztestenable(false)
+	render_set_culling(false)
 	
 	draw_set_color(c_white)
 	draw_set_alpha(1)
@@ -177,6 +178,7 @@ function view_update_gizmos(view, cam)
 	surface_reset_target()
 	
 	gpu_set_blendmode(bm_normal)
+	render_set_culling(true)
 	
 	draw_set_color(prevcolor)
 	draw_set_alpha(prevalpha)
