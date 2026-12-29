@@ -4,8 +4,9 @@
 /// @arg state
 /// @arg [packresource]
 /// @arg [alias]
+/// @arg [usepackstate]
 
-function block_load_state_file(fn, block, state, packres = null, alias = false)
+function block_load_state_file(fn, block, state, packres = null, alias = false, usepackstate = true)
 {
 	var path, jsontypemap, map, jsonstr, packstate;
 	path = block_get_state_path(fn)
@@ -15,7 +16,7 @@ function block_load_state_file(fn, block, state, packres = null, alias = false)
 	jsontypemap = ds_int_map_create()
 	jsonstr = undefined
 	
-	if (packres != null)
+	if (packres != null && usepackstate)
 		jsonstr = packres.block_json_map[?path]
 	
 	packstate = is_string(jsonstr)
@@ -125,7 +126,9 @@ function block_load_state_file(fn, block, state, packres = null, alias = false)
 				model_preview_alpha[YP] = model_preview_alpha[ZP]
 		}
 		
-		var firststate = true;
+		var firststate, usebundled;
+		firststate = true
+		usebundled = false
 		
 		// Load variants
 		if (ds_map_valid(variantsmap))
@@ -259,12 +262,15 @@ function block_load_state_file(fn, block, state, packres = null, alias = false)
 						hide_model = (apply[?"model"] = block.tl_hide_model)
 
 					// Condition
-					var whenmap = mcase[?"when"];
+					var matched, whenmap;
+					matched = false
+					whenmap = mcase[?"when"]
 					
 					if (ds_map_valid(whenmap) && ds_map_size(whenmap) > 0)
 					{
-						var orlist = whenmap[?"OR"];
-						var andlist = whenmap[?"AND"];
+						var orlist, andlist;
+						orlist = whenmap[?"OR"]
+						andlist = whenmap[?"AND"]
 						
 						// OR, one of multiple sets of conditions must match
 						if (ds_list_valid(orlist))
@@ -299,6 +305,7 @@ function block_load_state_file(fn, block, state, packres = null, alias = false)
 										other.state_id_map[?i] = []
 									
 									array_add(other.state_id_map[?i], id)
+									matched = true
 								}
 							}
 						}
@@ -340,6 +347,7 @@ function block_load_state_file(fn, block, state, packres = null, alias = false)
 									other.state_id_map[?i] = []
 								
 								array_add(other.state_id_map[?i], id)
+								matched = true
 							}
 						}
 						
@@ -373,6 +381,7 @@ function block_load_state_file(fn, block, state, packres = null, alias = false)
 									other.state_id_map[?i] = []
 								
 								array_add(other.state_id_map[?i], id)
+								matched = true
 								
 								if (firststate)
 								{
@@ -393,6 +402,7 @@ function block_load_state_file(fn, block, state, packres = null, alias = false)
 								other.state_id_map[?i] = []
 							
 							array_add(other.state_id_map[?i], id)
+							matched = true
 							
 							if (firststate)
 							{
@@ -405,6 +415,9 @@ function block_load_state_file(fn, block, state, packres = null, alias = false)
 					// Load model(s)
 					model_amount = 0
 					total_weight = 0
+
+					if (packstate && !matched)
+						continue
 					
 					// Check if a list of models
 					if (ds_map_find_value(jsontypemap[?mcase], "apply") = e_json_type.ARRAY)
@@ -421,6 +434,9 @@ function block_load_state_file(fn, block, state, packres = null, alias = false)
 							other.state_file_valid = false
 				}
 			}
+
+			// Keep the pack's model overrides if none of its multipart conditions match
+			usebundled = (packstate && ds_map_empty(state_id_map))
 		}
 		
 		if (packres = null)
@@ -433,6 +449,9 @@ function block_load_state_file(fn, block, state, packres = null, alias = false)
 
 		if (!state_file_valid)
 			return null
+
+		if (usebundled)
+			return block_load_state_file(fn, block, state, packres, false, false)
 		
 		return id
 	}

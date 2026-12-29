@@ -167,39 +167,34 @@ function block_load_model_file(fn, res = null, packres = null)
 						
 						if (is_string(rotationmap[?"axis"]) && is_real(rotationmap[?"angle"])) // Legacy single axis rotation
 						{
-							var angle = 0;
-							angle = rotationmap[?"angle"] //snap(clamp(rotationmap[?"angle"], -45, 45), 22.5)
-							
-							if (is_bool(rotationmap[?"rescale"]) && rotationmap[?"rescale"])
-								scale = vec3(1 / dcos(abs(angle)))
-							
+							var angle = rotationmap[?"angle"];
 							switch (rotationmap[?"axis"])
 							{
-								case "x": rot[X] = angle; scale[X] = 1; break
-								case "z": rot[Y] = angle; scale[Y] = 1; break
-								case "y": rot[Z] = angle; scale[Z] = 1; break
+								case "x": rot[X] = angle; break
+								case "z": rot[Y] = angle; break
+								case "y": rot[Z] = angle; break
 							}
 						}
-						else if (is_real(rotationmap[?"x"]) || is_real(rotationmap[?"y"]) || is_real(rotationmap[?"z"])) // New free rotation
+						else // Free rotation
 						{
-							var angles = vec3(0, 0, 0);
-							
 							if (is_real(rotationmap[?"x"]))
-								angles[X] = rotationmap[?"x"]
+								rot[X] = rotationmap[?"x"]
 							if (is_real(rotationmap[?"y"]))
-								angles[Z] = rotationmap[?"y"]
+								rot[Z] = rotationmap[?"y"]
 							if (is_real(rotationmap[?"z"]))
-								angles[Y] = rotationmap[?"z"]
-							
-							if (is_bool(rotationmap[?"rescale"]) && rotationmap[?"rescale"])
-							{
-								// TODO fix me
-								scale[X] = (1 / dcos(abs(angles[Y]))) * (1 / dcos(abs(angles[Z])))
-								scale[Y] = (1 / dcos(abs(angles[X]))) * (1 / dcos(abs(angles[Z])))
-								scale[Z] = (1 / dcos(abs(angles[X]))) * (1 / dcos(abs(angles[Y])))
-							}
-							
-							rot = angles
+								rot[Y] = rotationmap[?"z"]
+						}
+
+						if (is_bool(rotationmap[?"rescale"]) && rotationmap[?"rescale"])
+						{
+							// Only compensate for the angle from the nearest right angle
+							var factors = vec3(1);
+							for (var axis = 0; axis < 3; axis++)
+								factors[axis] = 1 / dcos(rot[axis] - snap(rot[axis], 90))
+
+							scale[X] = factors[Y] * factors[Z]
+							scale[Y] = factors[X] * factors[Z]
+							scale[Z] = factors[X] * factors[Y]
 						}
 						
 						matrix = matrix_create(point3D_mul(origin, -1), vec3(0), vec3(1))
