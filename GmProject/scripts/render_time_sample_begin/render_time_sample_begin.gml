@@ -29,7 +29,7 @@ function render_time_sample_begin(owner, offset)
 	else
 	{
 		loopstart = null
-		marker = clamp(marker, 0, timeline_length)
+		marker = max(marker, 0)
 		offset = marker - center
 	}
 
