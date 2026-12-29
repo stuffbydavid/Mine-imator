@@ -1,4 +1,5 @@
 # Usage: ./Setup.ps1 [Qt|OpenSSL|FFmpeg|Libzip|OpenAL|VisualStudio|CppGen|Release] [x64|x86]
+# easy use
 #   Qt|OpenSSL|FFmpeg|Libzip|OpenAL:
 #       Unzips or downloads external libraries into DEV_DIR, then builds them
 #   VisualStudio:
