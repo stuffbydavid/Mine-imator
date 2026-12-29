@@ -1,4 +1,8 @@
-function render_time_sample_begin(owner, offset)
+/// @arg owner
+/// @arg offset
+/// @arg [cameraonly]
+
+function render_time_sample_begin(owner, offset, cameraonly = false)
 {
 	var isviewport, center, marker, cam;
 	isviewport = (owner = view_main || owner = view_second)
@@ -55,23 +59,32 @@ function render_time_sample_begin(owner, offset)
 	if (render_camera_crosses_cut(cam, startframe, endframe, loopstart, loopend, wrapped))
 		return null
 
-	var fogshow, savedenv;
-	fogshow = env_fog_show
-
+	var checkactive, state;
+	checkactive = (!isviewport || owner.camera = view_camera_active)
+	cameraonly = (cameraonly && render_camera_only(cam, marker, checkactive))
+	state = [ env_fog_show, null, abs(offset), cameraonly ]
 	timeline_marker = marker
-	savedenv = app_update_animate(true)
 
-	if ((!isviewport || owner.camera = view_camera_active) && timeline_camera != cam)
+	// Skip animating the full project when only the camera is needed
+	if (cameraonly)
+		render_time_sample_camera(cam)
+	else
+		state[1] = app_update_animate(true)
+
+	if (checkactive && timeline_camera != cam)
 	{
-		render_time_sample_end(owner, center, [ fogshow, savedenv ])
+		render_time_sample_end(owner, center, state)
 
 		return null
 	}
 
-	if (isviewport)
-		env_fog_show = (env_fog_show && owner.fog)
+	if (!cameraonly)
+	{
+		if (isviewport)
+			env_fog_show = (env_fog_show && owner.fog)
 
-	render_setup(render_target, cam, owner, render_width, render_height)
+		render_setup(render_target, cam, owner, render_width, render_height)
+	}
 
-	return [ fogshow, savedenv, abs(offset) ]
+	return state
 }

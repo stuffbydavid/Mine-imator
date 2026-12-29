@@ -7,7 +7,7 @@ function render_motion_blur_camera(owner, strength)
 	center = timeline_marker
 	interval = render_frame_interval(owner)
 	offset = (center < interval ? interval : -interval)
-	state = render_time_sample_begin(owner, offset)
+	state = render_time_sample_begin(owner, offset, true)
 
 	if (state = null)
 		return null
