@@ -4,7 +4,7 @@ function render_motion_blur_strength(owner)
 		place_build || timeline_move_obj != null || place_tl != null)
 		return 0
 
-	if (owner != view_main && owner != "movie" && owner != "image" &&
+	if (owner != "movie" && owner != "image" &&
 		(owner != view_second || !render_effects))
 		return 0
 

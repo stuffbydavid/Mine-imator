@@ -85,7 +85,6 @@ function view_shape_hull_draw(points)
 	color = draw_get_color()
 	alpha = draw_get_alpha()
 	
-	render_set_culling(false)
 	draw_primitive_begin(pr_trianglelist)
 	
 	for (var i = 0; i < amount; i++)
@@ -122,7 +121,6 @@ function view_shape_hull_draw(points)
 	}
 	
 	draw_primitive_end()
-	render_set_culling(true)
 	
 	return hull
 }

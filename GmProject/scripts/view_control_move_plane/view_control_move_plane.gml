@@ -131,12 +131,10 @@ function view_control_move_plane(view, control, axes, color, mat, normal, corner
 	// Draw square
 	draw_set_alpha(alpha * .35)
 	
-	render_set_culling(false)
 	draw_primitive_begin(pr_trianglelist)
 	view_shape_triangle_draw(corner12d, corner22d, corner32d)
 	view_shape_triangle_draw(corner32d, corner42d, corner12d)
 	draw_primitive_end()
-	render_set_culling(true)
 	
 	draw_set_color(c_white)
 	draw_set_alpha(1)
