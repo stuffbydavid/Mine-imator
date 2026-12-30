@@ -1,5 +1,9 @@
 function history_restore_bench(save)
 {
+	with (obj_template)
+		if (creator = app.bench_settings)
+			instance_destroy()
+	
 	with (save)
 		temp_copy(app.bench_settings)
 	

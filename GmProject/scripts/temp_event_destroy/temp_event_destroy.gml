@@ -67,8 +67,16 @@ function temp_event_destroy()
 			instance_destroy()
 	
 	with (obj_particle_type)
+	{
 		if (temp = other.id)
-			instance_destroy()//temp = null
+		{
+			temp = particle_template
+			ptype_update_sprite_vbuffers()
+			
+			with (creator)
+				temp_particles_restart()
+		}
+	}
 	
 	for (var i = 0; i < 4; i++)
 		texture_free(armor_skin_array[i])

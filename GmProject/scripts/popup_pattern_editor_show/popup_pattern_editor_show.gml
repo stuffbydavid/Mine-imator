@@ -24,10 +24,13 @@ function popup_pattern_editor_show(obj)
 			}
 			else
 			{
+				temp_creator = other.id
 				other.pattern_edit_preview = new_obj(obj_template)
 				
 				with (other.pattern_edit_preview)
 					temp_event_create()
+				
+				temp_creator = app
 			}
 			
 			temp_copy(other.pattern_edit_preview, false)

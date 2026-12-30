@@ -20,7 +20,11 @@ function popup_armor_editor_show(obj)
 
 		// Reuse a private copy without sharing generated armor textures
 		if (!instance_exists(armor_edit_preview))
+		{
+			temp_creator = id
 			armor_edit_preview = new_obj(obj_template)
+			temp_creator = app
+		}
 
 		with (armor_edit_preview)
 		{

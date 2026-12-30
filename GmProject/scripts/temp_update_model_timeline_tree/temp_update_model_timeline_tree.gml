@@ -97,9 +97,8 @@ function temp_update_model_timeline_tree(hobj = null)
 						}
 						
 						// Save references
-						if (!history_redo)
-							if (history_save_part_usage_tl(id, hobj))
-								unused = false
+						if (history_save_part_usage_tl(id, hobj))
+							unused = false
 						
 						if (unused)
 						{

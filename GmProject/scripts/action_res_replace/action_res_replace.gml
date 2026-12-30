@@ -46,9 +46,10 @@ function action_res_replace(fn = "")
 			
 			history_save_tl_select()
 		}
-		
-		tl_deselect_all()
 	}
+	
+	if (!history_undo)
+		tl_deselect_all()
 	
 	with (obj_template)
 	{

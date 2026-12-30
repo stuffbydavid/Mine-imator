@@ -2,14 +2,15 @@ function action_tl_keyframe_create(timeline, position)
 {
 	if (history_undo)
 	{
+		with (save_id_find(history_data.tl_save_id))
+			with (keyframe_list[|history_data.kf_index])
+				instance_destroy()
+		
 		with (history_data)
 			history_restore_tl_select()
 		
 		with (save_id_find(history_data.tl_save_id))
 		{
-			with (keyframe_list[|history_data.kf_index])
-				instance_destroy()
-			
 			animated = history_data.animated
 			tl_update_values()
 

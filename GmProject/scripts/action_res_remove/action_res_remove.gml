@@ -10,17 +10,20 @@ function action_res_remove()
 		with (history_data)
 			res_edit = history_restore_res(save_res)
 	}
-	else if (!history_redo)
+	else
 	{
-		hobj = history_set(action_res_remove)
-		with (hobj)
+		if (!history_redo)
 		{
-			save_res = history_save_res(res_edit)
-			project_pack_default = (app.project_pack = res_edit)
-			part_amount = 0
-			part_child_amount = 0
-			
-			history_save_tl_select()
+			hobj = history_set(action_res_remove)
+			with (hobj)
+			{
+				save_res = history_save_res(res_edit)
+				project_pack_default = (app.project_pack = res_edit)
+				part_amount = 0
+				part_child_amount = 0
+				
+				history_save_tl_select()
+			}
 		}
 		
 		tl_deselect_all()

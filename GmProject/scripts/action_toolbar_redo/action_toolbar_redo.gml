@@ -3,6 +3,13 @@ function action_toolbar_redo()
 	if (history_pos = 0)
 		return 0
 	
+	if (settings_menu_name = "colorpicker")
+	{
+		settings_menu_ani_type = "hide"
+		window_busy = window_busy_base()
+		window_focus = ""
+	}
+	
 	action_tl_play_break()
 	
 	history_pos--
