@@ -76,9 +76,9 @@ function list_init(name)
 		case "library/skin":
 		case "library/skin_material":
 		case "library/skin_normal":
-		case "library/armor_tex":
-		case "library/armor_tex_material":
-		case "library/armor_tex_normal":
+		case "library/equipment_tex":
+		case "library/equipment_tex_material":
+		case "library/equipment_tex_normal":
 		case "library/special_block_tex":
 		case "library/special_block_tex_material":
 		case "library/special_block_tex_normal":
