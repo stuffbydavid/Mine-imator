@@ -10,6 +10,13 @@
 
 function state_settings_load(asset, build, buildstates, states, wid, grid = true, maxrows = 3, selectors = [])
 {
+	if (is_undefined(asset))
+	{
+		state_settings_elements = []
+		state_settings_height = 0
+		return 0
+	}
+	
 	var elements, menus, checkboxes, picker, hei, capwid, pickerstate, usestates, usetip, armor, chest, kind, oldfont;
 	elements = []
 	menus = []

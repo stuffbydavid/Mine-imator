@@ -12,6 +12,8 @@ function action_toolbar_undo()
 	
 	action_tl_play_break()
 	
+	var oldtemp = temp_edit;
+	
 	history_data = history[history_pos]
 	temp_edit = save_id_find(history_data.save_temp_edit)
 	obj_edit = save_id_find(history_data.save_obj_edit)
@@ -35,6 +37,9 @@ function action_toolbar_undo()
 
 	if (obj_edit = null)
 		obj_edit = save_id_find(history_data.save_obj_edit)
+	
+	if (temp_edit != null && (!instance_exists(temp_edit) || temp_edit.object_index = obj_timeline))
+		temp_edit = instance_exists(oldtemp) ? oldtemp : null
 	
 	history_undo = false
 	

@@ -23,6 +23,16 @@ function res_update_reload(hobj = null, clearparts = true)
 			temp_update_model_shape()
 	}
 
+	with (bench_settings)
+	{
+		if (type = e_temp_type.MODEL && model = res_edit)
+		{
+			temp_update_model()
+			temp_update_model_shape()
+			preview.update = true
+		}
+	}
+
 	if (history_undo)
 	{
 		with (history_data)

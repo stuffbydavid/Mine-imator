@@ -54,11 +54,9 @@ function popup_pattern_editor_show(obj)
 		for (var i = 0; i < array_length(obj.pattern_color_list); i++)
 			ds_list_add(pattern_color_list_edit, obj.pattern_color_list[i])
 		
-		var res;
-		if (res_eval(pattern_edit.model_tex).type = e_res_type.SKIN)
+		var res = res_eval(pattern_edit.model_tex);
+		if (res.type = e_res_type.SKIN || res.type = e_res_type.DOWNLOADED_SKIN)
 			res = mc_res
-		else
-			res = res_eval(pattern_edit.model_tex)
 		
 		pattern_edit_preview.model_tex = res
 		

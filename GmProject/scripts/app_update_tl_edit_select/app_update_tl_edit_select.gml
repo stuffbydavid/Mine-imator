@@ -66,7 +66,7 @@ function app_update_tl_edit_select()
 				
 				app.timeline_settings_import_loop_tl = null
 				
-				if (type = e_tl_type.CHARACTER)
+				if (type = e_tl_type.CHARACTER && temp.model_file != null)
 				{
 					if (keyframe_select_amount = 1 && keyframe_select != null && ds_list_find_index(keyframe_list, keyframe_select) < ds_list_size(keyframe_list) - 1)
 					{

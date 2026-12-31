@@ -9,6 +9,9 @@
 
 function draw_state_settings(filter, script, xx, yy, wid, res, picker)
 {
+	if (array_length(state_settings_elements) = 0)
+		return 0
+	
 	var isblock, kind, index, rowhei, columnwid, oldwid;
 	isblock = (state_settings_asset.object_index = obj_block)
 	if (isblock)

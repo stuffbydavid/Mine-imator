@@ -408,10 +408,13 @@ function list_init(name)
 		// Body part
 		case "template_editor/model_part":
 		{
-			for (var p = 0; p < ds_list_size(temp_edit.model_file.file_part_list); p++)
+			if (obj_edit.model_file != null)
 			{
-				var part = temp_edit.model_file.file_part_list[|p];
-				menu_add_item(part.name, minecraft_asset_get_name("model/part", part.name))
+				for (var p = 0; p < ds_list_size(obj_edit.model_file.file_part_list); p++)
+				{
+					var part = obj_edit.model_file.file_part_list[|p];
+					menu_add_item(part.name, minecraft_asset_get_name("model/part", part.name))
+				}
 			}
 			
 			break

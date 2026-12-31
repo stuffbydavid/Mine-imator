@@ -77,6 +77,8 @@ function project_load_particles(map)
 			if (sprite_template_tex = "default")
 				sprite_template_tex = project_pack_res
 			sprite_template = value_get_string(ptypemap[?"sprite_template"], sprite_template)
+			if (is_undefined(particle_template_map[?sprite_template]))
+				sprite_template = "generic"
 			sprite_template_still_frame = value_get_real(ptypemap[?"sprite_template_still_frame"], sprite_template_still_frame)
 			sprite_template_random_frame = value_get_real(ptypemap[?"sprite_template_random_frame"], sprite_template_random_frame)
 			sprite_template_reverse = value_get_real(ptypemap[?"sprite_template_reverse"], sprite_template_reverse)
