@@ -11,7 +11,7 @@ function history_restore_tl_select_new()
 			tl_select()
 			
 			for (var k = 0; k < other.tl_sel_new_kf_amount[t]; k++)
-				tl_keyframe_select(keyframe_list[|other.tl_sel_new_kf_index[t, k]])
+				tl_keyframe_select(keyframe_list[|other.tl_sel_new_kf_index[t, k]], false)
 		}
 	}
 }

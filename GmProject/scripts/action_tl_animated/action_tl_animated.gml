@@ -23,7 +23,7 @@ function action_tl_animated(enabled)
 							kf.value[v] = tl_value_find_save_id(v, null, hobj.kf_value[t, v])
 						
 						if (hobj.kf_selected[t])
-							tl_keyframe_select(kf)
+							tl_keyframe_select(kf, false)
 					}
 					else
 					{
