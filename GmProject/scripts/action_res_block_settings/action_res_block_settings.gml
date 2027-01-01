@@ -69,9 +69,10 @@ function action_res_block_settings(tlalltypes, tltypes, integrity, palette, rand
 		
 			history_save_tl_select()
 		}
-		
-		tl_deselect_all()
 	}
+	
+	if (!history_undo)
+		tl_deselect_all()
 
 	with (res_edit)
 	{

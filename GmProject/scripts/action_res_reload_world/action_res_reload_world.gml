@@ -59,7 +59,7 @@ function action_res_reload_world()
 	with (res_edit)
 		res_load(true)
 
-	if (!history_undo && !history_redo)
+	if (!history_undo)
 		tl_deselect_all()
 
 	res_update_reload(hobj)

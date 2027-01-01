@@ -20,7 +20,7 @@ function minecraft_update_pattern_generate(type, color, patternlist, colorlist, 
 	maskarray = array_create(ds_list_size(minecraft_pattern_list), null)
 	
 	// Don't bother generating patterns with colors
-	if (res.type = e_res_type.SKIN)
+	if (res.type = e_res_type.SKIN || res.type = e_res_type.DOWNLOADED_SKIN)
 		return sprite_duplicate(res.model_texture)
 	
 	draw_set_color(c_white)

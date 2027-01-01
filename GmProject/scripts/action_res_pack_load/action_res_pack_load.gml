@@ -10,7 +10,9 @@ function action_res_pack_load(fn, unpacked = true)
 	}
 	else
 	{
-		var res;
+		var idseed, res;
+		idseed = save_id_seed
+		
 		if (history_redo)
 		{
 			fn = history_data.filename
@@ -31,7 +33,7 @@ function action_res_pack_load(fn, unpacked = true)
 		{
 			if (!res.replaced)
 			{
-				with (history_set(action_res_pack_load))
+				with (history_set(action_res_pack_load, idseed))
 				{
 					filename = fn
 					history_save_loaded()

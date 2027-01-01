@@ -18,9 +18,10 @@ function action_res_reload()
 			
 			history_save_tl_select()
 		}
-		
-		tl_deselect_all()
 	}
+	
+	if (!history_undo)
+		tl_deselect_all()
 	
 	res_update_reload(hobj)
 }

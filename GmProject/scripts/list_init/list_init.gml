@@ -76,9 +76,9 @@ function list_init(name)
 		case "library/skin":
 		case "library/skin_material":
 		case "library/skin_normal":
-		case "library/armor_tex":
-		case "library/armor_tex_material":
-		case "library/armor_tex_normal":
+		case "library/equipment_tex":
+		case "library/equipment_tex_material":
+		case "library/equipment_tex_normal":
 		case "library/special_block_tex":
 		case "library/special_block_tex_material":
 		case "library/special_block_tex_normal":
@@ -408,10 +408,13 @@ function list_init(name)
 		// Body part
 		case "template_editor/model_part":
 		{
-			for (var p = 0; p < ds_list_size(temp_edit.model_file.file_part_list); p++)
+			if (obj_edit.model_file != null)
 			{
-				var part = temp_edit.model_file.file_part_list[|p];
-				menu_add_item(part.name, minecraft_asset_get_name("model/part", part.name))
+				for (var p = 0; p < ds_list_size(obj_edit.model_file.file_part_list); p++)
+				{
+					var part = obj_edit.model_file.file_part_list[|p];
+					menu_add_item(part.name, minecraft_asset_get_name("model/part", part.name))
+				}
 			}
 			
 			break

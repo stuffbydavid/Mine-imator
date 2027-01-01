@@ -3,7 +3,16 @@ function action_toolbar_redo()
 	if (history_pos = 0)
 		return 0
 	
+	if (settings_menu_name = "colorpicker")
+	{
+		settings_menu_ani_type = "hide"
+		window_busy = window_busy_base()
+		window_focus = ""
+	}
+	
 	action_tl_play_break()
+	
+	var oldtemp = temp_edit;
 	
 	history_pos--
 	
@@ -30,6 +39,9 @@ function action_toolbar_redo()
 
 	if (obj_edit = null)
 		obj_edit = save_id_find(history_data.save_obj_edit)
+	
+	if (temp_edit != null && (!instance_exists(temp_edit) || temp_edit.object_index = obj_timeline))
+		temp_edit = instance_exists(oldtemp) ? oldtemp : null
 	
 	history_redo = false
 	history_resource_update = true

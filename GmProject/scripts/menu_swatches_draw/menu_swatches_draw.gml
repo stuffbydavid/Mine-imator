@@ -24,6 +24,7 @@ function menu_swatches_draw()
 					list_item_script = action_value_mix_color
 				
 				list_item_script_value = swatch.colors[c]
+				list_item_temp_edit = context_menu_temp_edit
 				
 				context_menu_close()
 				app_mouse_clear()
