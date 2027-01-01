@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"gpu_set_opaque_pass",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"gpu_set_opaque_pass",
+  "parent":{
+    "name":"Utility",
+    "path":"folders/Scripts/Utility.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"model_shape_quad_normal",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"model_shape_quad_normal",
+  "parent":{
+    "name":"Models",
+    "path":"folders/Scripts/Minecraft/Models.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

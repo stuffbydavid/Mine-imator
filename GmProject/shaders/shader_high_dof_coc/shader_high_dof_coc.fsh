@@ -7,14 +7,15 @@ uniform float uFar;
 
 varying vec2 vTexCoord;
 
-float unpackDepth(vec4 c)
-{
-	return c.r + c.g / 255.0 + c.b / (255.0 * 255.0);
-}
+#pragma shady: inline(common_util.DEPTH_BUFFER_LIB)
 
 float getDepth(vec2 coord)
 {
-	return uNear + unpackDepth(texture2D(uDepthBuffer, coord)) * (uFar - uNear);
+	float depth = readDepth(coord);
+	if (isDepthBackground(depth))
+		return uFar;
+
+	return uNear + depth * (uFar - uNear);
 }
 
 float getFrontBlur(float d)
@@ -33,5 +34,6 @@ void main()
 	float frontBlur = getFrontBlur(depth);
 	float backBlur = getBackBlur(depth);
 	
-	gl_FragColor = vec4(frontBlur, backBlur, 0.0, 1.0);
+	// Blue is shrunk in the blur pass to reject sharp taps
+	gl_FragColor = vec4(frontBlur, backBlur, backBlur, 1.0);
 }

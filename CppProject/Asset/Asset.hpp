@@ -3,13 +3,13 @@
 #include "FastVector.hpp"
 #include "Type/StringType.hpp"
 
-// Convert an integer ID to a pointer
+// Convert an integer ID to a pointer.
 #define FindAssetReq(type, id) Asset::Find<type>(id, ID_##type, 0, true)
 #define FindAssetOpt(type, id) Asset::Find<type>(id, ID_##type, 0, false)
 #define FindSubAssetReq(structName, type, id) Asset::Find<structName>(id, ID_##type, ID_##structName, true)
 #define FindSubAssetOpt(structName, type, id) Asset::Find<structName>(id, ID_##type, ID_##structName, false)
 
-// id->pointer shortcuts for different structs
+// id->pointer shortcuts for different structs.
 #define FindScript(id) FindAssetOpt(Script, id)
 #define FindSprite(id) FindAssetOpt(Sprite, id)
 #define FindShader(id) FindAssetOpt(Shader, id)
@@ -28,7 +28,6 @@
 // Array/Map access macros
 #define DsList(id) (*FindAssetReq(List, id))
 #define DsMap(id) (*FindAssetReq(Map, id))
-#define DsGrid(id) (*FindAssetReq(Grid, id))
 
 #define ID_Script 1
 #define ID_Sprite 2
@@ -69,6 +68,7 @@ namespace CppProject
 			{
 				if (required)
 					FATAL("Invalid id " + NumStr(id));
+
 				return nullptr;
 			}
 
@@ -84,6 +84,7 @@ namespace CppProject
 			{
 				if (required)
 					FATAL("Invalid id " + NumStr(id));
+
 				return nullptr;
 			}
 
@@ -92,8 +93,10 @@ namespace CppProject
 			{
 				if (required)
 					FATAL("Unexpected type for id " + NumStr(id));
+
 				return nullptr;
 			}
+
 			return (T*)asset;
 		}
 

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"block_get_state_path",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"block_get_state_path",
+  "parent":{
+    "name":"Load",
+    "path":"folders/Scripts/Minecraft/Blocks/Load.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

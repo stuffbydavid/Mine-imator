@@ -1,4 +1,3 @@
-/// action_res_image_load(filename, type)
 /// @arg filename
 /// @arg type
 
@@ -11,23 +10,23 @@ function action_res_image_load(fn, type)
 	}
 	else
 	{
-		var itemsheetsize, hobj, res;
+		var itemsheetsize, idseed, res;
+		idseed = save_id_seed
 		
 		if (history_redo)
 		{
 			fn = history_data.filename
 			type = history_data.type
+			
 			if (type = e_res_type.ITEM_SHEET)
 				itemsheetsize = history_data.item_sheet_size
 		}
 		else
 		{
-			hobj = history_set(action_res_image_load)
-			
 			if (type = e_res_type.ITEM_SHEET)
 			{
-				if (popup_importitemsheet.is_sheet)
-					itemsheetsize = popup_importitemsheet.sheet_size
+				if (popup_import_image.is_sheet)
+					itemsheetsize = popup_import_image.sheet_size
 				else
 					type = e_res_type.TEXTURE
 			}
@@ -43,14 +42,20 @@ function action_res_image_load(fn, type)
 			res_load()
 		}
 		
-		if (!history_redo && !res.replaced)
+		if (!history_redo)
 		{
-			with (hobj)
+			if (res.replaced)
+				history_pop()
+			else
 			{
-				filename = fn
-				id.type = type
-				id.item_sheet_size = res.item_sheet_size
-				history_save_loaded()
+				with (history_set(action_res_image_load, idseed))
+				{
+					filename = fn
+					self.type = type
+					self.item_sheet_size = res.item_sheet_size
+					
+					history_save_loaded()
+				}
 			}
 		}
 	}

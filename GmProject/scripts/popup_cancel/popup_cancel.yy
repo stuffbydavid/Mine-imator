@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"popup_cancel",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"popup_cancel",
+  "parent":{
+    "name":"Popup",
+    "path":"folders/Scripts/App/Interface/Components/Popup.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

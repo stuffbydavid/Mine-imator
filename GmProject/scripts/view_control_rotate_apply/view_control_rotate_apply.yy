@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"view_control_rotate_apply",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"view_control_rotate_apply",
+  "parent":{
+    "name":"Control",
+    "path":"folders/Scripts/App/Interface/Components/View/Control.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

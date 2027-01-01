@@ -1,98 +1,108 @@
-#define DEPTH_SENSITIVITY 120.0
-#define SAMPLES 27
-#define PI 3.14159265
+#define CPP_SAMPLE_BASE_MIP
+#define SAMPLES 16
+#define KERNEL_RADIUS 5.0
 
 varying vec2 vTexCoord;
 
 uniform sampler2D uDepthBuffer;
 uniform sampler2D uNormalBuffer;
-uniform sampler2D uNoiseBuffer;
+uniform sampler2D uMask;
 uniform vec2 uScreenSize;
-uniform vec2 uPixelCheck;
-
-uniform float uNormalBufferScale;
-uniform float uNoiseSize;
 uniform float uSamples;
 uniform float uBlurSize;
+uniform float uStrength;
 
-// Get Depth Value
-float unpackDepth(vec4 c)
-{
-	return c.r + c.g / 255.0 + c.b / (255.0 * 255.0);
-}
+#pragma shady: inline(common_util.DEPTH_BUFFER_LIB)
+#pragma shady: inline(common_util.BLUE_NOISE_SAMPLING_LIB)
+#pragma shady: inline(common_util.DEPTH_RECONSTRUCT_LIB)
+#pragma shady: inline(common_util.NORMAL_BUFFER_LIB)
+#pragma shady: inline(common_util.NEIGHBOR_FILTER_LIB)
+#pragma shady: inline(common_util.INDIRECT_FILTER_LIB)
+#pragma shady: inline(common_constants.MATH)
 
-// Get Normal Value
-vec3 unpackNormal(vec4 c)
+vec3 filterIndirect(vec4 center, float depth)
 {
-	return (c.rgb / uNormalBufferScale) * 2.0 - 1.0;
+	vec3 normal = unpackNormal(texture2D(uNormalBuffer, vTexCoord));
+	vec3 pos = posFromBuffer(vTexCoord, depth);
+	
+	// Sample a randomly rotated spiral, using fewer and closer taps as samples accumulate
+	vec2 noise = sampleBlueNoise(vTexCoord * uScreenSize).gb;
+	float angle = noise.x * TWO_PI;
+	vec2 dir = vec2(cos(angle), sin(angle));
+	float count = clamp(ceil(float(SAMPLES) / sqrt(sqrt(0.5 + 0.5 * uSamples))), 4.0, float(SAMPLES));
+	float radius = KERNEL_RADIUS * uBlurSize;
+	
+	// Track the two brightest taps to find isolated bright pixels
+	vec3 luma = vec3(0.2126, 0.7152, 0.0722);
+	vec3 peakColor = center.rgb;
+	float peak = dot(center.rgb, luma);
+	float second = 0.0;
+	vec3 color = center.rgb;
+	float total = 1.0;
+	
+	for (int i = 0; i < SAMPLES; i++)
+	{
+		if (float(i) >= count)
+			break;
+		
+		float ring = float(i) + 0.5 + (noise.y - 0.5) * 0.5;
+		vec2 offset = dir * (radius * sqrt(ring / float(SAMPLES)));
+		
+		// Rotate by the golden angle
+		dir = -0.73736888 * dir + 0.67549029 * vec2(-dir.y, dir.x);
+		
+		// Snap to the pixel center to match the depth buffer
+		vec2 coord = (floor(vTexCoord * uScreenSize + offset) + 0.5) / uScreenSize;
+		float weight = getNeighborSurfaceWeight(coord, pos, normal);
+		
+		// A divergent continue here can hang AMD's Direct3D driver
+		if (weight >= 0.001)
+		{
+			vec4 tap = texture2D(gm_BaseTexture, coord);
+			weight *= getIndirectMaterialWeight(center.a, tap.a) * exp2(-ring / count);
+			float brightness = dot(tap.rgb, luma);
+			
+			if (weight > 0.0)
+			{
+				second = max(second, min(peak, brightness));
+				
+				if (brightness > peak)
+				{
+					peak = brightness;
+					peakColor = tap.rgb * weight;
+				}
+				
+				color += tap.rgb * weight;
+				total += weight;
+			}
+		}
+	}
+	
+	// Limit isolated bright pixels
+	float limit = max(8.0, 4.0 * second);
+	
+	if (peak > limit && total > 2.0)
+	{
+		float excess = 1.0 - limit / peak;
+		color -= peakColor * (excess * excess);
+	}
+	
+	return color / total;
 }
 
 void main()
 {
-	vec2 texelSize = 1.0 / uScreenSize;
-	float centerDepth = unpackDepth(texture2D(uDepthBuffer, vTexCoord));
-	vec3 centerNormal = unpackNormal(texture2D(uNormalBuffer, vTexCoord));
+	float depth = readDepth(vTexCoord);
 	
-	// Generate random direction
-	float theta, cosTheta, sinTheta;
-	theta = texture2D(uNoiseBuffer, vTexCoord * (uScreenSize / uNoiseSize)).r * 2.0 * PI;
-	cosTheta = cos(theta);
-	sinTheta = sin(theta);
+	if (isDepthBackground(depth))
+		discard;
 	
-	vec2 taps[SAMPLES];
-	taps[0] = vec2(-0.8835609, 2.523391);
-	taps[1] = vec2(-1.387375, 1.056318);
-	taps[2] = vec2(-2.854452, 1.313645);
-	taps[3] = vec2(0.6326182, 1.14569);
-	taps[4] = vec2(1.331515, 3.637297);
-	taps[5] = vec2(-2.175307, 3.885795);
-	taps[6] = vec2(-0.5396664, 4.1938);
-	taps[7] = vec2(-0.6708734, -0.36875);
-	taps[8] = vec2(-2.083908, -0.6921188);
-	taps[9] = vec2(-3.219028, 2.85465);
-	taps[10] = vec2(-1.863933, -2.742254);
-	taps[11] = vec2(-4.125739, -1.283028);
-	taps[12] = vec2(-3.376766, -2.81844);
-	taps[13] = vec2(-3.974553, 0.5459405);
-	taps[14] = vec2(3.102514, 1.717692);
-	taps[15] = vec2(2.951887, 3.186624);
-	taps[16] = vec2(1.33941, -0.166395);
-	taps[17] = vec2(2.814727, -0.3216669);
-	taps[18] = vec2(0.7786853, -2.235639);
-	taps[19] = vec2(-0.7396695, -1.702466);
-	taps[20] = vec2(0.4621856, -3.62525);
-	taps[21] = vec2(4.181541, 0.5883132);
-	taps[22] = vec2(4.22244, -1.11029);
-	taps[23] = vec2(2.116917, -1.789436);
-	taps[24] = vec2(1.915774, -3.425885);
-	taps[25] = vec2(3.142686, -2.656329);
-	taps[26] = vec2(-1.108632, -4.023479);
+	vec4 center = texture2D(gm_BaseTexture, vTexCoord);
+	vec3 light = vec3(0.0);
 	
-	float weight = 0.0;
-	vec3 color = vec3(0.0);
+	// Alpha contains the diffuse response
+	if (center.a > 0.001)
+		light = filterIndirect(center, depth) * center.a * uStrength;
 	
-	for (int i = 0; i < SAMPLES; i++)
-	{
-		vec2 samplePos = normalize(taps[i]);
-		samplePos.x = samplePos.x * cosTheta - samplePos.y * sinTheta;
-		samplePos.y = samplePos.x * sinTheta + samplePos.y * cosTheta;
-		
-		samplePos = vTexCoord + (samplePos * texelSize * 12.0 * (1.0 / (1.0 + min((uSamples / 8.0), 12.0))) * uBlurSize);
-		
-		if (samplePos.x < 0.0 || samplePos.x > 1.0 || samplePos.y < 0.0 || samplePos.y > 1.0)
-			continue;
-		
-		vec3 sampleNormal = unpackNormal(texture2D(uNormalBuffer, samplePos));
-		float sampleDepth = unpackDepth(texture2D(uDepthBuffer, samplePos));
-		
-		float sampleWeight = max(0.0, dot(centerNormal, sampleNormal) - abs(sampleDepth - centerDepth) * DEPTH_SENSITIVITY);
-		color += texture2D(gm_BaseTexture, samplePos).rgb * sampleWeight;
-		weight += sampleWeight;
-	}
-	
-	if (weight > 0.0)
-		color /= weight;
-	
-	gl_FragColor = vec4(color, 1.0);
+	gl_FragColor = vec4(light, texture2D(uMask, vTexCoord).a);
 }
-

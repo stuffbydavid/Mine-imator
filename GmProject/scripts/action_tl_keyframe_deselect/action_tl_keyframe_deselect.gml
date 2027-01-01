@@ -1,13 +1,9 @@
-/// action_tl_keyframe_deselect(timeline, keyframe)
-/// @arg timeline
-/// @arg keyframe
-
 function action_tl_keyframe_deselect(timeline, keyframe)
 {
 	if (history_undo)
 	{
 		with (save_id_find(history_data.tl_save_id))
-			tl_keyframe_select(keyframe_list[|history_data.kf_index])
+			tl_keyframe_select(keyframe_list[|history_data.kf_index], false)
 	}
 	else
 	{

@@ -1,19 +1,19 @@
-/// history_set(script)
-/// @arg script
 /// @desc Registering history for a generic action.
+/// @arg script
+/// @arg [saveidseed]
 
-function history_set(script)
+function history_set(script, saveidseed = null)
 {
-	var hobj;
-	
 	history_pop()
 	history_push()
 	
-	log("Action", script_get_name(script))
+	//log("Action", script_get_name(script))
 	
-	hobj = new_history(script)
-	
+	var hobj = new_history(script);
 	history[0] = hobj
+	
+	if (saveidseed != null)
+		hobj.save_save_id_seed = saveidseed
 	
 	return hobj
 }

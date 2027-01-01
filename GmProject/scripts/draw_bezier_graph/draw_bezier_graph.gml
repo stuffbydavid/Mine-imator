@@ -1,4 +1,3 @@
-/// draw_bezier_graph(x, y, width, height, points, sync)
 /// @arg x
 /// @arg y
 /// @arg width
@@ -29,20 +28,18 @@ function draw_bezier_graph(xx, yy, wid, hei, points, sync)
 	gpu_set_cullmode(false)
 	
 	clip_begin(xx, yy, wid, hei)
-	gpu_set_tex_filter(true)
 	
 	// Draw curve
-	draw_bezier_curve([boxx, boxy + boxh], [easeinxpos, easeinypos], [easeoutxpos, easeoutypos], [boxx + boxw, boxy], 2, c_text_secondary, a_text_secondary)
+	draw_bezier_curve([ boxx, boxy + boxh ], [ easeinxpos, easeinypos ], [ easeoutxpos, easeoutypos ], [ boxx + boxw, boxy ], 2, c_text_secondary, a_text_secondary)
 	
 	// Preview progress
 	if (tl_edit != null)
 		draw_box(xx + wid * tl_edit.keyframe_progress, yy, 2, hei, false, c_red, .30)
 	
 	// Draw handles
-	draw_image(spr_handle, 0, boxx, boxy + boxh, .75, point_distance(boxx, boxy + boxh, easeinxpos, easeinypos), c_accent, 1, point_direction(boxx, boxy + boxh, easeinxpos, easeinypos) - 90)
-	draw_image(spr_handle, 0, boxx + boxw, boxy, .75, point_distance(boxx + boxw, boxy, easeoutxpos, easeoutypos), c_accent, 1, point_direction(boxx + boxw, boxy, easeoutxpos, easeoutypos) - 90)
+	draw_line_smooth([ [ boxx, boxy + boxh ], [ easeinxpos, easeinypos ] ], 2, c_accent, 1)
+	draw_line_smooth([ [ boxx + boxw, boxy ], [ easeoutxpos, easeoutypos ] ], 2, c_accent, 1)
 	
-	gpu_set_tex_filter(false)
 	clip_end()
 	
 	colorin = (easeinypos < yy || easeinypos > yy + hei ? c_error : c_accent)
@@ -66,7 +63,7 @@ function draw_bezier_graph(xx, yy, wid, hei, points, sync)
 		
 		if (mouse_left)
 		{
-			window_busy = "beziereasein"
+			window_busy = "bezier/ease_in"
 			handle_drag_offset_x = mouse_x - easeinxpos
 			handle_drag_offset_y = mouse_y - easeinypos
 		}
@@ -81,7 +78,7 @@ function draw_bezier_graph(xx, yy, wid, hei, points, sync)
 		
 		if (mouse_left)
 		{
-			window_busy = "beziereaseout"
+			window_busy = "bezier/ease_out"
 			handle_drag_offset_x = mouse_x - easeoutxpos
 			handle_drag_offset_y = mouse_y - easeoutypos
 		}
@@ -93,7 +90,7 @@ function draw_bezier_graph(xx, yy, wid, hei, points, sync)
 	points[3] *= 100
 	
 	// You know what to do
-	if (window_busy = "beziereasein")
+	if (window_busy = "bezier/ease_in")
 	{
 		mouse_cursor = cr_handpoint
 		
@@ -115,7 +112,7 @@ function draw_bezier_graph(xx, yy, wid, hei, points, sync)
 			window_busy = ""
 	}
 	
-	if (window_busy = "beziereaseout")
+	if (window_busy = "bezier/ease_out")
 	{
 		mouse_cursor = cr_handpoint
 		
@@ -146,9 +143,9 @@ function draw_bezier_graph(xx, yy, wid, hei, points, sync)
 		
 		if (sync)
 			action_tl_frame_ease_all(points, false)
-		else if (window_busy = "beziereasein")
+		else if (window_busy = "bezier/ease_in")
 			action_tl_frame_ease_in(points, false)
 		else
-			action_tl_frame_ease_out([points[2], points[3]], false)
+			action_tl_frame_ease_out([ points[2], points[3] ], false)
 	}
 }

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"popup_advanced_enable",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"popup_advanced_enable",
+  "parent":{
+    "name":"Advanced",
+    "path":"folders/Scripts/App/Interface/Popups/Advanced.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

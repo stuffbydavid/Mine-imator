@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"tl_path_get_texobj",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"tl_path_get_texobj",
+  "parent":{
+    "name":"Path",
+    "path":"folders/Scripts/Project/Timeline/Path.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

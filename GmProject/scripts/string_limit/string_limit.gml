@@ -1,15 +1,14 @@
-/// string_limit(string, width, [ellipsis])
 /// @arg string
 /// @arg width
 /// @arg [ellipsis]
 
 function string_limit(str, wid, ellipsis = "...")
 {
+	if (string_width(str) <= wid)
+		return str
+
 	if (string_width(ellipsis) > wid)
 		return ""
-	
-	if (string_width(str) <= wid) 
-		return str
 	
 	var nstr, pos;
 	
@@ -17,7 +16,7 @@ function string_limit(str, wid, ellipsis = "...")
 	pos = 1
 	while (pos <= string_length(str))
 	{
-		var char = string_char_at(str, pos)
+		var char = string_char_at(str, pos);
 		if (char = "\n")
 			char = " "
 		

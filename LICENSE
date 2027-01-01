@@ -1,0 +1,31 @@
+Mine-imator licensing
+
+Copyright (c) 2012-2027 David Andrei
+
+Source code (MIT)
+
+The original Mine-imator source code, including CppGen, the C++ engine,
+GML scripts and original shaders, is available under the MIT License in
+LICENSES/MIT.txt. Keep that copyright and permission notice with copies
+or substantial portions of the source.
+
+Combined executable (GPL-3.0-only)
+
+The Mine-imator executable combining this code with Qt, GPL-enabled FFmpeg,
+x264 and the other linked libraries is distributed under the GNU General
+Public License, version 3 only. See LICENSES/GPL-3.0-only.txt. You may
+redistribute and modify the combined program under those terms. The
+program comes with no warranty, including no implied warranty of
+merchantability or fitness for a particular purpose.
+
+Distributors must comply with GPLv3 section 6 when providing binaries.
+For downloads, provide equivalent access to the matching Corresponding
+Source at no further charge alongside the binary. Include the build and
+installation scripts, modifications and required library sources.
+
+Third-party code and assets
+
+Third-party code retains its own copyright notices and licenses. The
+licenses above grant no rights to Minecraft assets, trademarks, branding,
+artwork or other separately supplied content. See THIRD_PARTY_NOTICES.md
+and LICENSES/ for component versions, credits, permissions and exclusions.

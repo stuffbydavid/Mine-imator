@@ -1,10 +1,9 @@
-/// window_draw_load_assets()
-
 function window_draw_load_assets()
 {
+	// Load assets
 	if (!minecraft_assets_load())
 	{
-		error("errorloadassets")
+		error("error/load_assets")
 		game_end()
 		return 0
 	}
@@ -12,62 +11,51 @@ function window_draw_load_assets()
 	// Background
 	draw_clear(c_level_top)
 	
-	if (load_assets_stage = "done")
+	if (load_assets_stage = "exit")
 	{
-		load_assets_stage = "exit"
-		return 0
-	}
-	else if (load_assets_stage = "exit")
-	{
-		window_state = "startup"
+		window_taskbar_progress_state_set()
+		window_flash()
+		
+		window_state = (setting_home_screen_fullscreen ? "startup" : "")
 		app_startup_interface()
+		window_set_min_height(100)
 		
 		// Deactivate instances for better performance
 		instance_deactivate_object(obj_deactivate)
 		
 		return 0
 	}
+
+	window_taskbar_progress_state_set(e_window_taskbar_state.NORMAL)
 	
-	var xoff, yoff;
-	xoff = floor((window_width/2) - (740/2))
-	yoff = floor((window_height/2) - (450/2))
+	if (load_assets_stage = "done")
+	{
+		load_assets_progress = 1
+		window_taskbar_progress_value_set(load_assets_progress)
+	}
+
+	var wid, hei, xoff, yoff;
+	wid = load_assets_width
+	hei = load_assets_height
+	xoff = floor((window_width/2) - (wid/2))
+	yoff = floor((window_height/2) - (hei/2))
 	
-	content_x = 28
-	content_y = 28
-	content_width = window_width - 56
-	content_height = window_height - 56
+	content_x = xoff
+	content_y = yoff
+	content_width = wid
+	content_height = hei
 	
-	draw_box(xoff, yoff, 740, 450, false, c_level_middle, 1)
+	draw_box(xoff, yoff, wid, hei, false, c_level_top, 1)
 	
-	// Pattern
-	var pattern = (setting_theme = theme_light ? 0 : 1);
-	draw_sprite_ext(spr_pattern_left, pattern, xoff, yoff, 138 / sprite_get_width(spr_pattern_left), 450 / sprite_get_height(spr_pattern_left), 0, c_white, 1)
+	// Loading bar
+	draw_loading_bar(xoff + 8, yoff + 8, wid - 16, 8, load_assets_progress, text_get("startup/loading_assets", app.setting_minecraft_assets_version), text_get("load_assets/" + load_assets_stage))
 	
-	draw_sprite(spr_load_assets, 0, xoff + 95, yoff + 207)
+	draw_outline(xoff, yoff, wid, hei, 1, c_border, a_border, true)
+	draw_dropshadow(xoff, yoff, wid, hei, c_black, 1)
 	
-	draw_label("Mine-imator " + string(mineimator_version), xoff + 95, yoff + 289, fa_middle, fa_bottom, c_text_secondary, a_text_secondary, font_heading)
-	draw_label(string(string_upper(mineimator_version_sub)), xoff + 95, yoff + 289 + 12, fa_middle, fa_bottom, c_text_secondary, a_text_secondary, font_subheading)
-	draw_label(string(string_upper(mineimator_version_extra)), xoff + 95, yoff + 289 + (mineimator_version_sub = "" ? 16 : 26), fa_middle, fa_bottom, c_text_tertiary, a_text_tertiary, font_subheading)
-	draw_label(text_get("startuploadingassets", app.setting_minecraft_assets_version, floor(load_assets_progress * 100)), xoff + 95, yoff + 437, fa_middle, fa_bottom, c_text_tertiary, a_text_tertiary, font_caption)
-	
-	// Splash
-	if (load_assets_splash != null)
-		draw_sprite(load_assets_splash, 0, xoff + 190, yoff)
-	else
-		draw_box(xoff + 190, yoff, 550, 450, false, c_level_bottom, 1)
-	
-	if (load_assets_splash = null || sprite_get_width(load_assets_splash) = 550)
-		draw_gradient(xoff + 190, yoff, shadow_size, 450, c_black, shadow_alpha, 0, 0, shadow_alpha)
-	
-	// Splash credits
-	if (load_assets_credits != "")
-		draw_label(text_get("startupsplashauthor", load_assets_credits), xoff + 95, yoff + 289 + 31, fa_middle, fa_top, c_text_tertiary, a_text_tertiary, font_caption)
-	
-	draw_box(xoff, yoff + 450 - 8, 740, 8, false, c_level_top, .8)
-	draw_box(xoff, yoff + 450 - 8, 740 * load_assets_progress, 8, false, c_accent, 1)
-	
-	draw_outline(xoff, yoff, 740, 450, 1, c_border, a_border, true)
-	draw_dropshadow(xoff, yoff, 740, 450, c_black, 1)
-	
+	// Present the completed bar before restoring the main window
+	if (load_assets_stage = "done")
+		load_assets_stage = "exit"
+
 	current_step++
 }

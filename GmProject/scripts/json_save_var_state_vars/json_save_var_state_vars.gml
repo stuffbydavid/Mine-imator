@@ -1,6 +1,5 @@
-/// json_save_var_state_vars(name, vars)
 /// @arg name
-/// @arg vars
+/// @arg variables
 
 function json_save_var_state_vars(name, vars)
 {

@@ -1,4 +1,3 @@
-/// action_bench_item_tex_material(resource)
 /// @arg resource
 
 function action_bench_item_tex_material(res)
@@ -21,23 +20,26 @@ function action_bench_item_tex_material(res)
 				
 				if (filename_ext(fn) = ".zip")
 				{
-					res = new_res(fn, e_res_type.PACK)
+					res = new_res(fn, e_res_type.ITEM_SHEET)
 					with (res)
 						res_load()
+					
+					break
 				}
-				else
-					popup_importitemsheet_show(fn, action_bench_item_tex_material)
+
+				popup_import_image_show(fn, action_bench_item_tex_material, true)
 				
 				return 0
 			}
 			
 			case e_option.IMPORT_ITEM_SHEET_DONE: // Done importing new item sheet
 			{
-				fn = popup_importitemsheet.filename
-				if (popup_importitemsheet.is_sheet)
+				fn = popup_import_item_sheet.filename
+				
+				if (popup_import_item_sheet.is_sheet)
 				{
 					res = new_res(fn, e_res_type.ITEM_SHEET)
-					res.item_sheet_size = popup_importitemsheet.sheet_size
+					res.item_sheet_size = popup_import_item_sheet.sheet_size
 				}
 				else
 					res = new_res(fn, e_res_type.TEXTURE)
@@ -50,7 +52,7 @@ function action_bench_item_tex_material(res)
 		}
 		
 		var hobj = history_set_res(action_bench_item_tex_material, fn, bench_settings.item_tex_material, res);
-		hobj.item_sheet_size = popup_importitemsheet.sheet_size
+		hobj.item_sheet_size = popup_import_item_sheet.sheet_size
 	}
 	
 	with (bench_settings)

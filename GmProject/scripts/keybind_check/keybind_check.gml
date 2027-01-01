@@ -1,5 +1,4 @@
-/// keybind_check(keybindobj, checkscript)
-/// @arg keybindobj
+/// @arg keybindobject
 /// @arg checkscript
 
 function keybind_check(keybindobj, checkscript)
@@ -8,11 +7,11 @@ function keybind_check(keybindobj, checkscript)
 	keybind = keybindobj.keybind
 	switch (checkscript)
 	{
-		case "keyboard_check": scriptres = keyboard_check(keybind[e_keybind_key.CHAR]) break
-		case "keyboard_check_pressed": scriptres = keyboard_check_pressed(keybind[e_keybind_key.CHAR]) break
-		case "keyboard_check_released": scriptres = keyboard_check_released(keybind[e_keybind_key.CHAR]) break
+		case "keyboard_check": scriptres = keyboard_check(keybind[e_keybind_key.CHAR]); break
+		case "keyboard_check_pressed": scriptres = keyboard_check_pressed(keybind[e_keybind_key.CHAR]); break
+		case "keyboard_check_released": scriptres = keyboard_check_released(keybind[e_keybind_key.CHAR]); break
 	}
-	charcheck = (keybind[e_keybind_key.CHAR] = null || scriptres)
+	charcheck = (keybind[e_keybind_key.CHAR] != vk_nokey && (keybind[e_keybind_key.CHAR] = null || scriptres))
 	
 	if (checkscript = "keyboard_check")
 	{

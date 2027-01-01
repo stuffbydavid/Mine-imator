@@ -1,5 +1,3 @@
-/// context_menu_draw()
-
 function context_menu_draw()
 {
 	if (context_menu_level_amount = 0 || context_menu_window != window_get_current())
@@ -8,13 +6,19 @@ function context_menu_draw()
 	if (context_menu_level[|0].ani = 0 && context_menu_ani = "hide")
 	{
 		context_menu_ani = ""
-		context_menu_close()
+		context_menu_close(false)
 		
-		window_busy = context_menu_busy_prev
 		return 0
 	}
 	
-	if (context_menu_name != "")
+	// Ignore the mouse while closing
+	var closing, busyprev;
+	closing = (context_menu_ani = "hide")
+	busyprev = window_busy
+	
+	if (closing)
+		window_busy = "context_menu"
+	else if (context_menu_name != "")
 		window_busy = ""
 	
 	context_menu_mouseon = false
@@ -37,6 +41,12 @@ function context_menu_draw()
 	for (var i = 0; i < context_menu_level_amount; i++)
 		context_menu_draw_level(i)
 	
+	if (closing)
+	{
+		window_busy = busyprev
+		return 0
+	}
+	
 	// Update list items that trigger additional menus
 	with (obj_list_item)
 	{
@@ -44,9 +54,9 @@ function context_menu_draw()
 			continue
 		
 		if (id = other.context_menu_mouseon_item)
-			hovertime += test_reduced_motion(6, (60 / room_speed))
+			hovertime += test_reduced_motion(6, (60 / game_get_speed(gamespeed_fps)))
 		else
-			hovertime -= test_reduced_motion(6, (60 / room_speed))
+			hovertime -= test_reduced_motion(6, (60 / game_get_speed(gamespeed_fps)))
 		
 		hovertime = clamp(hovertime, 0, 6)
 		
@@ -90,5 +100,5 @@ function context_menu_draw()
 	}
 	
 	if (window_busy = "" && context_menu_name != "")
-		window_busy = "contextmenu"
+		window_busy = (context_menu_ani = "hide" ? window_busy_base() : "context_menu")
 }

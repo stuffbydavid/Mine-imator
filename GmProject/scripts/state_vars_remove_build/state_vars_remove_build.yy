@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"state_vars_remove_build",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"state_vars_remove_build",
+  "parent":{
+    "name":"States",
+    "path":"folders/Scripts/Minecraft/States.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

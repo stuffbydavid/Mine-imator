@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"block_get_state_models",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"block_get_state_models",
+  "parent":{
+    "name":"Blocks",
+    "path":"folders/Scripts/Minecraft/Blocks.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

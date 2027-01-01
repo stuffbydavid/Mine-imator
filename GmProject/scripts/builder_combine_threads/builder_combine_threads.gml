@@ -1,5 +1,5 @@
-/// builder_combine_threads()
-/// Combines the results of all the threads
+/// @desc Combines the results of all the threads.
+
 function builder_combine_threads()
 {
 	for (var t = 0; t < ds_list_size(thread_list); t++)
@@ -23,19 +23,28 @@ function builder_combine_threads()
 				ds_map_destroy(block_tl_map)
 			}
 			
-			// Add multiparts to builder/sections
+			// Commit multipart and deferred single models after all workers finish
 			var key = ds_map_find_first(block_render_model_multipart_map);
 			while (!is_undefined(key))
 			{
+				var model = block_render_model_multipart_map[?key];
 				builder_thread_set_pos(key)
-				builder_add_render_model_multi_part(build_pos_x, build_pos_y, build_pos_z, block_render_model_multipart_map[?key])
+				if (is_array(model))
+					builder_add_render_model_multi_part(build_pos[X], build_pos[Y], build_pos[Z], model)
+				else
+					builder_set_render_model(build_pos[X], build_pos[Y], build_pos[Z], model)
+
 				key = ds_map_find_next(block_render_model_multipart_map, key)
 			}
+			
 			ds_map_destroy(block_render_model_multipart_map)
+			
 			instance_destroy()
 		}
 	}
+	
 	if (ds_list_size(thread_list) > 1)
 		thread_task_end()
+	
 	ds_list_clear(thread_list)
 }

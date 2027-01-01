@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"res_clear_pack_block_models",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"res_clear_pack_block_models",
+  "parent":{
+    "name":"Load",
+    "path":"folders/Scripts/Project/Resource/Load.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -2,7 +2,7 @@
 #include "Common.hpp"
 #include "StringType.hpp"
 
-// Optimized macros to get the value of a VarType, avoiding copy operations if possible
+// Optimized macros to get the value of a VarType, avoiding copy operations if possible.
 #define VarGetReal(v) ((v).IsReal() ? (v).Real() : (v).ToReal())
 #define VarGetInt(v) ((v).IsInt() ? (v).Int() : (v).ToInt())
 #define VarGetBool(v) ((v).IsBool() ? (v).Bool() : (v).ToBool())
@@ -196,7 +196,7 @@ namespace CppProject
 		void SetMat(const MatrixType& mat);
 		void SetArr(const ArrType& arr);
 
-		// Create reference a value or other variant
+		// Create reference a value or other variant.
 		static VarType CreateRef(RealType& rl);
 		static VarType CreateRef(MatrixType& mat);
 		static VarType CreateRef(ArrType& arr);
@@ -244,7 +244,7 @@ namespace CppProject
 		};
 	};
 
-	// Used for passing variable arguments into functions or new arrays
+	// Used for passing variable arguments into functions or new arrays.
 	struct VarArgs
 	{
 		VarArgs(const VarArgs& other, IntType offset = 0) : args(other.args), offset(other.offset + offset) {}

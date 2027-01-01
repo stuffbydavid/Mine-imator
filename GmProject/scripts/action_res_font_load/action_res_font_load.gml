@@ -1,4 +1,3 @@
-/// action_res_font_load(filename)
 /// @arg filename
 
 function action_res_font_load(fn)
@@ -10,12 +9,11 @@ function action_res_font_load(fn)
 	}
 	else
 	{
-		var hobj, res;
+		var idseed, res;
+		idseed = save_id_seed
 		
 		if (history_redo)
 			fn = history_data.filename
-		else
-			hobj = history_set(action_res_font_load)
 		
 		res = new_res(fn, e_res_type.FONT)
 		with (res)
@@ -24,15 +22,21 @@ function action_res_font_load(fn)
 			res_load()
 		}
 		
-		if (!history_redo && !res.replaced)
+		if (!history_redo)
 		{
-			with (hobj)
+			if (res.replaced)
+				history_pop()
+			else
 			{
-				filename = fn
-				history_save_loaded()
+				with (history_set(action_res_font_load, idseed))
+				{
+					filename = fn
+					history_save_loaded()
+				}
 			}
 		}
 	}
 	
 	project_reset_loaded()
+	project_update_counts()
 }

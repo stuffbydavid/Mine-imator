@@ -1,10 +1,22 @@
-/// history_save_part_usage_tl(tl, hobj)
-/// @arg tl
-/// @arg hobj
 /// @desc Saves usage of the model part in values like particle attraction, IK targets, etc.
+/// @arg timeline
+/// @arg historyobject
 
 function history_save_part_usage_tl(tl, hobj)
 {
+	if (hobj = null)
+	{
+		with (obj_timeline)
+			if (value[e_value.ATTRACTOR] = tl || value[e_value.IK_TARGET] = tl || value[e_value.IK_TARGET_ANGLE] = tl)
+				return true
+		
+		with (obj_keyframe)
+			if (value[e_value.ATTRACTOR] = tl || value[e_value.IK_TARGET] = tl || value[e_value.IK_TARGET_ANGLE] = tl)
+				return true
+		
+		return false
+	}
+	
 	var used = false;
 	
 	with (obj_timeline)
@@ -73,4 +85,3 @@ function history_save_part_usage_tl(tl, hobj)
 	
 	return used
 }
-
